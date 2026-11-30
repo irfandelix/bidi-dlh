@@ -21,7 +21,6 @@ import {
   Check,
   Info
 } from 'lucide-react';
-import * as XLSX from 'xlsx';
 import LottieLoader from '@/components/LottieLoader';
 
 type NotaDinas = {
@@ -182,7 +181,8 @@ export default function DaftarArsipNotaDinasPage() {
     }
   };
 
-  const handleExportExcel = () => {
+  const handleExportExcel = async () => {
+    const XLSX = await import('xlsx');
     const dataToExport = filteredDocs.map((d, index) => ({
       "No": index + 1,
       "Pemohon": d.pemohon ? d.pemohon.nama : 'Tanpa Pemohon',
@@ -208,6 +208,7 @@ export default function DaftarArsipNotaDinasPage() {
     setIsImporting(true);
     
     try {
+      const XLSX = await import('xlsx');
       const data = await file.arrayBuffer();
       const workbook = XLSX.read(data, { type: 'array', cellDates: true });
       const firstSheetName = workbook.SheetNames[0];

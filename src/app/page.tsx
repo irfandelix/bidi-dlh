@@ -64,8 +64,8 @@ export default function Home() {
         
         const [perizinanRes, pengawasanRes, pengaduanRes] = await Promise.all([
           fetch('/api/perizinan?mode=summary').then(r => r.json()),
-          supabase.from('pengawasan_lapangans').select('*').order('tanggal_kunjungan', { ascending: false }),
-          supabase.from('pengaduans').select('*').order('created_at', { ascending: false })
+          supabase.from('pengawasan_lapangans').select('id, status_ketaatan, nama_kegiatan, nama_pemrakarsa, kategori, tanggal_kunjungan, token, created_at').order('tanggal_kunjungan', { ascending: false }),
+          supabase.from('pengaduans').select('id, status_tahapan, perihal, nama_pelapor, tanggal, token, created_at').order('created_at', { ascending: false })
         ]);
 
         // 1. Data Perizinan

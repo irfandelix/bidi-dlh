@@ -3,7 +3,6 @@
 import LottieLoader from '@/components/LottieLoader';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import * as XLSX from 'xlsx';
 import { 
   LayoutDashboard, Zap, Plus, FileText, MapPin, 
   ClipboardCheck, FileEdit, CheckCircle, History, 
@@ -396,7 +395,8 @@ export default function DaftarPerizinanPage() {
     return true;
   });
 
-  const handleExportExcel = () => {
+  const handleExportExcel = async () => {
+    const XLSX = await import('xlsx');
     const dataToExport = activeDocs.map((d, index) => {
       let fisik: any = {};
       try {

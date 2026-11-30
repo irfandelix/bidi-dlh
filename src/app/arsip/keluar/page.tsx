@@ -18,7 +18,6 @@ import {
   X,
   FileSpreadsheet
 } from 'lucide-react';
-import * as XLSX from 'xlsx';
 import LottieLoader from '@/components/LottieLoader';
 
 type ArsipKeluar = {
@@ -106,12 +105,13 @@ export default function DaftarArsipKeluarPage() {
   const totalPages = Math.ceil(filteredDocs.length / itemsPerPage) || 1;
   const paginatedDocs = filteredDocs.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
-  const handleExportExcel = () => {
+  const handleExportExcel = async () => {
     if (filteredDocs.length === 0) {
       alert('Tidak ada data surat keluar untuk diekspor.');
       return;
     }
 
+    const XLSX = await import('xlsx');
     const dataToExport = filteredDocs.map((d, index) => ({
       "No": index + 1,
       "Nomor Surat Keluar": d.nomor_surat_keluar,

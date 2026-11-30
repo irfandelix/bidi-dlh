@@ -143,7 +143,7 @@ export default function HotlineDashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[70vh]">
           {/* Left Column: Chat List */}
           <div className="lg:col-span-1 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
-            <div className="p-4 border-b border-slate-100 bg-slate-50/80 backdrop-blur-sm sticky top-0">
+            <div className="p-4 border-b border-slate-100 bg-slate-50/95 sticky top-0">
               <div className="relative mb-3">
                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
                  <input type="text" placeholder="Cari pesan atau nama..." className="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all" />
@@ -215,7 +215,7 @@ export default function HotlineDashboard() {
             {selectedChat ? (
                 <>
                   {/* Chat Header */}
-                  <div className="p-4 border-b border-slate-100 bg-slate-50/80 backdrop-blur-sm flex justify-between items-center sticky top-0 z-10">
+                  <div className="p-4 border-b border-slate-100 bg-slate-50/95 flex justify-between items-center sticky top-0 z-10">
                     <div>
                         <div className="flex items-center gap-2 mb-0.5">
                             <h2 className="font-bold text-slate-800">{selectedChat.name || selectedChat.phone_number.split('@')[0]}</h2>
@@ -264,7 +264,7 @@ export default function HotlineDashboard() {
                   <div className="flex-1 overflow-y-auto p-6 bg-[#efeae2]">
                       <div className="flex flex-col gap-4">
                           <div className="text-center my-4">
-                              <span className="bg-white/80 backdrop-blur px-3 py-1 rounded-lg text-xs font-medium text-slate-500 shadow-sm">Percakapan diamankan dengan Enkripsi E2E Bot Proxy</span>
+                              <span className="bg-white/95 px-3 py-1 rounded-lg text-xs font-medium text-slate-500 shadow-sm">Percakapan diamankan dengan Enkripsi E2E Bot Proxy</span>
                           </div>
                           
                           {messages.map(msg => {

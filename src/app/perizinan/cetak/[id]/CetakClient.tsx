@@ -301,7 +301,7 @@ export default function CetakClient({ doc, timPenilai = [] }: { doc: any; timPen
           <button
             type="button"
             onClick={() => setShowAllStages(!showAllStages)}
-            className="self-start sm:self-auto px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/30 backdrop-blur-sm transition-all flex items-center gap-1.5 uppercase"
+            className="self-start sm:self-auto px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/30 transition-all flex items-center gap-1.5 uppercase"
           >
             {showAllStages ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
             <span>{showAllStages ? 'Tahapan Berisi Saja' : 'Lihat Semua 12 Tahap'}</span>

@@ -53,7 +53,7 @@ export default function PetaSebaranPage() {
         // Fetch Pengawasan Lapangan
         const { data: pengawasanData, error: pengawasanError } = await supabase
           .from('pengawasan_lapangans')
-          .select('*')
+          .select('id, nama_kegiatan, nama_pemrakarsa, lokasi_kegiatan, status_ketaatan, token, file_bap, latitude, longitude, kategori')
           .not('latitude', 'is', null)
           .not('longitude', 'is', null)
           .neq('latitude', '')
@@ -80,7 +80,7 @@ export default function PetaSebaranPage() {
         try {
           const { data, error } = await supabase
             .from('pengaduans')
-            .select('*')
+            .select('id, perihal, nama_pelapor, nama_terlapor, lokasi_aduan, token, latitude, longitude, kategori')
             .not('latitude', 'is', null)
             .not('longitude', 'is', null)
             .neq('latitude', '')
@@ -718,7 +718,7 @@ export default function PetaSebaranPage() {
         <div className="lg:col-span-8 bg-white border border-slate-200 rounded-3xl p-2 sm:p-2.5 shadow-md flex flex-col min-h-[420px] lg:min-h-0 lg:h-full relative overflow-hidden">
           
           {/* Petunjuk Floating Atas */}
-          <div className="absolute top-4 left-4 z-[400] bg-white/95 backdrop-blur-sm border border-slate-200 px-3 py-1.5 rounded-xl shadow-md pointer-events-none hidden sm:flex items-center gap-2 text-[10px] font-bold text-slate-700">
+          <div className="absolute top-4 left-4 z-[400] bg-white/95 border border-slate-200 px-3 py-1.5 rounded-xl shadow-md pointer-events-none hidden sm:flex items-center gap-2 text-[10px] font-bold text-slate-700">
             <Compass size={14} className="text-sky-600" />
             <span>Klik titik untuk membuka rincian & rute Google Maps</span>
           </div>
