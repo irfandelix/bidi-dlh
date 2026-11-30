@@ -532,9 +532,9 @@ export default function DaftarPerizinanPage() {
       
       {/* Header Neobrutalism Style (Light Variant) */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 bg-white p-6 rounded-3xl border border-slate-200 shadow-lg text-slate-900 relative overflow-hidden">
-        <div className="absolute -top-10 -right-10 w-32 h-32 bg-indigo-200 rounded-full border border-slate-200 opacity-30"></div>
+        <div className="absolute -top-10 -right-10 w-32 h-32 bg-teal-200 rounded-full border border-slate-200 opacity-30"></div>
         <div className="flex items-center gap-4 relative z-10">
-          <div className="w-14 h-14 shrink-0 rounded-2xl bg-indigo-400 border border-slate-200 flex items-center justify-center text-slate-900 shadow-md">
+          <div className="w-14 h-14 shrink-0 rounded-2xl bg-teal-600 border border-teal-700 flex items-center justify-center text-white shadow-md">
             <LayoutDashboard size={28} />
           </div>
           <div>
@@ -557,7 +557,7 @@ export default function DaftarPerizinanPage() {
           <Link href="/perizinan/nota-dinas" className="bg-amber-400 hover:bg-amber-300 hover:-translate-y-1 text-slate-900 px-5 py-3 rounded-xl text-sm font-black shadow-md hover:shadow-sm border border-slate-200 transition-all flex items-center gap-2">
             <FileText size={18} /> Nota Dinas
           </Link>
-          <Link href="/perizinan/registrasi" className="bg-indigo-400 hover:bg-indigo-300 hover:-translate-y-1 text-slate-900 px-5 py-3 rounded-xl text-sm font-black shadow-md hover:shadow-sm border border-slate-200 transition-all flex items-center gap-2">
+          <Link href="/perizinan/registrasi" className="bg-teal-600 hover:bg-teal-700 hover:-translate-y-1 text-white px-5 py-3 rounded-xl text-sm font-black shadow-md hover:shadow-sm border border-teal-700 transition-all flex items-center gap-2">
             <Plus size={18} /> Berkas Baru
           </Link>
         </div>
@@ -1063,7 +1063,7 @@ export default function DaftarPerizinanPage() {
                 </h3>
                 <p className="text-xs font-bold text-slate-500 mt-1 uppercase">#{selectedDoc.no_urut || selectedDoc.id} - {selectedDoc.nama_kegiatan}</p>
               </div>
-              <button onClick={() => { setIsActionModalOpen(false); setSelectedDoc(null); }} className="w-8 h-8 rounded-full bg-slate-200 hover:bg-rose-200 hover:text-rose-700 flex items-center justify-center font-bold text-slate-600 transition-colors shrink-0">
+              <button type="button" aria-label="Tutup modal aksi" onClick={() => { setIsActionModalOpen(false); setSelectedDoc(null); }} className="w-11 h-11 rounded-full bg-slate-200 hover:bg-rose-200 hover:text-rose-700 flex items-center justify-center font-bold text-slate-600 transition-colors shrink-0">
                 ✕
               </button>
             </div>
@@ -1270,7 +1270,7 @@ export default function DaftarPerizinanPage() {
                 href={`/perizinan/arus/${selectedDoc.id}`} 
                 target="_blank" 
                 rel="noopener noreferrer"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-black shadow-sm transition-all"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-black shadow-sm transition-all"
               >
                 <ExternalLink size={14} /> Buka Halaman Arus Pemohon
               </a>
