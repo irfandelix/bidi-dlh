@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Loader2, FilePen, RotateCcw, CheckCircle2, ClipboardList, Zap, Copy, Check, RefreshCw, Download, Compass, Trash2, Upload, ExternalLink, X } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
 import { appAlert, appConfirm } from '@/components/AppDialogProvider';
+import { parseJsonObject } from '@/lib/json-utils';
 
 export default function PemeriksaanRevisiPage({ params }: { params: Promise<{ id: string }> }) {
   const unwrappedParams = use(params);
@@ -132,13 +133,7 @@ export default function PemeriksaanRevisiPage({ params }: { params: Promise<{ id
       const uploadData = await uploadRes.json();
       if (!uploadRes.ok) throw new Error(uploadData.error || 'Gagal mengunggah berkas');
 
-      let updatedFisik: any = {};
-      try {
-        if (doc.arsip_fisik) {
-          updatedFisik = typeof doc.arsip_fisik === 'string' ? JSON.parse(doc.arsip_fisik) : doc.arsip_fisik;
-          if (typeof updatedFisik === 'string') updatedFisik = JSON.parse(updatedFisik);
-        }
-      } catch {}
+      let updatedFisik = parseJsonObject(doc.arsip_fisik);
 
       updatedFisik = { ...updatedFisik, [`urlRevisi${uploadModalRev.key}`]: uploadData.url };
       const res = await fetch(`/api/perizinan/${unwrappedParams.id}`, {
@@ -231,15 +226,17 @@ export default function PemeriksaanRevisiPage({ params }: { params: Promise<{ id
         body: JSON.stringify(payload)
       });
       
-      if(res.ok) {
-        const resData = await res.json();
-        setDoc(resData.data);
-        const labelRev = isFinal ? 'BA.P.FINAL' : `Nomor Revisi ${nomor_revisi}`;
-        setMessage(`Data & ${labelRev} berhasil disimpan (${actionType === 'acc' ? 'ACC / Selesai' : 'Revisi Lanjutan'}). Silakan klik tombol Unduh Berkas BA Revisi.`);
-        setTimeout(() => setMessage(''), 5000);
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || 'Gagal menyimpan data pemeriksaan revisi.');
       }
-    } catch (err) {
-      console.error(err);
+      const resData = await res.json();
+      setDoc(resData.data);
+      const labelRev = isFinal ? 'BA.P.FINAL' : `Nomor Revisi ${nomor_revisi}`;
+      setMessage(`Data & ${labelRev} berhasil disimpan (${actionType === 'acc' ? 'ACC / Selesai' : 'Revisi Lanjutan'}). Tombol unduh tersedia di bagian Riwayat Pemeriksaan Revisi.`);
+      setTimeout(() => setMessage(''), 5000);
+    } catch (err: any) {
+      await appAlert(err.message || 'Gagal menyimpan data pemeriksaan revisi.');
     } finally {
       setSubmittingAction(null);
     }

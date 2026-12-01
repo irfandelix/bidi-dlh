@@ -3,9 +3,11 @@
 import { use, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, Loader2, FileCheck2, UserCheck, ClipboardCheck, Zap, Copy, Check, RefreshCw, Download } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Loader2, FileCheck2, UserCheck, ClipboardCheck, Zap, Copy, Check, RefreshCw, Download, Upload, ExternalLink } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
 import { appAlert } from '@/components/AppDialogProvider';
+import PerizinanUploadModal from '@/components/PerizinanUploadModal';
+import { parseJsonObject } from '@/lib/json-utils';
 
 export default function PenerimaanPerbaikanPage({ params }: { params: Promise<{ id: string }> }) {
   const unwrappedParams = use(params);
@@ -23,6 +25,7 @@ export default function PenerimaanPerbaikanPage({ params }: { params: Promise<{ 
   const [fileTandaTerimaRevisi, setFileTandaTerimaRevisi] = useState<File | null>(null);
   const [fileSuratPerbaikan, setFileSuratPerbaikan] = useState<File | null>(null);
   const [isUploadingArsip, setIsUploadingArsip] = useState(false);
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [nomorSuratPerbaikan, setNomorSuratPerbaikan] = useState('');
   const [tanggalSuratPerbaikan, setTanggalSuratPerbaikan] = useState('');
   
@@ -150,9 +153,9 @@ export default function PenerimaanPerbaikanPage({ params }: { params: Promise<{ 
     }
   };
 
-  const handleUploadArsip = async () => {
-    let arsipFisik: any = {};
-    try { if (doc.arsip_fisik) arsipFisik = typeof doc.arsip_fisik === 'string' ? JSON.parse(doc.arsip_fisik) : doc.arsip_fisik; } catch(e) {}
+  const handleUploadArsip = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    const arsipFisik = parseJsonObject(doc.arsip_fisik);
     
     const isFieldsChanged = nomorSuratPerbaikan !== (arsipFisik[`nomorSuratPerbaikan_${revisiKe}`] || '') || tanggalSuratPerbaikan !== (arsipFisik[`tanggalSuratPerbaikan_${revisiKe}`] || '');
     
@@ -196,10 +199,10 @@ export default function PenerimaanPerbaikanPage({ params }: { params: Promise<{ 
       });
 
       if (res.ok) {
-        appAlert('Dokumen dan data berhasil disimpan di Arsip Perizinan!');
+        setIsUploadModalOpen(false);
+        await appAlert('Dokumen dan data berhasil disimpan di Arsip Perizinan!');
         setFileTandaTerimaRevisi(null);
         setFileSuratPerbaikan(null);
-        // Refresh doc
         const newDoc = await (await fetch(`/api/perizinan/${unwrappedParams.id}`)).json();
         setDoc(newDoc.data);
       } else {
@@ -242,14 +245,16 @@ export default function PenerimaanPerbaikanPage({ params }: { params: Promise<{ 
         body: JSON.stringify(payload)
       });
       
-      if(res.ok) {
-        const resData = await res.json();
-        setDoc(resData.data);
-        setMessage(`Data & Nomor Penerimaan Perbaikan (PHP ${nomor_revisi}) berhasil disimpan! Silakan klik tombol Unduh Berkas.`);
-        setTimeout(() => setMessage(''), 5000);
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || 'Gagal menyimpan data penerimaan perbaikan.');
       }
-    } catch (err) {
-      console.error(err);
+      const resData = await res.json();
+      setDoc(resData.data);
+      setMessage(`Data & Nomor Penerimaan Perbaikan (PHP ${nomor_revisi}) berhasil disimpan! Tombol unduh tersedia di bagian Riwayat Penerimaan Perbaikan.`);
+      setTimeout(() => setMessage(''), 5000);
+    } catch (err: any) {
+      await appAlert(err.message || 'Terjadi kesalahan saat menyimpan data.');
     } finally {
       setSubmitting(false);
     }
@@ -420,43 +425,67 @@ export default function PenerimaanPerbaikanPage({ params }: { params: Promise<{ 
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-            {/* Surat Permohonan Perbaikan */}
-            <div className="space-y-2">
-              <label className="block text-xs font-bold text-emerald-900 uppercase">Surat Permohonan Perbaikan</label>
-              {(() => {
-                let url = '';
-                try { url = (doc?.arsip_fisik && typeof doc.arsip_fisik === 'string' ? JSON.parse(doc.arsip_fisik) : doc?.arsip_fisik)?.[`urlSuratPerbaikan_${revisiKe}`]; } catch(e) {}
-                if (url) return <a href={url} target="_blank" className="inline-block bg-emerald-200 text-emerald-800 text-xs font-bold px-3 py-2 rounded-lg border border-emerald-300">✅ Sudah Diupload</a>;
-                return (
-                  <input type="file" accept=".pdf" onChange={(e) => setFileSuratPerbaikan(e.target.files?.[0] || null)} className="w-full text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-200 file:text-emerald-800 file:font-bold hover:file:bg-emerald-300 cursor-pointer bg-white border border-emerald-200 rounded-lg" />
-                );
-              })()}
-            </div>
+          {(() => {
+            const arsip = parseJsonObject(doc?.arsip_fisik);
+            const urlSurat = arsip?.[`urlSuratPerbaikan_${revisiKe}`];
+            const urlTanda = arsip?.[`urlTandaTerimaRevisi_${revisiKe}`];
+            return (
+              <div className="mb-4 p-4 rounded-xl bg-white border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex flex-wrap gap-2 text-xs font-bold">
+                  {urlSurat ? (
+                    <a href={urlSurat} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-800 px-2.5 py-1 rounded-lg border border-emerald-200 hover:bg-emerald-100">
+                      <ExternalLink size={12} /> Surat Perbaikan Tersimpan
+                    </a>
+                  ) : (
+                    <span className="text-emerald-800/70">Surat Perbaikan belum diunggah</span>
+                  )}
+                  <span className="text-emerald-300">•</span>
+                  {urlTanda ? (
+                    <a href={urlTanda} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-800 px-2.5 py-1 rounded-lg border border-emerald-200 hover:bg-emerald-100">
+                      <ExternalLink size={12} /> Tanda Terima Tersimpan
+                    </a>
+                  ) : (
+                    <span className="text-emerald-800/70">Tanda Terima belum diunggah</span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => { setFileSuratPerbaikan(null); setFileTandaTerimaRevisi(null); setIsUploadModalOpen(true); }}
+                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs uppercase flex items-center gap-1.5 shadow-sm shrink-0 self-start sm:self-center"
+                >
+                  <Upload size={14} /> Upload Berkas PDF
+                </button>
+              </div>
+            );
+          })()}
 
-            {/* Tanda Terima Revisi */}
-            <div className="space-y-2">
-              <label className="block text-xs font-bold text-emerald-900 uppercase">Tanda Terima Perbaikan (Revisi) Ter-Tanda Tangan</label>
-              {(() => {
-                let url = '';
-                try { url = (doc?.arsip_fisik && typeof doc.arsip_fisik === 'string' ? JSON.parse(doc.arsip_fisik) : doc?.arsip_fisik)?.[`urlTandaTerimaRevisi_${revisiKe}`]; } catch(e) {}
-                if (url) return <a href={url} target="_blank" className="inline-block bg-emerald-200 text-emerald-800 text-xs font-bold px-3 py-2 rounded-lg border border-emerald-300">✅ Sudah Diupload</a>;
-                return (
-                  <input type="file" accept=".pdf" onChange={(e) => setFileTandaTerimaRevisi(e.target.files?.[0] || null)} className="w-full text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-200 file:text-emerald-800 file:font-bold hover:file:bg-emerald-300 cursor-pointer bg-white border border-emerald-200 rounded-lg" />
-                );
-              })()}
-            </div>
-          </div>
-          
           <button 
             type="button" 
-            onClick={handleUploadArsip}
+            onClick={() => handleUploadArsip()}
             disabled={isUploadingArsip}
             className="px-6 py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl shadow border border-emerald-600 transition-all text-xs uppercase disabled:opacity-50"
           >
-            {isUploadingArsip ? 'Mengunggah...' : 'Simpan Berkas ke Arsip'}
+            {isUploadingArsip ? 'Menyimpan...' : 'Simpan Info Surat ke Arsip'}
           </button>
         </div>
+
+        <PerizinanUploadModal
+          isOpen={isUploadModalOpen}
+          title={`Upload Berkas Revisi Ke-${revisiKe}`}
+          onClose={() => setIsUploadModalOpen(false)}
+          onSubmit={handleUploadArsip}
+          uploading={isUploadingArsip}
+          accentClass="bg-emerald-600 hover:bg-emerald-700"
+        >
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">Surat Permohonan Perbaikan (PDF)</label>
+            <input type="file" accept=".pdf" onChange={(e) => setFileSuratPerbaikan(e.target.files?.[0] || null)} className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-emerald-300 file:bg-emerald-50 file:text-emerald-900 file:font-bold hover:file:bg-emerald-100 cursor-pointer" />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">Tanda Terima Perbaikan (Revisi) Ter-Tanda Tangan (PDF)</label>
+            <input type="file" accept=".pdf" onChange={(e) => setFileTandaTerimaRevisi(e.target.files?.[0] || null)} className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-emerald-300 file:bg-emerald-50 file:text-emerald-900 file:font-bold hover:file:bg-emerald-100 cursor-pointer" />
+          </div>
+        </PerizinanUploadModal>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Langkah 1: Pilih Revisi & Tanggal -> Langkah 2: Simpan Tanggal & Generate Nomor */}

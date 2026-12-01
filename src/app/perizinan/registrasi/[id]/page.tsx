@@ -3,9 +3,11 @@
 import { use, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, Printer, FilePlus, ClipboardCheck, Zap, Copy, Check, RefreshCw, Download } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Printer, FilePlus, ClipboardCheck, Zap, Copy, Check, RefreshCw, Download, Upload, ExternalLink } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
 import { appAlert } from '@/components/AppDialogProvider';
+import PerizinanUploadModal from '@/components/PerizinanUploadModal';
+import { parseJsonObject } from '@/lib/json-utils';
 
 export default function DetailRegistrasiPage({ params }: { params: Promise<{ id: string }> }) {
   const unwrappedParams = use(params);
@@ -18,6 +20,7 @@ export default function DetailRegistrasiPage({ params }: { params: Promise<{ id:
   const [fileSuratPermohonan, setFileSuratPermohonan] = useState<File | null>(null);
   const [fileRegister, setFileRegister] = useState<File | null>(null);
   const [isUploadingArsip, setIsUploadingArsip] = useState(false);
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [isGeneratingNomor, setIsGeneratingNomor] = useState(false);
   const [copiedNomor, setCopiedNomor] = useState(false);
   const [message, setMessage] = useState('');
@@ -128,7 +131,8 @@ export default function DetailRegistrasiPage({ params }: { params: Promise<{ id:
     }
   };
 
-  const handleUploadArsip = async () => {
+  const handleUploadArsip = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     const isDataChanged =
       inputTanggalMasuk !== (doc.tanggal_masuk_dokumen || '') ||
       inputNomorSurat !== (doc.nomor_surat_permohonan || '') ||
@@ -158,13 +162,9 @@ export default function DetailRegistrasiPage({ params }: { params: Promise<{ id:
       if (fileSuratPermohonan) urlSuratPermohonan = await uploadFile(fileSuratPermohonan);
       if (fileRegister) urlRegistrasi = await uploadFile(fileRegister);
 
-      let updatedArsipFisik = {};
-      try { 
-        if (doc.arsip_fisik) updatedArsipFisik = typeof doc.arsip_fisik === 'string' ? JSON.parse(doc.arsip_fisik) : doc.arsip_fisik; 
-      } catch(e) {}
-      
-      if (urlSuratPermohonan) updatedArsipFisik = { ...updatedArsipFisik, urlSuratPermohonan };
-      if (urlRegistrasi) updatedArsipFisik = { ...updatedArsipFisik, urlRegistrasi };
+      const updatedArsipFisik: Record<string, any> = { ...parseJsonObject(doc.arsip_fisik) };
+      if (urlSuratPermohonan) updatedArsipFisik.urlSuratPermohonan = urlSuratPermohonan;
+      if (urlRegistrasi) updatedArsipFisik.urlRegistrasi = urlRegistrasi;
 
       const payload: any = { 
         arsip_fisik: updatedArsipFisik,
@@ -186,6 +186,7 @@ export default function DetailRegistrasiPage({ params }: { params: Promise<{ id:
         setInputNomorReg(updatedDoc?.nomor_checklist || '');
         setFileSuratPermohonan(null);
         setFileRegister(null);
+        setIsUploadModalOpen(false);
         setMessage('Dokumen dan Nomor Registrasi berhasil disimpan!');
       } else {
         throw new Error('Gagal menyimpan data ke database.');
@@ -432,43 +433,65 @@ export default function DetailRegistrasiPage({ params }: { params: Promise<{ id:
             />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Surat Permohonan */}
-            <div className="space-y-2">
-              <label className="block text-xs font-bold text-slate-900 uppercase">Surat Permohonan (Scan PDF)</label>
-              {(() => {
-                let url = '';
-                try { url = (doc?.arsip_fisik && typeof doc.arsip_fisik === 'string' ? JSON.parse(doc.arsip_fisik) : doc?.arsip_fisik)?.urlSuratPermohonan; } catch(e) {}
-                if (url) return <a href={url} target="_blank" className="inline-block bg-slate-200 text-slate-800 text-xs font-bold px-3 py-2 rounded-lg border border-slate-300">✅ Sudah Diupload</a>;
-                return (
-                  <input type="file" accept=".pdf" onChange={(e) => setFileSuratPermohonan(e.target.files?.[0] || null)} className="w-full text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-200 file:text-slate-800 file:font-bold hover:file:bg-slate-300 cursor-pointer bg-white border border-slate-200 rounded-lg" />
-                );
-              })()}
-            </div>
-            
-            {/* Tanda Terima / Register */}
-            <div className="space-y-2">
-              <label className="block text-xs font-bold text-slate-900 uppercase">Lembar Tanda Terima / Registrasi (Scan PDF)</label>
-              {(() => {
-                let url = '';
-                try { url = (doc?.arsip_fisik && typeof doc.arsip_fisik === 'string' ? JSON.parse(doc.arsip_fisik) : doc?.arsip_fisik)?.urlRegistrasi; } catch(e) {}
-                if (url) return <a href={url} target="_blank" className="inline-block bg-slate-200 text-slate-800 text-xs font-bold px-3 py-2 rounded-lg border border-slate-300">✅ Sudah Diupload</a>;
-                return (
-                  <input type="file" accept=".pdf" onChange={(e) => setFileRegister(e.target.files?.[0] || null)} className="w-full text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-200 file:text-slate-800 file:font-bold hover:file:bg-slate-300 cursor-pointer bg-white border border-slate-200 rounded-lg" />
-                );
-              })()}
-            </div>
-          </div>
+          {(() => {
+            const arsip = parseJsonObject(doc?.arsip_fisik);
+            return (
+              <div className="p-4 rounded-xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex flex-wrap gap-2 text-xs font-bold">
+                  {arsip?.urlSuratPermohonan ? (
+                    <a href={arsip.urlSuratPermohonan} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 bg-slate-100 text-slate-800 px-2.5 py-1 rounded-lg border border-slate-300 hover:bg-slate-200">
+                      <ExternalLink size={12} /> Surat Permohonan Tersimpan
+                    </a>
+                  ) : (
+                    <span className="text-slate-600">Surat Permohonan belum diunggah</span>
+                  )}
+                  <span className="text-slate-300">•</span>
+                  {arsip?.urlRegistrasi ? (
+                    <a href={arsip.urlRegistrasi} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 bg-slate-100 text-slate-800 px-2.5 py-1 rounded-lg border border-slate-300 hover:bg-slate-200">
+                      <ExternalLink size={12} /> Tanda Terima Tersimpan
+                    </a>
+                  ) : (
+                    <span className="text-slate-600">Tanda Terima belum diunggah</span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => { setFileSuratPermohonan(null); setFileRegister(null); setIsUploadModalOpen(true); }}
+                  className="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl text-xs uppercase flex items-center gap-1.5 shadow-sm shrink-0 self-start sm:self-center"
+                >
+                  <Upload size={14} /> Upload Berkas PDF
+                </button>
+              </div>
+            );
+          })()}
           
           <button 
             type="button" 
-            onClick={handleUploadArsip}
-            disabled={isUploadingArsip || (!fileSuratPermohonan && !fileRegister && !isDataChanged)}
+            onClick={() => handleUploadArsip()}
+            disabled={isUploadingArsip || !isDataChanged}
             className="px-6 py-2 bg-slate-700 hover:bg-slate-800 text-white font-bold rounded-xl shadow border border-slate-800 transition-all text-xs uppercase disabled:opacity-50"
           >
-            {isUploadingArsip ? 'Mengunggah...' : 'Simpan Berkas & Nomor ke Arsip'}
+            {isUploadingArsip ? 'Menyimpan...' : 'Simpan Perubahan Nomor & Tanggal'}
           </button>
         </div>
+
+        <PerizinanUploadModal
+          isOpen={isUploadModalOpen}
+          title="Upload Berkas Registrasi (PDF)"
+          onClose={() => setIsUploadModalOpen(false)}
+          onSubmit={handleUploadArsip}
+          uploading={isUploadingArsip}
+          accentClass="bg-slate-800 hover:bg-slate-900"
+        >
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">Surat Permohonan (Scan PDF)</label>
+            <input type="file" accept=".pdf" onChange={(e) => setFileSuratPermohonan(e.target.files?.[0] || null)} className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-slate-300 file:bg-slate-100 file:text-slate-900 file:font-bold hover:file:bg-slate-200 cursor-pointer" />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">Lembar Tanda Terima / Registrasi (Scan PDF)</label>
+            <input type="file" accept=".pdf" onChange={(e) => setFileRegister(e.target.files?.[0] || null)} className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-slate-300 file:bg-slate-100 file:text-slate-900 file:font-bold hover:file:bg-slate-200 cursor-pointer" />
+          </div>
+        </PerizinanUploadModal>
 
         {/* Navigasi Tahapan */}
         <div className="pt-8 mt-8 border-t border-outline-variant flex flex-col sm:flex-row justify-between items-center gap-4">

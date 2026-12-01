@@ -3,9 +3,11 @@
 import { use, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, MapPin, Send, Loader2, MapPinned, ClipboardCheck, Zap, Copy, Check, RefreshCw, Download } from 'lucide-react';
+import { ArrowLeft, ArrowRight, MapPin, Send, Loader2, MapPinned, ClipboardCheck, Zap, Copy, Check, RefreshCw, Download, Upload, ExternalLink } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
 import { appAlert } from '@/components/AppDialogProvider';
+import PerizinanUploadModal from '@/components/PerizinanUploadModal';
+import { parseJsonObject } from '@/lib/json-utils';
 
 export default function VerlapPage({ params }: { params: Promise<{ id: string }> }) {
   const unwrappedParams = use(params);
@@ -22,6 +24,7 @@ export default function VerlapPage({ params }: { params: Promise<{ id: string }>
   // State for Arsip Upload
   const [fileBaVerlap, setFileBaVerlap] = useState<File | null>(null);
   const [isUploadingArsip, setIsUploadingArsip] = useState(false);
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
 
   useEffect(() => {
     Promise.all([
@@ -117,9 +120,10 @@ export default function VerlapPage({ params }: { params: Promise<{ id: string }>
     }
   };
 
-  const handleUploadArsip = async () => {
+  const handleUploadArsip = async (e: React.FormEvent) => {
+    e.preventDefault();
     if (!fileBaVerlap) {
-      appAlert('Pilih file BA Verlap untuk di-upload.');
+      await appAlert('Pilih file BA Verlap untuk di-upload.');
       return;
     }
 
@@ -135,10 +139,7 @@ export default function VerlapPage({ params }: { params: Promise<{ id: string }>
       
       if (!uploadRes.ok) throw new Error(uploadData.error || 'Upload gagal');
 
-      let updatedArsipFisik = {};
-      try { if (doc.arsip_fisik) updatedArsipFisik = typeof doc.arsip_fisik === 'string' ? JSON.parse(doc.arsip_fisik) : doc.arsip_fisik; } catch(e) {}
-      
-      updatedArsipFisik = { ...updatedArsipFisik, urlBaVerlap: uploadData.url };
+      const updatedArsipFisik = { ...parseJsonObject(doc.arsip_fisik), urlBaVerlap: uploadData.url };
 
       const res = await fetch(`/api/perizinan/${unwrappedParams.id}`, {
         method: 'PUT',
@@ -147,16 +148,16 @@ export default function VerlapPage({ params }: { params: Promise<{ id: string }>
       });
 
       if (res.ok) {
-        appAlert('Dokumen berhasil di-upload dan tersimpan di Arsip Perizinan!');
+        setIsUploadModalOpen(false);
         setFileBaVerlap(null);
-        // Refresh doc
+        await appAlert('Dokumen berhasil di-upload dan tersimpan di Arsip Perizinan!');
         const newDoc = await (await fetch(`/api/perizinan/${unwrappedParams.id}`)).json();
         setDoc(newDoc.data);
       } else {
         throw new Error('Gagal menyimpan url ke database.');
       }
     } catch (err: any) {
-      appAlert(err.message);
+      await appAlert(err.message);
     } finally {
       setIsUploadingArsip(false);
       setMessage('');
@@ -194,14 +195,16 @@ export default function VerlapPage({ params }: { params: Promise<{ id: string }>
         body: JSON.stringify(payload)
       });
       
-      if(res.ok) {
-        const resData = await res.json();
-        setDoc(resData.data);
-        setMessage('Data & Nomor Verifikasi Lapangan berhasil disimpan! Silakan klik tombol Unduh Berkas BA Verlap.');
-        setTimeout(() => setMessage(''), 5000);
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || 'Gagal menyimpan data BA Verlap.');
       }
-    } catch (err) {
-      console.error(err);
+      const resData = await res.json();
+      setDoc(resData.data);
+      setMessage('Data & Nomor Verifikasi Lapangan berhasil disimpan!');
+      setTimeout(() => setMessage(''), 5000);
+    } catch (err: any) {
+      await appAlert(err.message || 'Terjadi kesalahan saat menyimpan data.');
     } finally {
       setSubmitting(false);
     }
@@ -267,36 +270,50 @@ export default function VerlapPage({ params }: { params: Promise<{ id: string }>
           </div>
         </div>
 
-        {/* Upload Arsip Fisik Awal (Isolated from main form) */}
-        <div className="mb-8 p-6 rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50">
-          <h3 className="text-sm font-bold text-amber-800 mb-4 uppercase flex items-center gap-2">
-            <ClipboardCheck size={18} /> Upload Berkas Digital
-          </h3>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-            {/* BA Verlap */}
-            <div className="space-y-2">
-              <label className="block text-xs font-bold text-amber-900 uppercase">Berita Acara Verlap Ter-Tanda Tangan</label>
-              {(() => {
-                let url = '';
-                try { url = (doc?.arsip_fisik && typeof doc.arsip_fisik === 'string' ? JSON.parse(doc.arsip_fisik) : doc?.arsip_fisik)?.urlBaVerlap; } catch(e) {}
-                if (url) return <a href={url} target="_blank" className="inline-block bg-amber-200 text-amber-800 text-xs font-bold px-3 py-2 rounded-lg border border-amber-300">✅ Sudah Diupload</a>;
-                return (
-                  <input type="file" accept=".pdf" onChange={(e) => setFileBaVerlap(e.target.files?.[0] || null)} className="w-full text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-amber-200 file:text-amber-800 file:font-bold hover:file:bg-amber-300 cursor-pointer bg-white border border-amber-200 rounded-lg" />
-                );
-              })()}
+        {/* Ringkasan & Tombol Modal Upload Arsip BA Verlap */}
+        {(() => {
+          const url = parseJsonObject(doc?.arsip_fisik)?.urlBaVerlap;
+          return (
+            <div className="mb-8 p-5 rounded-2xl border border-amber-200 bg-amber-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <h3 className="text-sm font-bold text-amber-900 uppercase flex items-center gap-2">
+                  <ClipboardCheck size={18} /> Berkas Digital BA Verlap
+                </h3>
+                <p className="text-xs font-semibold text-amber-800/80">
+                  {url ? 'Berita Acara Verlap Ter-Tanda Tangan sudah terunggah di Arsip Perizinan.' : 'Belum ada Berita Acara Verlap Ter-Tanda Tangan yang diunggah.'}
+                </p>
+              </div>
+              <div className="flex items-center gap-2 flex-wrap">
+                {url && (
+                  <a href={url} target="_blank" rel="noreferrer" className="px-3.5 py-2 bg-white hover:bg-amber-100 text-amber-900 text-xs font-bold rounded-xl border border-amber-300 flex items-center gap-1.5 uppercase">
+                    <ExternalLink size={14} /> Lihat Arsip
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => { setFileBaVerlap(null); setIsUploadModalOpen(true); }}
+                  className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-xs uppercase flex items-center gap-1.5 shadow-sm"
+                >
+                  <Upload size={14} /> {url ? 'Ganti Berkas' : 'Upload Berkas'}
+                </button>
+              </div>
             </div>
+          );
+        })()}
+
+        <PerizinanUploadModal
+          isOpen={isUploadModalOpen}
+          title="Upload Berkas Digital BA Verlap"
+          onClose={() => setIsUploadModalOpen(false)}
+          onSubmit={handleUploadArsip}
+          uploading={isUploadingArsip}
+          accentClass="bg-amber-600 hover:bg-amber-700"
+        >
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase mb-2">Berita Acara Verlap Ter-Tanda Tangan (PDF)</label>
+            <input type="file" accept=".pdf" onChange={(e) => setFileBaVerlap(e.target.files?.[0] || null)} className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-amber-300 file:bg-amber-50 file:text-amber-900 file:font-bold hover:file:bg-amber-100 cursor-pointer" />
           </div>
-          
-          <button 
-            type="button" 
-            onClick={handleUploadArsip}
-            disabled={isUploadingArsip || !fileBaVerlap}
-            className="px-6 py-2 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl shadow border border-amber-600 transition-all text-xs uppercase disabled:opacity-50"
-          >
-            {isUploadingArsip ? 'Mengunggah...' : 'Simpan Berkas ke Arsip'}
-          </button>
-        </div>
+        </PerizinanUploadModal>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Langkah 1: Tanggal -> Langkah 2: Simpan Tanggal & Generate Nomor */}

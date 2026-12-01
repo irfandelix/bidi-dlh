@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Loader2, RotateCcw, Save } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
+import { appAlert } from '@/components/AppDialogProvider';
+import { parseJsonObject } from '@/lib/json-utils';
 
 export default function PengembalianPage({ params }: { params: Promise<{ id: string }> }) {
   const unwrappedParams = use(params);
@@ -36,9 +38,7 @@ export default function PengembalianPage({ params }: { params: Promise<{ id: str
       status_tahapan, 
     };
 
-    let fisik: any = {};
-    try { if (doc.arsip_fisik) fisik = typeof doc.arsip_fisik === 'string' ? JSON.parse(doc.arsip_fisik) : doc.arsip_fisik; } catch(e) {}
-    if (typeof fisik === 'string') fisik = JSON.parse(fisik);
+    const fisik = parseJsonObject(doc.arsip_fisik);
 
     const keySuffix = isRevisi ? `_revisi_${revisiKe}` : '';
 
@@ -60,14 +60,16 @@ export default function PengembalianPage({ params }: { params: Promise<{ id: str
         body: JSON.stringify(payload)
       });
       
-      if(res.ok) {
-        const resData = await res.json();
-        setDoc(resData.data);
-        setMessage('Status Penyerahan BA Berhasil Disimpan!');
-        setTimeout(() => setMessage(''), 5000);
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || 'Gagal menyimpan status penyerahan BA.');
       }
-    } catch (err) {
-      console.error(err);
+      const resData = await res.json();
+      setDoc(resData.data);
+      setMessage('Status Penyerahan BA Berhasil Disimpan!');
+      setTimeout(() => setMessage(''), 5000);
+    } catch (err: any) {
+      await appAlert(err.message || 'Terjadi kesalahan saat menyimpan data.');
     } finally {
       setSubmitting(false);
     }

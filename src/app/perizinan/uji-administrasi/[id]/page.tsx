@@ -6,10 +6,12 @@ import Link from 'next/link';
 import { 
   ArrowLeft, ArrowRight, ClipboardCheck, Send, ListChecks, PenTool, 
   Copy, Check, Zap, RefreshCw, Download, FileText, Eye, X, ExternalLink, 
-  Calendar, AlertCircle, CheckCircle 
+  Calendar, AlertCircle, CheckCircle, Upload 
 } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
 import { appAlert } from '@/components/AppDialogProvider';
+import PerizinanUploadModal from '@/components/PerizinanUploadModal';
+import { parseJsonObject } from '@/lib/json-utils';
 
 export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: string }> }) {
   const unwrappedParams = use(params);
@@ -36,6 +38,7 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
   // State for Arsip Uploads
   const [fileFormulirUji, setFileFormulirUji] = useState<File | null>(null);
   const [isUploadingArsip, setIsUploadingArsip] = useState(false);
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
 
   const checklistItems = [
     "Surat Permohonan Pemeriksaan Dokumen*", 
@@ -192,9 +195,10 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
     }
   };
 
-  const handleUploadArsip = async () => {
+  const handleUploadArsip = async (e: React.FormEvent) => {
+    e.preventDefault();
     if (!fileFormulirUji) {
-      appAlert('Pilih Formulir Uji Administrasi untuk di-upload.');
+      await appAlert('Pilih Formulir Uji Administrasi untuk di-upload.');
       return;
     }
 
@@ -215,10 +219,8 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
 
       const urlUjiAdmin = await uploadFile(fileFormulirUji);
 
-      let updatedArsipFisik = {};
-      try { if (doc.arsip_fisik) updatedArsipFisik = typeof doc.arsip_fisik === 'string' ? JSON.parse(doc.arsip_fisik) : doc.arsip_fisik; } catch(e) {}
-      
-      if (urlUjiAdmin) updatedArsipFisik = { ...updatedArsipFisik, urlUjiAdmin };
+      const updatedArsipFisik: Record<string, any> = { ...parseJsonObject(doc.arsip_fisik) };
+      if (urlUjiAdmin) updatedArsipFisik.urlUjiAdmin = urlUjiAdmin;
 
       const res = await fetch(`/api/perizinan/${unwrappedParams.id}`, {
         method: 'PUT',
@@ -227,16 +229,16 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
       });
 
       if (res.ok) {
-        appAlert('Dokumen berhasil di-upload dan tersimpan di Arsip Perizinan!');
+        setIsUploadModalOpen(false);
         setFileFormulirUji(null);
-        // Refresh doc
+        await appAlert('Dokumen berhasil di-upload dan tersimpan di Arsip Perizinan!');
         const newDoc = await (await fetch(`/api/perizinan/${unwrappedParams.id}`)).json();
         setDoc(newDoc.data);
       } else {
         throw new Error('Gagal menyimpan url ke database.');
       }
     } catch (err: any) {
-      appAlert(err.message);
+      await appAlert(err.message);
     } finally {
       setIsUploadingArsip(false);
       setMessage('');
@@ -427,36 +429,50 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
           </div>
         </div>
 
-        {/* Upload Arsip Fisik Awal (Isolated from main form) */}
-        <div className="mb-8 p-6 rounded-2xl border-2 border-dashed border-teal-300 bg-teal-50">
-          <h3 className="text-sm font-bold text-teal-800 mb-4 uppercase flex items-center gap-2">
-            <ClipboardCheck size={18} /> Upload Berkas Digital
-          </h3>
-          
-          <div className="grid grid-cols-1 gap-4 mb-4">
-            {/* Formulir Uji Admin */}
-            <div className="space-y-2">
-              <label className="block text-xs font-bold text-teal-900 uppercase">Formulir Uji Admin</label>
-              {(() => {
-                let url = '';
-                try { url = (doc?.arsip_fisik && typeof doc.arsip_fisik === 'string' ? JSON.parse(doc.arsip_fisik) : doc?.arsip_fisik)?.urlUjiAdmin; } catch(e) {}
-                if (url) return <a href={url} target="_blank" className="inline-block bg-teal-200 text-teal-800 text-xs font-bold px-3 py-2 rounded-lg border border-teal-300">✅ Sudah Diupload</a>;
-                return (
-                  <input type="file" accept=".pdf" onChange={(e) => setFileFormulirUji(e.target.files?.[0] || null)} className="w-full md:w-1/3 text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-teal-200 file:text-teal-800 file:font-bold hover:file:bg-teal-300 cursor-pointer bg-white border border-teal-200 rounded-lg" />
-                );
-              })()}
+        {/* Ringkasan & Tombol Modal Upload Arsip Formulir Uji Admin */}
+        {(() => {
+          const url = parseJsonObject(doc?.arsip_fisik)?.urlUjiAdmin;
+          return (
+            <div className="mb-8 p-5 rounded-2xl border border-teal-200 bg-teal-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <h3 className="text-sm font-bold text-teal-900 uppercase flex items-center gap-2">
+                  <ClipboardCheck size={18} /> Berkas Digital Formulir Uji Admin
+                </h3>
+                <p className="text-xs font-semibold text-teal-800/80">
+                  {url ? 'Formulir Uji Administrasi sudah terunggah di Arsip Perizinan.' : 'Belum ada Formulir Uji Administrasi yang diunggah.'}
+                </p>
+              </div>
+              <div className="flex items-center gap-2 flex-wrap">
+                {url && (
+                  <a href={url} target="_blank" rel="noreferrer" className="px-3.5 py-2 bg-white hover:bg-teal-100 text-teal-900 text-xs font-bold rounded-xl border border-teal-300 flex items-center gap-1.5 uppercase">
+                    <ExternalLink size={14} /> Lihat Arsip
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => { setFileFormulirUji(null); setIsUploadModalOpen(true); }}
+                  className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl text-xs uppercase flex items-center gap-1.5 shadow-sm"
+                >
+                  <Upload size={14} /> {url ? 'Ganti Berkas' : 'Upload Berkas'}
+                </button>
+              </div>
             </div>
+          );
+        })()}
+
+        <PerizinanUploadModal
+          isOpen={isUploadModalOpen}
+          title="Upload Berkas Digital Formulir Uji Admin"
+          onClose={() => setIsUploadModalOpen(false)}
+          onSubmit={handleUploadArsip}
+          uploading={isUploadingArsip}
+          accentClass="bg-teal-600 hover:bg-teal-700"
+        >
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase mb-2">Formulir Uji Admin (PDF)</label>
+            <input type="file" accept=".pdf" onChange={(e) => setFileFormulirUji(e.target.files?.[0] || null)} className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-teal-300 file:bg-teal-50 file:text-teal-900 file:font-bold hover:file:bg-teal-100 cursor-pointer" />
           </div>
-          
-          <button 
-            type="button" 
-            onClick={handleUploadArsip}
-            disabled={isUploadingArsip || !fileFormulirUji}
-            className="px-6 py-2 bg-teal-500 hover:bg-teal-600 text-white font-bold rounded-xl shadow border border-teal-600 transition-all text-xs uppercase disabled:opacity-50"
-          >
-            {isUploadingArsip ? 'Mengunggah...' : 'Simpan Berkas ke Arsip'}
-          </button>
-        </div>
+        </PerizinanUploadModal>
 
         <form onSubmit={handleSubmit}>
           {/* Opsi Amdalnet */}

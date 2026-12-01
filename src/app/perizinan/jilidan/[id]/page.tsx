@@ -3,10 +3,12 @@
 import { use, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, Loader2, BookCopy, Info, CheckCircle2, ClipboardCheck, Download } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Loader2, BookCopy, Info, CheckCircle2, ClipboardCheck, Download, Upload, ExternalLink } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import LottieLoader from '@/components/LottieLoader';
 import { appAlert } from '@/components/AppDialogProvider';
+import PerizinanUploadModal from '@/components/PerizinanUploadModal';
+import { parseJsonObject } from '@/lib/json-utils';
 
 export default function JilidanPage({ params }: { params: Promise<{ id: string }> }) {
   const unwrappedParams = use(params);
@@ -21,6 +23,7 @@ export default function JilidanPage({ params }: { params: Promise<{ id: string }
   // State for Arsip Upload
   const [fileDokumenCetak, setFileDokumenCetak] = useState<File | null>(null);
   const [isUploadingArsip, setIsUploadingArsip] = useState(false);
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -72,9 +75,10 @@ export default function JilidanPage({ params }: { params: Promise<{ id: string }
     }
   };
 
-  const handleUploadArsip = async () => {
+  const handleUploadArsip = async (e: React.FormEvent) => {
+    e.preventDefault();
     if (!fileDokumenCetak) {
-      appAlert('Pilih Dokumen Cetak Jilidan untuk di-upload.');
+      await appAlert('Pilih Dokumen Cetak Jilidan untuk di-upload.');
       return;
     }
 
@@ -90,10 +94,7 @@ export default function JilidanPage({ params }: { params: Promise<{ id: string }
       
       if (!uploadRes.ok) throw new Error(uploadData.error || 'Upload gagal');
 
-      let updatedArsipFisik = {};
-      try { if (doc.arsip_fisik) updatedArsipFisik = typeof doc.arsip_fisik === 'string' ? JSON.parse(doc.arsip_fisik) : doc.arsip_fisik; } catch(e) {}
-      
-      updatedArsipFisik = { ...updatedArsipFisik, urlDokumenCetak: uploadData.url };
+      const updatedArsipFisik = { ...parseJsonObject(doc.arsip_fisik), urlDokumenCetak: uploadData.url };
 
       const res = await fetch(`/api/perizinan/${unwrappedParams.id}`, {
         method: 'PUT',
@@ -102,9 +103,9 @@ export default function JilidanPage({ params }: { params: Promise<{ id: string }
       });
 
       if (res.ok) {
-        appAlert('Dokumen berhasil di-upload dan tersimpan di Arsip Perizinan!');
+        setIsUploadModalOpen(false);
         setFileDokumenCetak(null);
-        // Refresh doc
+        await appAlert('Dokumen berhasil di-upload dan tersimpan di Arsip Perizinan!');
         const refreshRes = await fetch(`/api/perizinan/${unwrappedParams.id}`);
         if (refreshRes.ok) {
           const { data: newDoc } = await refreshRes.json();
@@ -114,7 +115,7 @@ export default function JilidanPage({ params }: { params: Promise<{ id: string }
         throw new Error('Gagal menyimpan url ke database.');
       }
     } catch (err: any) {
-      appAlert(err.message);
+      await appAlert(err.message);
     } finally {
       setIsUploadingArsip(false);
       setMessage('');
@@ -149,14 +150,16 @@ export default function JilidanPage({ params }: { params: Promise<{ id: string }
         body: JSON.stringify(payload)
       });
       
-      if(res.ok) {
-        const resData = await res.json();
-        setDoc(resData.data);
-        setMessage('Data Penerimaan Jilidan berhasil disimpan! Silakan klik tombol Unduh Berkas Tanda Terima Jilidan.');
-        setTimeout(() => setMessage(''), 5000);
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || 'Gagal menyimpan data penerimaan jilidan.');
       }
-    } catch (err) {
-      console.error(err);
+      const resData = await res.json();
+      setDoc(resData.data);
+      setMessage('Data Penerimaan Jilidan berhasil disimpan! Silakan klik tombol Unduh Berkas Tanda Terima Jilidan.');
+      setTimeout(() => setMessage(''), 5000);
+    } catch (err: any) {
+      await appAlert(err.message || 'Terjadi kesalahan saat menyimpan data.');
     } finally {
       setSubmitting(false);
     }
@@ -200,36 +203,50 @@ export default function JilidanPage({ params }: { params: Promise<{ id: string }
           </div>
         </div>
 
-        {/* Upload Arsip Dokumen Cetak (Isolated from main form) */}
-        <div className="mb-8 p-6 rounded-2xl border-2 border-dashed border-orange-300 bg-orange-50">
-          <h3 className="text-sm font-bold text-orange-800 mb-4 uppercase flex items-center gap-2">
-            <ClipboardCheck size={18} /> Upload Berkas Digital
-          </h3>
-          
-          <div className="grid grid-cols-1 gap-4 mb-4">
-            {/* Dokumen Cetak / Jilidan */}
-            <div className="space-y-2">
-              <label className="block text-xs font-bold text-orange-900 uppercase">Dokumen Cetak (Jilidan Final) / Dokumen Lingkungan</label>
-              {(() => {
-                let url = '';
-                try { url = (doc?.arsip_fisik && typeof doc.arsip_fisik === 'string' ? JSON.parse(doc.arsip_fisik) : doc?.arsip_fisik)?.urlDokumenCetak; } catch(e) {}
-                if (url) return <a href={url} target="_blank" className="inline-block bg-orange-200 text-orange-800 text-xs font-bold px-3 py-2 rounded-lg border border-orange-300">✅ Sudah Diupload</a>;
-                return (
-                  <input type="file" accept=".pdf" onChange={(e) => setFileDokumenCetak(e.target.files?.[0] || null)} className="w-full md:w-1/3 text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-orange-200 file:text-orange-800 file:font-bold hover:file:bg-orange-300 cursor-pointer bg-white border border-orange-200 rounded-lg" />
-                );
-              })()}
+        {/* Ringkasan & Tombol Modal Upload Arsip Dokumen Cetak */}
+        {(() => {
+          const url = parseJsonObject(doc?.arsip_fisik)?.urlDokumenCetak;
+          return (
+            <div className="mb-8 p-5 rounded-2xl border border-orange-200 bg-orange-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <h3 className="text-sm font-bold text-orange-900 uppercase flex items-center gap-2">
+                  <ClipboardCheck size={18} /> Berkas Digital Jilidan Final
+                </h3>
+                <p className="text-xs font-semibold text-orange-800/80">
+                  {url ? 'Dokumen Cetak (Jilidan Final) sudah terunggah di Arsip Perizinan.' : 'Belum ada Dokumen Cetak (Jilidan Final) yang diunggah.'}
+                </p>
+              </div>
+              <div className="flex items-center gap-2 flex-wrap">
+                {url && (
+                  <a href={url} target="_blank" rel="noreferrer" className="px-3.5 py-2 bg-white hover:bg-orange-100 text-orange-900 text-xs font-bold rounded-xl border border-orange-300 flex items-center gap-1.5 uppercase">
+                    <ExternalLink size={14} /> Lihat Arsip
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => { setFileDokumenCetak(null); setIsUploadModalOpen(true); }}
+                  className="px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white font-bold rounded-xl text-xs uppercase flex items-center gap-1.5 shadow-sm"
+                >
+                  <Upload size={14} /> {url ? 'Ganti Berkas' : 'Upload Berkas'}
+                </button>
+              </div>
             </div>
+          );
+        })()}
+
+        <PerizinanUploadModal
+          isOpen={isUploadModalOpen}
+          title="Upload Berkas Digital Jilidan Final"
+          onClose={() => setIsUploadModalOpen(false)}
+          onSubmit={handleUploadArsip}
+          uploading={isUploadingArsip}
+          accentClass="bg-orange-600 hover:bg-orange-700"
+        >
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase mb-2">Dokumen Cetak (Jilidan Final) / Dokumen Lingkungan (PDF)</label>
+            <input type="file" accept=".pdf" onChange={(e) => setFileDokumenCetak(e.target.files?.[0] || null)} className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-orange-300 file:bg-orange-50 file:text-orange-900 file:font-bold hover:file:bg-orange-100 cursor-pointer" />
           </div>
-          
-          <button 
-            type="button" 
-            onClick={handleUploadArsip}
-            disabled={isUploadingArsip || !fileDokumenCetak}
-            className="px-6 py-2 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl shadow border border-orange-600 transition-all text-xs uppercase disabled:opacity-50"
-          >
-            {isUploadingArsip ? 'Mengunggah...' : 'Simpan Berkas ke Arsip'}
-          </button>
-        </div>
+        </PerizinanUploadModal>
 
         <form onSubmit={handleSubmit}>
           <div className="space-y-4 p-6 border border-outline-variant bg-secondary-container text-on-secondary-container rounded-2xl shadow-sm hover:shadow-md transition-shadow mb-8">

@@ -3,9 +3,11 @@
 import { use, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, Loader2, CheckCircle2, Award, BookCopy, FileText, ClipboardCheck, Zap, Copy, Check, RefreshCw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Loader2, CheckCircle2, Award, BookCopy, FileText, ClipboardCheck, Zap, Copy, Check, RefreshCw, Upload, ExternalLink } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
 import { appAlert } from '@/components/AppDialogProvider';
+import PerizinanUploadModal from '@/components/PerizinanUploadModal';
+import { parseJsonObject } from '@/lib/json-utils';
 
 export default function FinalisasiPage({ params }: { params: Promise<{ id: string }> }) {
   const unwrappedParams = use(params);
@@ -22,6 +24,7 @@ export default function FinalisasiPage({ params }: { params: Promise<{ id: strin
   const [fileRpd, setFileRpd] = useState<File | null>(null);
   const [fileSk, setFileSk] = useState<File | null>(null);
   const [isUploadingArsip, setIsUploadingArsip] = useState(false);
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
 
   useEffect(() => {
     fetch(`/api/perizinan/${unwrappedParams.id}`)
@@ -84,9 +87,10 @@ export default function FinalisasiPage({ params }: { params: Promise<{ id: strin
     } catch {}
   };
 
-  const handleUploadArsip = async () => {
+  const handleUploadArsip = async (e: React.FormEvent) => {
+    e.preventDefault();
     if (!fileRpd && !fileSk) {
-      appAlert('Pilih setidaknya satu file untuk di-upload.');
+      await appAlert('Pilih setidaknya satu file untuk di-upload.');
       return;
     }
 
@@ -108,11 +112,9 @@ export default function FinalisasiPage({ params }: { params: Promise<{ id: strin
       const urlRpd = await uploadFile(fileRpd);
       const urlSk = await uploadFile(fileSk);
 
-      let updatedArsipFisik = {};
-      try { if (doc.arsip_fisik) updatedArsipFisik = typeof doc.arsip_fisik === 'string' ? JSON.parse(doc.arsip_fisik) : doc.arsip_fisik; } catch(e) {}
-      
-      if (urlRpd) updatedArsipFisik = { ...updatedArsipFisik, urlRpd };
-      if (urlSk) updatedArsipFisik = { ...updatedArsipFisik, urlSk };
+      const updatedArsipFisik: Record<string, any> = { ...parseJsonObject(doc.arsip_fisik) };
+      if (urlRpd) updatedArsipFisik.urlRpd = urlRpd;
+      if (urlSk) updatedArsipFisik.urlSk = urlSk;
 
       const res = await fetch(`/api/perizinan/${unwrappedParams.id}`, {
         method: 'PUT',
@@ -121,17 +123,17 @@ export default function FinalisasiPage({ params }: { params: Promise<{ id: strin
       });
 
       if (res.ok) {
-        appAlert('Dokumen berhasil di-upload dan tersimpan di Arsip Perizinan!');
+        setIsUploadModalOpen(false);
         setFileRpd(null);
         setFileSk(null);
-        // Refresh doc
+        await appAlert('Dokumen berhasil di-upload dan tersimpan di Arsip Perizinan!');
         const newDoc = await (await fetch(`/api/perizinan/${unwrappedParams.id}`)).json();
         setDoc(newDoc.data);
       } else {
         throw new Error('Gagal menyimpan url ke database.');
       }
     } catch (err: any) {
-      appAlert(err.message);
+      await appAlert(err.message);
     } finally {
       setIsUploadingArsip(false);
       setMessage('');
@@ -164,15 +166,17 @@ export default function FinalisasiPage({ params }: { params: Promise<{ id: strin
         body: JSON.stringify(payload)
       });
       
-      if(res.ok) {
-        const resData = await res.json();
-        setDoc(resData.data);
-        setNomorRisalah(resData.data?.nomor_risalah || '');
-        setMessage('Data Finalisasi, Nomor RPD & SK berhasil disimpan!');
-        setTimeout(() => setMessage(''), 5000);
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || 'Gagal menyimpan data finalisasi.');
       }
-    } catch (err) {
-      console.error(err);
+      const resData = await res.json();
+      setDoc(resData.data);
+      setNomorRisalah(resData.data?.nomor_risalah || '');
+      setMessage('Data Finalisasi, Nomor RPD & SK berhasil disimpan!');
+      setTimeout(() => setMessage(''), 5000);
+    } catch (err: any) {
+      await appAlert(err.message || 'Terjadi kesalahan saat menyimpan data.');
     } finally {
       setSubmitting(false);
     }
@@ -239,49 +243,61 @@ export default function FinalisasiPage({ params }: { params: Promise<{ id: strin
           </div>
         </div>
 
-        {/* Upload Arsip Finalisasi (Isolated from main form) */}
-        <div className="mb-8 p-6 rounded-2xl border-2 border-dashed border-blue-300 bg-blue-50">
-          <h3 className="text-sm font-bold text-blue-800 mb-4 uppercase flex items-center gap-2">
-            <ClipboardCheck size={18} /> Upload Berkas Digital
-          </h3>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-            {/* Lembar RPD */}
-            <div className="space-y-2">
-              <label className="block text-xs font-bold text-blue-900 uppercase">Lembar Risalah (RPD) Ter-Tanda Tangan</label>
-              {(() => {
-                let url = '';
-                try { url = (doc?.arsip_fisik && typeof doc.arsip_fisik === 'string' ? JSON.parse(doc.arsip_fisik) : doc?.arsip_fisik)?.urlRpd; } catch(e) {}
-                if (url) return <a href={url} target="_blank" className="inline-block bg-blue-200 text-blue-800 text-xs font-bold px-3 py-2 rounded-lg border border-blue-300">✅ Sudah Diupload</a>;
-                return (
-                  <input type="file" accept=".pdf" onChange={(e) => setFileRpd(e.target.files?.[0] || null)} className="w-full text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-200 file:text-blue-800 file:font-bold hover:file:bg-blue-300 cursor-pointer bg-white border border-blue-200 rounded-lg" />
-                );
-              })()}
+        {/* Ringkasan & Tombol Modal Upload Arsip Finalisasi */}
+        {(() => {
+          const fisik = parseJsonObject(doc?.arsip_fisik);
+          return (
+            <div className="mb-8 p-5 rounded-2xl border border-blue-200 bg-blue-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1.5">
+                <h3 className="text-sm font-bold text-blue-900 uppercase flex items-center gap-2">
+                  <ClipboardCheck size={18} /> Berkas Digital Finalisasi (RPD &amp; SK)
+                </h3>
+                <div className="flex flex-wrap gap-2 text-xs font-bold">
+                  {fisik.urlRpd ? (
+                    <a href={fisik.urlRpd} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 bg-white text-blue-800 px-2.5 py-1 rounded-lg border border-blue-200 hover:bg-blue-100">
+                      <ExternalLink size={12} /> RPD Tersimpan
+                    </a>
+                  ) : (
+                    <span className="text-blue-800/70">RPD belum diunggah</span>
+                  )}
+                  <span className="text-blue-300">•</span>
+                  {fisik.urlSk ? (
+                    <a href={fisik.urlSk} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 bg-white text-blue-800 px-2.5 py-1 rounded-lg border border-blue-200 hover:bg-blue-100">
+                      <ExternalLink size={12} /> SK Tersimpan
+                    </a>
+                  ) : (
+                    <span className="text-blue-800/70">SK belum diunggah</span>
+                  )}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => { setFileRpd(null); setFileSk(null); setIsUploadModalOpen(true); }}
+                className="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs uppercase flex items-center gap-1.5 shadow-sm shrink-0 self-start sm:self-center"
+              >
+                <Upload size={14} /> Upload / Kelola Berkas
+              </button>
             </div>
-            
-            {/* SK / Persetujuan */}
-            <div className="space-y-2">
-              <label className="block text-xs font-bold text-blue-900 uppercase">Surat Keputusan / Rekomendasi Ter-Tanda Tangan</label>
-              {(() => {
-                let url = '';
-                try { url = (doc?.arsip_fisik && typeof doc.arsip_fisik === 'string' ? JSON.parse(doc.arsip_fisik) : doc?.arsip_fisik)?.urlSk; } catch(e) {}
-                if (url) return <a href={url} target="_blank" className="inline-block bg-blue-200 text-blue-800 text-xs font-bold px-3 py-2 rounded-lg border border-blue-300">✅ Sudah Diupload</a>;
-                return (
-                  <input type="file" accept=".pdf" onChange={(e) => setFileSk(e.target.files?.[0] || null)} className="w-full text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-200 file:text-blue-800 file:font-bold hover:file:bg-blue-300 cursor-pointer bg-white border border-blue-200 rounded-lg" />
-                );
-              })()}
-            </div>
+          );
+        })()}
+
+        <PerizinanUploadModal
+          isOpen={isUploadModalOpen}
+          title="Upload Berkas Digital Finalisasi"
+          onClose={() => setIsUploadModalOpen(false)}
+          onSubmit={handleUploadArsip}
+          uploading={isUploadingArsip}
+          accentClass="bg-blue-600 hover:bg-blue-700"
+        >
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">Lembar Risalah (RPD) Ter-Tanda Tangan (PDF)</label>
+            <input type="file" accept=".pdf" onChange={(e) => setFileRpd(e.target.files?.[0] || null)} className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-blue-300 file:bg-blue-50 file:text-blue-900 file:font-bold hover:file:bg-blue-100 cursor-pointer" />
           </div>
-          
-          <button 
-            type="button" 
-            onClick={handleUploadArsip}
-            disabled={isUploadingArsip || (!fileRpd && !fileSk)}
-            className="px-6 py-2 bg-blue-500 hover:bg-blue-600 text-white font-bold rounded-xl shadow border border-blue-600 transition-all text-xs uppercase disabled:opacity-50"
-          >
-            {isUploadingArsip ? 'Mengunggah...' : 'Simpan Berkas ke Arsip'}
-          </button>
-        </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">Surat Keputusan / Rekomendasi Ter-Tanda Tangan (PDF)</label>
+            <input type="file" accept=".pdf" onChange={(e) => setFileSk(e.target.files?.[0] || null)} className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-blue-300 file:bg-blue-50 file:text-blue-900 file:font-bold hover:file:bg-blue-100 cursor-pointer" />
+          </div>
+        </PerizinanUploadModal>
 
         <form onSubmit={handleSubmit} className="space-y-8">
           

@@ -3,9 +3,11 @@
 import { use, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, Users, Loader2, ClipboardCheck, RotateCcw, CheckCircle2, Zap, Copy, Check, RefreshCw, Download } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Users, Loader2, ClipboardCheck, RotateCcw, CheckCircle2, Zap, Copy, Check, RefreshCw, Download, Upload, ExternalLink } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
 import { appAlert } from '@/components/AppDialogProvider';
+import PerizinanUploadModal from '@/components/PerizinanUploadModal';
+import { parseJsonObject } from '@/lib/json-utils';
 
 export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{ id: string }> }) {
   const unwrappedParams = use(params);
@@ -26,6 +28,7 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
 
   const [fileBaSidang, setFileBaSidang] = useState<File | null>(null);
   const [isUploadingBaSidang, setIsUploadingBaSidang] = useState(false);
+  const [isBaUploadModalOpen, setIsBaUploadModalOpen] = useState(false);
 
   const handleSimpanTanggalDanGenerateNomor = async () => {
     const dateInput = document.querySelector('input[name="tanggal_pemeriksaan"]') as HTMLInputElement;
@@ -189,9 +192,10 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
     }
   };
 
-  const handleSimpanBaSidang = async () => {
+  const handleSimpanBaSidang = async (e: React.FormEvent) => {
+    e.preventDefault();
     if (!fileBaSidang) {
-      appAlert('Mohon pilih file BA Sidang terlebih dahulu.');
+      await appAlert('Mohon pilih file BA Sidang terlebih dahulu.');
       return;
     }
     
@@ -214,11 +218,8 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
 
       const uploadResult = await uploadRes.json();
       
-      let updatedArsipFisik = {};
-      try { if (doc.arsip_fisik) updatedArsipFisik = typeof doc.arsip_fisik === 'string' ? JSON.parse(doc.arsip_fisik) : doc.arsip_fisik; } catch(e) {}
-      
-      updatedArsipFisik = {
-        ...updatedArsipFisik,
+      const updatedArsipFisik = {
+        ...parseJsonObject(doc.arsip_fisik),
         urlBaSidang: uploadResult.url || uploadResult.id
       };
 
@@ -229,16 +230,16 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
       });
 
       if (res.ok) {
-        appAlert('BA Sidang berhasil di-upload dan tersimpan di Arsip Perizinan!');
+        setIsBaUploadModalOpen(false);
         setFileBaSidang(null);
-        // Refresh doc
+        await appAlert('BA Sidang berhasil di-upload dan tersimpan di Arsip Perizinan!');
         const newDoc = await (await fetch(`/api/perizinan/${unwrappedParams.id}`)).json();
         setDoc(newDoc.data);
       } else {
         throw new Error('Gagal menyimpan data BA Sidang ke database.');
       }
     } catch (err: any) {
-      appAlert(err.message);
+      await appAlert(err.message);
     } finally {
       setIsUploadingBaSidang(false);
       setMessage('');
@@ -424,36 +425,50 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
           )}
         </div>
 
-        {/* Upload Arsip Fisik BA Sidang (Isolated from main form) */}
-        <div className="mb-8 p-6 rounded-2xl border-2 border-dashed border-teal-300 bg-teal-50/60">
-          <h3 className="text-sm font-bold text-teal-800 mb-4 uppercase flex items-center gap-2">
-            <ClipboardCheck size={18} /> Upload Berkas Digital
-          </h3>
-          
-          <div className="grid grid-cols-1 gap-4 mb-4">
-            {/* BA Sidang */}
-            <div className="space-y-2">
-              <label className="block text-xs font-bold text-teal-900 uppercase">Berita Acara Sidang / Pemeriksaan Ter-Tanda Tangan</label>
-              {(() => {
-                let url = '';
-                try { url = (doc?.arsip_fisik && typeof doc.arsip_fisik === 'string' ? JSON.parse(doc.arsip_fisik) : doc?.arsip_fisik)?.urlBaSidang; } catch(e) {}
-                if (url) return <a href={url} target="_blank" className="inline-block bg-indigo-200 text-indigo-800 text-xs font-bold px-3 py-2 rounded-lg border border-indigo-300">✅ Sudah Diupload</a>;
-                return (
-                  <input type="file" accept=".pdf" onChange={(e) => setFileBaSidang(e.target.files?.[0] || null)} className="w-full md:w-1/3 text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-indigo-200 file:text-indigo-800 file:font-bold hover:file:bg-indigo-300 cursor-pointer bg-white border border-indigo-200 rounded-lg" />
-                );
-              })()}
+        {/* Ringkasan & Tombol Modal Upload Arsip BA Sidang */}
+        {(() => {
+          const url = parseJsonObject(doc?.arsip_fisik)?.urlBaSidang;
+          return (
+            <div className="mb-8 p-5 rounded-2xl border border-indigo-200 bg-indigo-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <h3 className="text-sm font-bold text-indigo-900 uppercase flex items-center gap-2">
+                  <ClipboardCheck size={18} /> Berkas Digital BA Sidang / Pemeriksaan
+                </h3>
+                <p className="text-xs font-semibold text-indigo-800/80">
+                  {url ? 'Berita Acara Sidang Ter-Tanda Tangan sudah terunggah di Arsip Perizinan.' : 'Belum ada Berita Acara Sidang Ter-Tanda Tangan yang diunggah.'}
+                </p>
+              </div>
+              <div className="flex items-center gap-2 flex-wrap">
+                {url && (
+                  <a href={url} target="_blank" rel="noreferrer" className="px-3.5 py-2 bg-white hover:bg-indigo-100 text-indigo-900 text-xs font-bold rounded-xl border border-indigo-300 flex items-center gap-1.5 uppercase">
+                    <ExternalLink size={14} /> Lihat Arsip
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => { setFileBaSidang(null); setIsBaUploadModalOpen(true); }}
+                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs uppercase flex items-center gap-1.5 shadow-sm"
+                >
+                  <Upload size={14} /> {url ? 'Ganti BA Sidang' : 'Upload BA Sidang'}
+                </button>
+              </div>
             </div>
+          );
+        })()}
+
+        <PerizinanUploadModal
+          isOpen={isBaUploadModalOpen}
+          title="Upload Berita Acara Sidang"
+          onClose={() => setIsBaUploadModalOpen(false)}
+          onSubmit={handleSimpanBaSidang}
+          uploading={isUploadingBaSidang}
+          accentClass="bg-indigo-600 hover:bg-indigo-700"
+        >
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase mb-2">Berita Acara Sidang / Pemeriksaan Ter-Tanda Tangan (PDF)</label>
+            <input type="file" accept=".pdf" onChange={(e) => setFileBaSidang(e.target.files?.[0] || null)} className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-indigo-300 file:bg-indigo-50 file:text-indigo-900 file:font-bold hover:file:bg-indigo-100 cursor-pointer" />
           </div>
-          
-          <button 
-            type="button" 
-            onClick={handleSimpanBaSidang}
-            disabled={isUploadingBaSidang || !fileBaSidang}
-            className="px-6 py-2 bg-indigo-500 hover:bg-indigo-600 text-white font-bold rounded-xl shadow border border-indigo-600 transition-all text-xs uppercase disabled:opacity-50"
-          >
-            {isUploadingBaSidang ? 'Mengunggah...' : 'Simpan BA Sidang ke Arsip'}
-          </button>
-        </div>
+        </PerizinanUploadModal>
 
         <form onSubmit={handleSubmit} className="space-y-8">
           {/* Langkah 1: Tanggal -> Langkah 2: Simpan Tanggal & Generate Nomor */}
