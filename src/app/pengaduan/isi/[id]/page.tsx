@@ -172,7 +172,7 @@ export default function IsiFormPengaduanPage({ params }: { params: Promise<{ id:
           
           {/* IDENTITAS PELAPOR */}
           <div className="space-y-6">
-            <h3 className="flex items-center gap-2 text-xl font-bold text-on-surface border-b-4 border-outline-variant pb-2 uppercase tracking-tight">
+            <h3 className="flex items-center gap-2 text-xl font-bold text-on-surface border-b border-slate-200 pb-2 uppercase tracking-tight">
               <User size={24} className="text-purple-600" /> A. Identitas Pelapor
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -195,7 +195,7 @@ export default function IsiFormPengaduanPage({ params }: { params: Promise<{ id:
 
           {/* DETAIL KASUS */}
           <div className="space-y-6 pt-6">
-            <h3 className="flex items-center gap-2 text-xl font-bold text-on-surface border-b-4 border-outline-variant pb-2 uppercase tracking-tight">
+            <h3 className="flex items-center gap-2 text-xl font-bold text-on-surface border-b border-slate-200 pb-2 uppercase tracking-tight">
               <MapPin size={24} className="text-purple-600" /> B. Detail Kasus & Terlapor
             </h3>
             <div>
@@ -223,7 +223,7 @@ export default function IsiFormPengaduanPage({ params }: { params: Promise<{ id:
 
           {/* DOKUMENTASI */}
           <div className="space-y-6 pt-6">
-            <h3 className="flex items-center gap-2 text-xl font-bold text-on-surface border-b-4 border-outline-variant pb-2 uppercase tracking-tight">
+            <h3 className="flex items-center gap-2 text-xl font-bold text-on-surface border-b border-slate-200 pb-2 uppercase tracking-tight">
               <FileText size={24} className="text-purple-600" /> C. Bukti Lampiran
             </h3>
             

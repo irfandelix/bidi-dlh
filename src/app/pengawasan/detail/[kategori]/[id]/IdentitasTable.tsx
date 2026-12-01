@@ -91,7 +91,7 @@ export default function IdentitasTable({ identitas }: { identitas: any }) {
       
       <div className="overflow-x-auto border border-outline-variant rounded-xl shadow-sm hover:shadow-md transition-shadow">
         <table className="w-full text-sm text-left">
-          <thead className="text-xs text-on-surface uppercase bg-amber-300 border-b-4 border-outline-variant font-bold tracking-widest">
+          <thead className="text-xs text-on-surface uppercase bg-amber-300 border-b border-slate-200 font-bold tracking-widest">
             <tr>
               <th className="px-6 py-4 border-r-4 border-outline-variant w-1/3">Variabel Pengawasan</th>
               <th className="px-6 py-4">Nilai Data</th>

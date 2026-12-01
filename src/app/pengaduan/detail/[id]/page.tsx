@@ -253,7 +253,7 @@ export default function DetailPengaduanPage({ params }: { params: Promise<{ id: 
             {/* KOLOM KIRI */}
             <div className="space-y-8">
               <section>
-                <h3 className="flex items-center gap-2 text-lg font-bold text-on-surface border-b-4 border-outline-variant pb-2 uppercase tracking-tight mb-4">
+                <h3 className="flex items-center gap-2 text-lg font-bold text-on-surface border-b border-slate-200 pb-2 uppercase tracking-tight mb-4">
                   <User size={20} className="text-purple-600" /> Identitas Pelapor
                 </h3>
                 <div className="bg-white border-2 border-outline-variant rounded-xl p-5 space-y-4">
@@ -269,7 +269,7 @@ export default function DetailPengaduanPage({ params }: { params: Promise<{ id: 
               </section>
 
               <section>
-                <h3 className="flex items-center gap-2 text-lg font-bold text-on-surface border-b-4 border-outline-variant pb-2 uppercase tracking-tight mb-4">
+                <h3 className="flex items-center gap-2 text-lg font-bold text-on-surface border-b border-slate-200 pb-2 uppercase tracking-tight mb-4">
                   <MapPin size={20} className="text-purple-600" /> Detail Kasus
                 </h3>
                 <div className="bg-white border-2 border-outline-variant rounded-xl p-5 space-y-4">
@@ -292,7 +292,7 @@ export default function DetailPengaduanPage({ params }: { params: Promise<{ id: 
             {/* KOLOM KANAN */}
             <div className="space-y-8">
               <section>
-                <h3 className="flex items-center gap-2 text-lg font-bold text-on-surface border-b-4 border-outline-variant pb-2 uppercase tracking-tight mb-4">
+                <h3 className="flex items-center gap-2 text-lg font-bold text-on-surface border-b border-slate-200 pb-2 uppercase tracking-tight mb-4">
                   <FileText size={20} className="text-purple-600" /> Dokumen & Lampiran
                 </h3>
                 <div className="space-y-4">
@@ -329,7 +329,7 @@ export default function DetailPengaduanPage({ params }: { params: Promise<{ id: 
               </section>
 
               <section className="bg-purple-50 border border-purple-200 rounded-2xl p-6 text-center space-y-4 shadow-sm">
-                <div className="w-16 h-16 bg-purple-200 rounded-full flex items-center justify-center mx-auto text-purple-600 border-4 border-white shadow-inner">
+                <div className="w-16 h-16 bg-purple-200 rounded-full flex items-center justify-center mx-auto text-purple-600 border-2 border-white shadow-inner">
                   <Download size={28} />
                 </div>
                 <div>
@@ -345,7 +345,7 @@ export default function DetailPengaduanPage({ params }: { params: Promise<{ id: 
               </section>
 
               <section className="bg-teal-50 border border-teal-200 rounded-2xl p-6 text-center space-y-4 shadow-sm">
-                <div className="w-16 h-16 bg-teal-200 rounded-full flex items-center justify-center mx-auto text-teal-600 border-4 border-white shadow-inner">
+                <div className="w-16 h-16 bg-teal-200 rounded-full flex items-center justify-center mx-auto text-teal-600 border-2 border-white shadow-inner">
                   <Share2 size={28} />
                 </div>
                 <div>
@@ -459,7 +459,7 @@ export default function DetailPengaduanPage({ params }: { params: Promise<{ id: 
       {showGenerateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-primary text-on-primary/50 backdrop-blur-sm">
           <div className="bg-surface border border-outline-variant rounded-2xl p-0 shadow-sm hover:shadow-md transition-shadow max-w-2xl w-full flex flex-col max-h-[90vh]">
-            <div className="flex items-center justify-between p-6 border-b-4 border-outline-variant bg-purple-100">
+            <div className="flex items-center justify-between p-6 border-b border-slate-200 bg-purple-100">
               <div>
                 <h3 className="text-2xl font-bold text-on-surface uppercase">Generate Surat Tindak Lanjut</h3>
                 {data.nomor_nota_dinas ? (

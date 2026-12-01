@@ -188,7 +188,7 @@ export default function TambahArsipMasukPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="md:col-span-2">
                 <div className="bg-blue-50 border border-outline-variant rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow">
-                  <div className="flex items-center gap-3 mb-6 border-b-4 border-outline-variant pb-4">
+                  <div className="flex items-center gap-3 mb-6 border-b border-slate-200 pb-4">
                     <div className="w-10 h-10 bg-surface rounded-xl border border-outline-variant flex items-center justify-center font-bold text-on-surface shadow-sm hover:shadow-md transition-shadow">
                       2
                     </div>

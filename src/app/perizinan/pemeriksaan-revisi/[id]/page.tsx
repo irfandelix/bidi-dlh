@@ -558,14 +558,14 @@ export default function PemeriksaanRevisiPage({ params }: { params: Promise<{ id
             <div className="bg-surface border border-outline-variant rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
               <div className="max-h-[300px] overflow-y-auto">
                 <table className="w-full text-left text-sm text-on-surface">
-                  <thead className="text-xs uppercase bg-surface-container font-bold border-b-4 border-outline-variant sticky top-0 z-10">
+                  <thead className="text-xs uppercase bg-surface-container font-bold border-b border-slate-200 sticky top-0 z-10">
                     <tr>
                       <th scope="col" className="p-4 w-12 text-center border-r border-outline-variant">#</th>
                       <th scope="col" className="px-4 py-3 border-r border-outline-variant">Nama Pegawai</th>
                       <th scope="col" className="px-4 py-3">Jabatan / Kategori</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y-2 divide-slate-900 font-bold">
+                  <tbody className="divide-y divide-slate-200 font-bold">
                     {daftarPegawai.map((pegawai) => {
                       let isChecked = false;
                       try {

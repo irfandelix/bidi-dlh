@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
+import { cookies } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
+import { parseJsonObject } from '@/lib/json-utils';
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -226,6 +228,39 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
       if (body[field] === '') {
         body[field] = null;
       }
+    }
+
+    // Catat ringkasan aktivitas perubahan ke arsip_fisik._riwayat (tanpa tabel baru)
+    const changes: string[] = [];
+    if (body.status_tahapan && body.status_tahapan !== doc.status_tahapan) {
+      changes.push(`Status: ${body.status_tahapan}`);
+    }
+    const trackedNo = [
+      'nomor_checklist', 'nomor_uji_berkas', 'nomor_ba_verlap', 'nomor_ba_pemeriksaan',
+      'nomor_risalah', 'nomor_sk',
+      'nomor_revisi_1', 'nomor_revisi_2', 'nomor_revisi_3', 'nomor_revisi_4', 'nomor_revisi_5',
+      'nomor_php', 'nomor_php1', 'nomor_php2', 'nomor_php3', 'nomor_php4',
+    ];
+    for (const key of trackedNo) {
+      if (key in body && body[key] !== doc[key]) {
+        changes.push(body[key] === null ? `Hapus ${key}` : `Update ${key}: ${body[key]}`);
+      }
+    }
+    if (body.arsip_fisik && !changes.length) {
+      changes.push('Pembaruan berkas arsip digital');
+    }
+    if (changes.length > 0) {
+      const cookieStore = await cookies();
+      const sessionCookie = cookieStore.get('bidi_session')?.value;
+      const actor = sessionCookie && sessionCookie !== 'authenticated' ? sessionCookie : 'Petugas';
+      const existingFisik = parseJsonObject(doc.arsip_fisik);
+      const nextFisik = body.arsip_fisik ? parseJsonObject(body.arsip_fisik) : { ...existingFisik };
+      const prevLogs = Array.isArray(existingFisik._riwayat) ? existingFisik._riwayat : [];
+      nextFisik._riwayat = [
+        { at: new Date().toISOString(), actor, summary: changes.join(' • ') },
+        ...prevLogs,
+      ].slice(0, 30);
+      body.arsip_fisik = nextFisik;
     }
 
     const { data, error } = await supabase

@@ -1,6 +1,8 @@
 'use client';
 
-import { Check, Copy } from 'lucide-react';
+import { useState } from 'react';
+import { Check, Copy, History, X } from 'lucide-react';
+import { parseJsonObject } from '@/lib/json-utils';
 
 type PerizinanInfoCardProps = {
   doc: any;
@@ -19,7 +21,14 @@ export default function PerizinanInfoCard({
   onCopy,
   copied = false,
 }: PerizinanInfoCardProps) {
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   if (!doc) return null;
+
+  const historyList: Array<{ at: string; actor?: string; summary: string }> = Array.isArray(
+    parseJsonObject(doc.arsip_fisik)?._riwayat
+  )
+    ? parseJsonObject(doc.arsip_fisik)._riwayat
+    : [];
 
   return (
     <div className="bg-surface-container-low border border-outline-variant rounded-2xl p-6 mb-8 grid grid-cols-1 md:grid-cols-2 gap-4 shadow-sm">
@@ -75,8 +84,56 @@ export default function PerizinanInfoCard({
               {doc.status_tahapan}
             </span>
           )}
+          {historyList.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setIsHistoryOpen(true)}
+              className="font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 px-2.5 py-1 rounded border border-indigo-200 text-xs uppercase inline-flex items-center gap-1 transition-colors"
+            >
+              <History size={12} /> Riwayat ({historyList.length})
+            </button>
+          )}
         </div>
       </div>
+
+      {isHistoryOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setIsHistoryOpen(false)}
+        >
+          <div
+            className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[80vh] flex flex-col border border-slate-200 overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+              <h3 className="font-black text-slate-900 text-sm uppercase tracking-wide flex items-center gap-2">
+                <History size={16} className="text-indigo-600" /> Riwayat Aktivitas Berkas
+              </h3>
+              <button
+                type="button"
+                aria-label="Tutup riwayat"
+                onClick={() => setIsHistoryOpen(false)}
+                className="w-8 h-8 rounded-lg bg-slate-200 hover:bg-slate-300 flex items-center justify-center text-slate-600"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div className="p-4 overflow-y-auto divide-y divide-slate-100 space-y-2">
+              {historyList.map((item, idx) => (
+                <div key={idx} className="pt-2 first:pt-0">
+                  <div className="flex items-center justify-between text-[11px] font-bold text-slate-500">
+                    <span>{item.actor || 'Petugas'}</span>
+                    <span>{new Date(item.at).toLocaleString('id-ID')}</span>
+                  </div>
+                  <p className="text-xs font-bold text-slate-800 mt-0.5">{item.summary}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

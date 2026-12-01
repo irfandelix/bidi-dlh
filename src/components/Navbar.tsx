@@ -2,22 +2,36 @@
 
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
-import { LayoutDashboard, ShieldCheck, Map, Settings, LogOut, MessageSquareWarning, Archive, PhoneCall, Award, Users, Store } from 'lucide-react'
+import { LayoutDashboard, ShieldCheck, Map, Settings, LogOut, MessageSquareWarning, Archive, PhoneCall, Award, Users, Store, Search } from 'lucide-react'
 import { handleLogout } from '@/app/login/actions'
 import { usePathname } from 'next/navigation'
 import BidiLogo from './BidiLogo'
+import GlobalSearchModal from './GlobalSearchModal'
 
 export default function Navbar() {
   const pathname = usePathname();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isKegiatanOpen, setIsKegiatanOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const settingsRef = useRef<HTMLDivElement>(null);
   const kegiatanRef = useRef<HTMLLIElement>(null);
 
   useEffect(() => {
     setIsSettingsOpen(false);
     setIsKegiatanOpen(false);
+    setIsSearchOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -37,9 +51,10 @@ export default function Navbar() {
   }
 
   return (
+    <>
     <nav className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-white border border-slate-200 shadow-md rounded-2xl px-3 sm:px-6 py-3 flex items-center gap-2 sm:gap-4 w-max max-w-[95vw] overflow-visible">
       <div className=""><BidiLogo /></div>
-      <div className="h-6 w-1 bg-slate-900 rounded-full"></div>
+      <div className="h-6 w-px bg-slate-300 rounded-full"></div>
       <ul className="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm font-black text-slate-700 uppercase tracking-widest ">
         {/* Kegiatan Dropdown - Only visible on smaller screens (below lg) */}
         <li ref={kegiatanRef} className="relative group block lg:hidden">
@@ -98,7 +113,18 @@ export default function Navbar() {
           </Link>
         </li>
       </ul>
-      <div className="h-6 w-0.5 bg-slate-300 rounded-full block"></div>
+      <div className="h-6 w-px bg-slate-300 rounded-full block"></div>
+      <button
+        type="button"
+        onClick={() => setIsSearchOpen(true)}
+        className="flex items-center gap-2 px-3 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 shadow-sm transition-all text-slate-700"
+        title="Pencarian Cepat (Ctrl+K)"
+        aria-label="Pencarian Cepat"
+      >
+        <Search size={17} className="text-slate-900 shrink-0" />
+        <span className="hidden xl:inline text-xs font-black uppercase tracking-wider">Cari</span>
+        <kbd className="hidden xl:inline-block px-1.5 py-0.5 text-[10px] font-mono font-bold bg-white border border-slate-300 rounded text-slate-500">Ctrl+K</kbd>
+      </button>
       <div ref={settingsRef} className="relative group block">
         <button
           type="button"
@@ -145,5 +171,7 @@ export default function Navbar() {
         </button>
       </form>
     </nav>
+    <GlobalSearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
+    </>
   )
 }

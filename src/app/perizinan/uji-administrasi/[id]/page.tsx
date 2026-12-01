@@ -713,7 +713,7 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
             </h3>
             <div className="overflow-x-auto rounded-xl border border-outline-variant shadow-sm hover:shadow-md transition-shadow bg-surface">
               <table className="w-full text-xs text-left text-on-surface border-collapse">
-                <thead className="bg-surface-container text-on-surface font-bold border-b-4 border-outline-variant">
+                <thead className="bg-surface-container text-on-surface font-bold border-b border-slate-200">
                   <tr>
                     <th rowSpan={2} className="px-3 py-4 text-center border-r border-outline-variant w-10 uppercase">NO</th>
                     <th rowSpan={2} className="px-3 py-4 border-r border-outline-variant uppercase">KELENGKAPAN ADMINISTRASI</th>
@@ -728,7 +728,7 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
                     <th className="px-2 py-2 text-center border-r border-outline-variant text-rose-700 bg-rose-200">Tdk Sesuai</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y-2 divide-slate-900 font-bold">
+                <tbody className="divide-y divide-slate-200 font-bold">
                   {checklistItems.map((item, index) => {
                     let ekstra: any = {};
                     try { if (doc?.penandatangan_hua) ekstra = typeof doc.penandatangan_hua === 'string' ? JSON.parse(doc.penandatangan_hua) : doc.penandatangan_hua; } catch(e) {}

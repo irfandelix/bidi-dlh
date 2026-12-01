@@ -343,7 +343,7 @@ export default function CetakClient({ doc, timPenilai = [] }: { doc: any; timPen
 
         <div className="p-0 overflow-x-auto">
           <table className="w-full text-left border-collapse">
-            <tbody className="divide-y-2 divide-slate-200">
+            <tbody className="divide-y divide-slate-200">
               
               {/* 1. DATA PEMRAKARSA & KONTAK */}
               <tr className="bg-slate-100">
@@ -814,7 +814,7 @@ export default function CetakClient({ doc, timPenilai = [] }: { doc: any; timPen
 
       {/* Opsi Cetak */}
       <div className="space-y-6">
-        <h4 className="text-lg font-bold text-on-surface uppercase border-b-4 border-outline-variant pb-2">Daftar Dokumen yang Tersedia</h4>
+        <h4 className="text-lg font-bold text-on-surface uppercase border-b border-slate-200 pb-2">Daftar Dokumen yang Tersedia</h4>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           

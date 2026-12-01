@@ -105,7 +105,7 @@ export default function DaftarArsipPerizinanPage() {
       <div className="bg-surface border border-outline-variant shadow-sm hover:shadow-md transition-shadow rounded-3xl overflow-hidden mt-8">
         <div className="overflow-x-auto">
           <table className="w-full text-left">
-            <thead className="bg-surface-container-low border-b-4 border-outline-variant">
+            <thead className="bg-surface-container-low border-b border-slate-200">
               <tr>
                 <th className="px-6 py-4 font-bold text-on-surface uppercase text-xs border-r border-outline-variant">URUT / THN</th>
                 <th className="px-6 py-4 font-bold text-on-surface uppercase text-xs border-r border-outline-variant">Nama Kegiatan</th>
@@ -114,7 +114,7 @@ export default function DaftarArsipPerizinanPage() {
                 <th className="px-6 py-4 font-bold text-on-surface uppercase text-xs text-center w-32">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y-2 divide-slate-900">
+            <tbody className="divide-y divide-slate-200">
               {filteredDocs.length > 0 ? (
                 paginatedDocs.map((d) => (
                   <tr key={d.id} className="hover:bg-blue-50 transition-colors">

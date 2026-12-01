@@ -596,7 +596,7 @@ export default function DaftarPerizinanPage() {
 
       {/* Dynamic Data Table (NeoBrutalism) */}
       <div className="bg-white border border-slate-200 shadow-lg rounded-3xl overflow-hidden mt-8">
-        <div className="bg-slate-100 border-b-4 border-slate-200 p-6 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
+        <div className="bg-slate-100 border-b border-slate-200 p-6 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 bg-white rounded-xl border border-slate-200 flex items-center justify-center shadow-sm shrink-0">
               {(() => {
@@ -677,7 +677,7 @@ export default function DaftarPerizinanPage() {
           {isPaketView ? (
             // MODE PAKET KEGIATAN (1 baris per nama kegiatan)
             <table className="w-full text-left">
-              <thead className="bg-white border-b-4 border-slate-200">
+              <thead className="bg-white border-b border-slate-200">
                 <tr>
                   <th className="px-6 py-4 font-black text-slate-900 uppercase text-xs border-r-2 border-slate-200 w-36">Jumlah Berkas</th>
                   <th className="px-6 py-4 font-black text-slate-900 uppercase text-xs border-r-2 border-slate-200">Nama Kegiatan &amp; Jenis Izin</th>
@@ -685,7 +685,7 @@ export default function DaftarPerizinanPage() {
                   <th className="px-6 py-4 font-black text-slate-900 uppercase text-xs text-center w-28">Detail</th>
                 </tr>
               </thead>
-              <tbody className="divide-y-2 divide-slate-900">
+              <tbody className="divide-y divide-slate-200">
                 {paginatedPakets.length > 0 ? (
                   paginatedPakets.map((paket) => {
                     const isOpen = expandedPakets.includes(paket.key);
@@ -809,7 +809,7 @@ export default function DaftarPerizinanPage() {
           ) : activeGroup.id === 0 ? (
             // TABEL SEMUA DOKUMEN
             <table className="w-full text-left">
-              <thead className="bg-white border-b-4 border-slate-200">
+              <thead className="bg-white border-b border-slate-200">
                 <tr>
                   <th className="px-6 py-4 font-black text-slate-900 uppercase text-xs border-r-2 border-slate-200">NO URUT / THN</th>
                   <th className="px-6 py-4 font-black text-slate-900 uppercase text-xs border-r-2 border-slate-200">Nama Kegiatan</th>
@@ -818,7 +818,7 @@ export default function DaftarPerizinanPage() {
                   <th className="px-6 py-4 font-black text-slate-900 uppercase text-xs text-center w-32">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y-2 divide-slate-900">
+              <tbody className="divide-y divide-slate-200">
                 {activeDocs.length > 0 ? (
                   paginatedDocs.map((d) => (
                     <React.Fragment key={d.id}>
@@ -903,7 +903,7 @@ export default function DaftarPerizinanPage() {
                                           
                                           return (
                                               <div key={stepId} className="relative z-10 flex flex-col items-center gap-2 group flex-1" title={isSkipped ? 'Dilewati / Belum ada data' : ''}>
-                                                  <div className={`w-10 h-10 rounded-full flex items-center justify-center border-4 ${
+                                                  <div className={`w-10 h-10 rounded-full flex items-center justify-center border ${
                                                     isCurrent ? 'border-emerald-300 bg-emerald-500 text-white shadow-lg shadow-emerald-200 scale-125 ring-4 ring-emerald-400/50 animate-[pulse_2s_ease-in-out_infinite]' : 
                                                     isSkipped ? 'border-slate-200 bg-slate-200 text-slate-400' :
                                                     isPast ? 'border-indigo-100 bg-indigo-500 text-white' : 
@@ -947,7 +947,7 @@ export default function DaftarPerizinanPage() {
           ) : (
             // TABEL ARSIP PERIZINAN
             <table className="w-full text-left">
-              <thead className="bg-white border-b-4 border-slate-200">
+              <thead className="bg-white border-b border-slate-200">
                 <tr>
                   <th className="px-6 py-4 font-black text-slate-900 uppercase text-xs border-r-2 border-slate-200 w-32">NO URUT</th>
                   <th className="px-6 py-4 font-black text-slate-900 uppercase text-xs border-r-2 border-slate-200">Nama Kegiatan</th>
@@ -956,7 +956,7 @@ export default function DaftarPerizinanPage() {
                   <th className="px-6 py-4 font-black text-slate-900 uppercase text-xs text-center w-32">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y-2 divide-slate-900">
+              <tbody className="divide-y divide-slate-200">
                 {activeDocs.length > 0 ? (
                   paginatedDocs.map((d) => (
                     <React.Fragment key={d.id}>
@@ -1056,8 +1056,8 @@ export default function DaftarPerizinanPage() {
       {/* Modal Pilih Tahapan */}
       {isActionModalOpen && selectedDoc && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm transition-opacity">
-          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col border-4 border-slate-200 overflow-hidden animate-in fade-in zoom-in duration-200">
-            <div className="px-6 py-4 border-b-4 border-slate-200 bg-emerald-50 flex justify-between items-center gap-4">
+          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col border border-slate-200 overflow-hidden animate-in fade-in zoom-in duration-200">
+            <div className="px-6 py-4 border-b border-slate-200 bg-emerald-50 flex justify-between items-center gap-4">
               <div>
                 <h3 className="font-black text-slate-900 text-lg uppercase tracking-wide flex items-center gap-2">
                   <LayoutDashboard size={20} className="text-emerald-600" /> BUKA TAHAPAN DOKUMEN
