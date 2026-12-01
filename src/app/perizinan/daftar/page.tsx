@@ -596,40 +596,52 @@ export default function DaftarPerizinanPage() {
 
       {/* Dynamic Data Table (NeoBrutalism) */}
       <div className="bg-white border border-slate-200 shadow-lg rounded-3xl overflow-hidden mt-8">
-        <div className="bg-slate-100 border-b border-slate-200 p-6 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 bg-white rounded-xl border border-slate-200 flex items-center justify-center shadow-sm shrink-0">
-              {(() => {
-                const ActiveIcon = activeGroup.icon;
-                return <ActiveIcon size={20} className="text-slate-900" />;
-              })()}
+        <div className="bg-slate-100 border-b border-slate-200 p-5 sm:p-6 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-11 h-11 bg-white rounded-xl border border-slate-200 flex items-center justify-center shadow-sm shrink-0">
+                {(() => {
+                  const ActiveIcon = activeGroup.icon;
+                  return <ActiveIcon size={20} className="text-slate-900" />;
+                })()}
+              </div>
+              <div className="min-w-0">
+                <h3 className="text-lg sm:text-xl font-black text-slate-900 uppercase leading-tight">
+                  {activeGroup.id === 1 ? 'Daftar Arsip Perizinan' : isPaketView ? 'Paket Kegiatan Perizinan' : 'Daftar Semua Dokumen'}
+                </h3>
+                <p className="text-xs sm:text-sm font-bold text-slate-500 mt-0.5">
+                  {isPaketView
+                    ? `${paketGroups.length} paket kegiatan (${activeDocs.length} dokumen)`
+                    : `${activeDocs.length} dokumen ${activeGroup.id === 0 && !searchQuery ? 'keseluruhan' : 'ditemukan'}`}
+                </p>
+              </div>
             </div>
-            <div>
-              <h3 className="text-xl font-black text-slate-900 uppercase">
-                {activeGroup.id === 1 ? 'Daftar Arsip Perizinan' : isPaketView ? 'Paket Kegiatan Perizinan' : 'Daftar Semua Dokumen'}
-              </h3>
-              <p className="text-sm font-bold text-slate-500">
-                {isPaketView
-                  ? `${paketGroups.length} paket kegiatan (${activeDocs.length} dokumen)`
-                  : `${activeDocs.length} dokumen ${activeGroup.id === 0 && !searchQuery ? 'keseluruhan' : 'ditemukan'}`}
-              </p>
+
+            <div className="flex items-center gap-2.5 flex-wrap shrink-0">
+              {isPaketView && (
+                <button
+                  type="button"
+                  onClick={() => setIsPaketModalOpen(true)}
+                  className="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-sm border border-teal-700 whitespace-nowrap"
+                >
+                  <Plus size={16} /> Buat / Gabung Paket
+                </button>
+              )}
+              <button 
+                type="button"
+                onClick={handleExportExcel}
+                className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-sm border border-emerald-700 whitespace-nowrap"
+              >
+                <Download size={16} /> Ekspor Excel
+              </button>
             </div>
           </div>
-          
-          <div className="flex items-center flex-wrap gap-3 w-full xl:w-auto">
-            {isPaketView && (
-              <button
-                type="button"
-                onClick={() => setIsPaketModalOpen(true)}
-                className="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition-all shadow-sm border border-teal-700"
-              >
-                <Plus size={18} /> Buat / Gabung Paket
-              </button>
-            )}
+
+          <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2.5 pt-3 border-t border-slate-200/80">
             <select 
               value={filterTahun}
               onChange={(e) => { setFilterTahun(e.target.value); setCurrentPage(1); }}
-              className="bg-white border-2 border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-700 focus:outline-none focus:border-indigo-400 cursor-pointer shadow-sm"
+              className="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-700 focus:outline-none focus:border-indigo-400 cursor-pointer shadow-xs shrink-0"
             >
               <option value="">Semua Tahun</option>
               <option value="2026">2026</option>
@@ -640,7 +652,7 @@ export default function DaftarPerizinanPage() {
             <select 
               value={filterJenis}
               onChange={(e) => { setFilterJenis(e.target.value); setCurrentPage(1); }}
-              className="bg-white border-2 border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-700 focus:outline-none focus:border-indigo-400 cursor-pointer shadow-sm"
+              className="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-700 focus:outline-none focus:border-indigo-400 cursor-pointer shadow-xs md:max-w-[260px] truncate"
             >
               <option value="">Semua Jenis</option>
               <option value="SPPL">SPPL</option>
@@ -653,23 +665,16 @@ export default function DaftarPerizinanPage() {
               <option value="RINTEK LB3">Rintek LB3</option>
             </select>
 
-            <div className="relative flex-1 md:min-w-[260px]">
-              <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <div className="relative flex-1 min-w-0">
+              <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
               <input 
                 type="text" 
                 placeholder="Cari kegiatan, pemrakarsa, nomor surat/SK..." 
                 value={searchQuery}
                 onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
-                className="w-full bg-white border-2 border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:border-indigo-400 shadow-sm transition-colors"
+                className="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:border-indigo-400 shadow-xs transition-colors"
               />
             </div>
-            
-            <button 
-              onClick={handleExportExcel}
-              className="bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition-all shadow-sm border border-emerald-600"
-            >
-              <Download size={18} /> Ekspor Excel
-            </button>
           </div>
         </div>
         
