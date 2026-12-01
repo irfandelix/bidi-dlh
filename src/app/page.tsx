@@ -138,7 +138,7 @@ export default function Home() {
     const map: Record<string, any[]> = {};
     allPerizinan.forEach(item => {
       const af = parseJsonObject(item.arsip_fisik);
-      const rawDate = af?.tanggalUndanganSidang || item.tanggal_pemeriksaan || item.tanggal_ba_pemeriksaan;
+      const rawDate = item.tanggal_undangan_sidang || af?.tanggalUndanganSidang || item.tanggal_pemeriksaan || item.tanggal_ba_pemeriksaan;
       if (!rawDate) return;
       const tgl = String(rawDate).split('T')[0];
       if (!map[tgl]) map[tgl] = [];
