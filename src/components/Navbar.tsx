@@ -117,13 +117,11 @@ export default function Navbar() {
       <button
         type="button"
         onClick={() => setIsSearchOpen(true)}
-        className="flex items-center gap-2 px-3 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 shadow-sm transition-all text-slate-700"
+        className="flex items-center justify-center w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 shadow-sm transition-all text-slate-700 shrink-0"
         title="Pencarian Cepat (Ctrl+K)"
         aria-label="Pencarian Cepat"
       >
-        <Search size={17} className="text-slate-900 shrink-0" />
-        <span className="hidden xl:inline text-xs font-black uppercase tracking-wider">Cari</span>
-        <kbd className="hidden xl:inline-block px-1.5 py-0.5 text-[10px] font-mono font-bold bg-white border border-slate-300 rounded text-slate-500">Ctrl+K</kbd>
+        <Search size={18} className="text-slate-900" />
       </button>
       <div ref={settingsRef} className="relative group block">
         <button
