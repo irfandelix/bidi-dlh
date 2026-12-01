@@ -131,9 +131,9 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
         setIncludeUndangan(true);
         if (af.noUndanganSidang) setNomorUndangan(af.noUndanganSidang);
         if (af.tanggalUndanganSidang) setTanggalUndangan(af.tanggalUndanganSidang);
-        else if (docData?.tanggal_pemeriksaan) setTanggalUndangan(String(docData.tanggal_pemeriksaan).split('T')[0]);
-      } else if (docData?.tanggal_pemeriksaan) {
-        setTanggalUndangan(String(docData.tanggal_pemeriksaan).split('T')[0]);
+        else if (docRes.data?.tanggal_pemeriksaan) setTanggalUndangan(String(docRes.data.tanggal_pemeriksaan).split('T')[0]);
+      } else if (docRes.data?.tanggal_pemeriksaan) {
+        setTanggalUndangan(String(docRes.data.tanggal_pemeriksaan).split('T')[0]);
       }
 
       // Urutkan berdasarkan urutan_hierarki
