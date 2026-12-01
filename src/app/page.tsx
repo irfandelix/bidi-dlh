@@ -247,7 +247,7 @@ export default function Home() {
         </div>
 
         {/* 5 MODUL UTAMA PORTAL ACCESS */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 mt-8 pt-6 border-t border-slate-100">
+        <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 mt-8 pt-6 border-t border-slate-100">
           <Link
             href="/perizinan/daftar"
             className="p-4 bg-slate-50 hover:bg-indigo-50/70 border border-slate-200 hover:border-indigo-300 rounded-2xl transition-all shadow-xs group"
