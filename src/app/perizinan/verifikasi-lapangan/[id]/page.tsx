@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, MapPin, Send, Loader2, MapPinned, ClipboardCheck, Zap, Copy, Check, RefreshCw, Download } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
+import { appAlert } from '@/components/AppDialogProvider';
 
 export default function VerlapPage({ params }: { params: Promise<{ id: string }> }) {
   const unwrappedParams = use(params);
@@ -39,7 +40,7 @@ export default function VerlapPage({ params }: { params: Promise<{ id: string }>
     const dateInput = document.querySelector('input[name="tanggal_verlap"]') as HTMLInputElement;
     const tgl = dateInput?.value;
     if (!tgl) {
-      alert('Pilih Tanggal Verifikasi Lapangan terlebih dahulu!');
+      appAlert('Pilih Tanggal Verifikasi Lapangan terlebih dahulu!');
       return;
     }
 
@@ -67,7 +68,7 @@ export default function VerlapPage({ params }: { params: Promise<{ id: string }>
         throw new Error('Gagal menyimpan tanggal & men-generate nomor');
       }
     } catch (err: any) {
-      alert(err.message);
+      appAlert(err.message);
     } finally {
       setIsGeneratingNomor(false);
       setTimeout(() => setMessage(''), 4000);
@@ -85,7 +86,7 @@ export default function VerlapPage({ params }: { params: Promise<{ id: string }>
 
   const handleDownloadTemplate = async () => {
     if (!doc?.nomor_ba_verlap) {
-      alert('Simpan tanggal & generate Nomor BA Verlap terlebih dahulu!');
+      appAlert('Simpan tanggal & generate Nomor BA Verlap terlebih dahulu!');
       return;
     }
     setDownloadingTemplate(true);
@@ -110,7 +111,7 @@ export default function VerlapPage({ params }: { params: Promise<{ id: string }>
       document.body.removeChild(a);
       window.URL.revokeObjectURL(url);
     } catch (err: any) {
-      alert(err.message || 'Gagal mengunduh berkas');
+      appAlert(err.message || 'Gagal mengunduh berkas');
     } finally {
       setDownloadingTemplate(false);
     }
@@ -118,7 +119,7 @@ export default function VerlapPage({ params }: { params: Promise<{ id: string }>
 
   const handleUploadArsip = async () => {
     if (!fileBaVerlap) {
-      alert('Pilih file BA Verlap untuk di-upload.');
+      appAlert('Pilih file BA Verlap untuk di-upload.');
       return;
     }
 
@@ -146,7 +147,7 @@ export default function VerlapPage({ params }: { params: Promise<{ id: string }>
       });
 
       if (res.ok) {
-        alert('Dokumen berhasil di-upload dan tersimpan di Arsip Perizinan!');
+        appAlert('Dokumen berhasil di-upload dan tersimpan di Arsip Perizinan!');
         setFileBaVerlap(null);
         // Refresh doc
         const newDoc = await (await fetch(`/api/perizinan/${unwrappedParams.id}`)).json();
@@ -155,7 +156,7 @@ export default function VerlapPage({ params }: { params: Promise<{ id: string }>
         throw new Error('Gagal menyimpan url ke database.');
       }
     } catch (err: any) {
-      alert(err.message);
+      appAlert(err.message);
     } finally {
       setIsUploadingArsip(false);
       setMessage('');

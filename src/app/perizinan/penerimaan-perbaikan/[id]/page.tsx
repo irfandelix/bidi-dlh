@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Loader2, FileCheck2, UserCheck, ClipboardCheck, Zap, Copy, Check, RefreshCw, Download } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
+import { appAlert } from '@/components/AppDialogProvider';
 
 export default function PenerimaanPerbaikanPage({ params }: { params: Promise<{ id: string }> }) {
   const unwrappedParams = use(params);
@@ -69,7 +70,7 @@ export default function PenerimaanPerbaikanPage({ params }: { params: Promise<{ 
     const dateInput = document.querySelector('input[name="tanggal_penyerahan_perbaikan"]') as HTMLInputElement;
     const tgl = dateInput?.value;
     if (!tgl) {
-      alert('Pilih Tanggal Penyerahan Berkas terlebih dahulu!');
+      appAlert('Pilih Tanggal Penyerahan Berkas terlebih dahulu!');
       return;
     }
 
@@ -103,7 +104,7 @@ export default function PenerimaanPerbaikanPage({ params }: { params: Promise<{ 
         throw new Error('Gagal menyimpan tanggal & men-generate nomor PHP');
       }
     } catch (err: any) {
-      alert(err.message);
+      appAlert(err.message);
     } finally {
       setIsGeneratingNomor(false);
       setTimeout(() => setMessage(''), 4000);
@@ -143,7 +144,7 @@ export default function PenerimaanPerbaikanPage({ params }: { params: Promise<{ 
       window.URL.revokeObjectURL(url);
     } catch (e: any) {
       console.error('Download error:', e);
-      alert(e.message || 'Gagal mengunduh berkas');
+      appAlert(e.message || 'Gagal mengunduh berkas');
     } finally {
       setDownloadingRev(null);
     }
@@ -156,7 +157,7 @@ export default function PenerimaanPerbaikanPage({ params }: { params: Promise<{ 
     const isFieldsChanged = nomorSuratPerbaikan !== (arsipFisik[`nomorSuratPerbaikan_${revisiKe}`] || '') || tanggalSuratPerbaikan !== (arsipFisik[`tanggalSuratPerbaikan_${revisiKe}`] || '');
     
     if (!fileTandaTerimaRevisi && !fileSuratPerbaikan && !isFieldsChanged) {
-      alert('Pilih setidaknya satu file untuk di-upload atau ubah data surat.');
+      appAlert('Pilih setidaknya satu file untuk di-upload atau ubah data surat.');
       return;
     }
 
@@ -195,7 +196,7 @@ export default function PenerimaanPerbaikanPage({ params }: { params: Promise<{ 
       });
 
       if (res.ok) {
-        alert('Dokumen dan data berhasil disimpan di Arsip Perizinan!');
+        appAlert('Dokumen dan data berhasil disimpan di Arsip Perizinan!');
         setFileTandaTerimaRevisi(null);
         setFileSuratPerbaikan(null);
         // Refresh doc
@@ -205,7 +206,7 @@ export default function PenerimaanPerbaikanPage({ params }: { params: Promise<{ 
         throw new Error('Gagal menyimpan url ke database.');
       }
     } catch (err: any) {
-      alert(err.message);
+      appAlert(err.message);
     } finally {
       setIsUploadingArsip(false);
       setMessage('');

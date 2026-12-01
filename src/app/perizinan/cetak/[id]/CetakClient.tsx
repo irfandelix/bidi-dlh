@@ -27,6 +27,7 @@ import {
   ChevronUp
 } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
+import { appAlert } from '@/components/AppDialogProvider';
 
 export default function CetakClient({ doc, timPenilai = [] }: { doc: any; timPenilai?: any[] }) {
   const router = useRouter();
@@ -247,7 +248,7 @@ export default function CetakClient({ doc, timPenilai = [] }: { doc: any; timPen
       window.URL.revokeObjectURL(url);
     } catch (e: any) {
       console.error(e);
-      alert('Error: ' + e.message);
+      appAlert('Error: ' + e.message);
     } finally {
       setDownloading(null);
     }

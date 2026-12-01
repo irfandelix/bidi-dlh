@@ -9,6 +9,7 @@ import {
   Calendar, AlertCircle, CheckCircle 
 } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
+import { appAlert } from '@/components/AppDialogProvider';
 
 export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: string }> }) {
   const unwrappedParams = use(params);
@@ -114,7 +115,7 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
     const dateInput = document.querySelector('input[name="tanggal_uji_berkas"]') as HTMLInputElement;
     const tanggalUji = dateInput?.value;
     if (!tanggalUji) {
-      alert('Pilih Tanggal BA Uji Administrasi terlebih dahulu!');
+      appAlert('Pilih Tanggal BA Uji Administrasi terlebih dahulu!');
       return;
     }
 
@@ -144,7 +145,7 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
         throw new Error('Gagal menyimpan tanggal & men-generate nomor');
       }
     } catch (err: any) {
-      alert(err.message);
+      appAlert(err.message);
     } finally {
       setGeneratingNomor(false);
       setTimeout(() => setMessage(''), 4000);
@@ -160,7 +161,7 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
 
   const handleDownloadTemplate = async () => {
     if (!doc?.nomor_uji_berkas) {
-      alert('Simpan tanggal & generate Nomor BA HUA terlebih dahulu!');
+      appAlert('Simpan tanggal & generate Nomor BA HUA terlebih dahulu!');
       return;
     }
     setDownloadingTemplate(true);
@@ -185,7 +186,7 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
       document.body.removeChild(a);
       window.URL.revokeObjectURL(url);
     } catch (err: any) {
-      alert(err.message || 'Gagal mengunduh berkas');
+      appAlert(err.message || 'Gagal mengunduh berkas');
     } finally {
       setDownloadingTemplate(false);
     }
@@ -193,7 +194,7 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
 
   const handleUploadArsip = async () => {
     if (!fileFormulirUji) {
-      alert('Pilih Formulir Uji Administrasi untuk di-upload.');
+      appAlert('Pilih Formulir Uji Administrasi untuk di-upload.');
       return;
     }
 
@@ -226,7 +227,7 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
       });
 
       if (res.ok) {
-        alert('Dokumen berhasil di-upload dan tersimpan di Arsip Perizinan!');
+        appAlert('Dokumen berhasil di-upload dan tersimpan di Arsip Perizinan!');
         setFileFormulirUji(null);
         // Refresh doc
         const newDoc = await (await fetch(`/api/perizinan/${unwrappedParams.id}`)).json();
@@ -235,7 +236,7 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
         throw new Error('Gagal menyimpan url ke database.');
       }
     } catch (err: any) {
-      alert(err.message);
+      appAlert(err.message);
     } finally {
       setIsUploadingArsip(false);
       setMessage('');
@@ -288,7 +289,7 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
           }
         } catch (err: any) {
           console.error('Upload failed', err);
-          alert(`Gagal mengunggah berkas AMDALNET: ${err.message}`);
+          appAlert(`Gagal mengunggah berkas AMDALNET: ${err.message}`);
           setSubmitting(false);
           return;
         }
@@ -363,11 +364,11 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
         setMessage(isAmdalnet ? 'Data BA Uji Administrasi AMDALNET berhasil disimpan!' : 'Data & Nomor BA Uji Administrasi berhasil disimpan! Silakan klik tombol Unduh Berkas BA HUA.');
         setTimeout(() => setMessage(''), 5000);
       } else {
-        alert(`Gagal menyimpan: ${resData.error || 'Server error'}`);
+        appAlert(`Gagal menyimpan: ${resData.error || 'Server error'}`);
       }
     } catch (err: any) {
       console.error(err);
-      alert(`Terjadi kesalahan jaringan: ${err.message}`);
+      appAlert(`Terjadi kesalahan jaringan: ${err.message}`);
     } finally {
       setSubmitting(false);
     }

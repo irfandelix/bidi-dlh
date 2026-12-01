@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Send, Loader2, Monitor, Globe, FilePlus, MapPin, UserCheck, CheckCircle, Printer, ArrowRight, ArrowLeft, Copy, Check, Download, RotateCcw } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
+import { appAlert } from '@/components/AppDialogProvider';
 
 const OPSI_JENIS_DOKUMEN = [
   { value: "UKL-UPL", label: "UKL-UPL" },
@@ -181,7 +182,7 @@ export default function RegistrasiPage() {
       window.URL.revokeObjectURL(url);
     } catch (e: any) {
       console.error(e);
-      alert('Error: ' + e.message);
+      appAlert('Error: ' + e.message);
     } finally {
       setDownloading(null);
     }

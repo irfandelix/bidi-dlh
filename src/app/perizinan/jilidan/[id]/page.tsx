@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Loader2, BookCopy, Info, CheckCircle2, ClipboardCheck, Download } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import LottieLoader from '@/components/LottieLoader';
+import { appAlert } from '@/components/AppDialogProvider';
 
 export default function JilidanPage({ params }: { params: Promise<{ id: string }> }) {
   const unwrappedParams = use(params);
@@ -65,7 +66,7 @@ export default function JilidanPage({ params }: { params: Promise<{ id: string }
       document.body.removeChild(a);
       window.URL.revokeObjectURL(url);
     } catch (err: any) {
-      alert(err.message || 'Gagal mengunduh berkas');
+      appAlert(err.message || 'Gagal mengunduh berkas');
     } finally {
       setDownloadingTemplate(false);
     }
@@ -73,7 +74,7 @@ export default function JilidanPage({ params }: { params: Promise<{ id: string }
 
   const handleUploadArsip = async () => {
     if (!fileDokumenCetak) {
-      alert('Pilih Dokumen Cetak Jilidan untuk di-upload.');
+      appAlert('Pilih Dokumen Cetak Jilidan untuk di-upload.');
       return;
     }
 
@@ -101,7 +102,7 @@ export default function JilidanPage({ params }: { params: Promise<{ id: string }
       });
 
       if (res.ok) {
-        alert('Dokumen berhasil di-upload dan tersimpan di Arsip Perizinan!');
+        appAlert('Dokumen berhasil di-upload dan tersimpan di Arsip Perizinan!');
         setFileDokumenCetak(null);
         // Refresh doc
         const refreshRes = await fetch(`/api/perizinan/${unwrappedParams.id}`);
@@ -113,7 +114,7 @@ export default function JilidanPage({ params }: { params: Promise<{ id: string }
         throw new Error('Gagal menyimpan url ke database.');
       }
     } catch (err: any) {
-      alert(err.message);
+      appAlert(err.message);
     } finally {
       setIsUploadingArsip(false);
       setMessage('');

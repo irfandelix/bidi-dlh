@@ -22,6 +22,7 @@ import {
   Info
 } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
+import { appAlert, appConfirm } from '@/components/AppDialogProvider';
 
 type NotaDinas = {
   id: number;
@@ -125,7 +126,7 @@ export default function DaftarArsipNotaDinasPage() {
   }, [filteredDocs, currentPage, itemsPerPage]);
 
   const handleDelete = async (id: number) => {
-    if (!confirm('Apakah Anda yakin ingin menghapus data nota dinas ini secara permanen?')) return;
+    if (!await appConfirm('Apakah Anda yakin ingin menghapus data nota dinas ini secara permanen?')) return;
     setDeletingId(id);
     try {
       const res = await fetch(`/api/arsip-nota-dinas?id=${id}`, { method: 'DELETE' });
@@ -133,10 +134,10 @@ export default function DaftarArsipNotaDinasPage() {
         setDocs(prev => prev.filter(d => d.id !== id));
       } else {
         const errData = await res.json();
-        alert(`Gagal menghapus: ${errData.error || 'Terjadi kesalahan'}`);
+        appAlert(`Gagal menghapus: ${errData.error || 'Terjadi kesalahan'}`);
       }
     } catch (err: any) {
-      alert(`Terjadi kesalahan: ${err.message}`);
+      appAlert(`Terjadi kesalahan: ${err.message}`);
     } finally {
       setDeletingId(null);
     }
@@ -173,9 +174,9 @@ export default function DaftarArsipNotaDinasPage() {
       setDocs(prev => prev.map(item => item.id === uploadModalDoc.id ? { ...item, file_url: upData.url } : item));
       setUploadModalDoc(null);
       setUploadFile(null);
-      alert('Berkas nota dinas berhasil diunggah!');
+      appAlert('Berkas nota dinas berhasil diunggah!');
     } catch (err: any) {
-      alert(`Gagal upload: ${err.message}`);
+      appAlert(`Gagal upload: ${err.message}`);
     } finally {
       setIsUploadingFile(false);
     }
@@ -254,10 +255,10 @@ export default function DaftarArsipNotaDinasPage() {
       const resData = await res.json();
       if (!res.ok) throw new Error(resData.error);
       
-      alert(`Berhasil mengimpor ${resData.count} data!`);
+      appAlert(`Berhasil mengimpor ${resData.count} data!`);
       fetchDocs();
     } catch (error: any) {
-      alert(`Gagal mengimpor data: ${error.message}`);
+      appAlert(`Gagal mengimpor data: ${error.message}`);
       console.error(error);
     } finally {
       setIsImporting(false);

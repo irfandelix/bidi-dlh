@@ -20,6 +20,7 @@ import {
   FileSpreadsheet
 } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
+import { appAlert, appConfirm } from '@/components/AppDialogProvider';
 
 type ArsipMasuk = {
   id: number;
@@ -49,7 +50,8 @@ export default function DaftarArsipMasukPage() {
   const [selectedYear, setSelectedYear] = useState<string>('semua');
   
   const [isImporting, setIsImporting] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [importFile, setImportFile] = useState<File | null>(null);
 
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
@@ -126,13 +128,16 @@ export default function DaftarArsipMasukPage() {
     window.location.href = '/api/export/arsip-masuk';
   };
 
-  const handleImportExcel = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const handleImportExcel = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!importFile) {
+      await appAlert('Pilih file Excel (.xlsx) atau CSV terlebih dahulu.');
+      return;
+    }
 
     setIsImporting(true);
     const formData = new FormData();
-    formData.append('file', file);
+    formData.append('file', importFile);
 
     try {
       const res = await fetch('/api/import/arsip-masuk', {
@@ -142,31 +147,32 @@ export default function DaftarArsipMasukPage() {
 
       const result = await res.json();
       if (!res.ok) {
-        alert(result.error || 'Gagal mengimpor file');
+        await appAlert(result.error || 'Gagal mengimpor file');
       } else {
-        alert(`Berhasil mengimpor ${result.count} baris data!`);
+        setIsImportModalOpen(false);
+        setImportFile(null);
+        await appAlert(`Berhasil mengimpor ${result.count} baris data!`);
         fetchDocs();
       }
-    } catch (err) {
-      alert('Terjadi kesalahan jaringan saat impor data');
+    } catch {
+      await appAlert('Terjadi kesalahan jaringan saat impor data');
     } finally {
       setIsImporting(false);
-      if (fileInputRef.current) fileInputRef.current.value = '';
     }
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm('Apakah Anda yakin ingin menghapus arsip surat masuk ini?')) return;
+    if (!(await appConfirm('Apakah Anda yakin ingin menghapus arsip surat masuk ini?'))) return;
     try {
       const res = await fetch(`/api/arsip-masuk?id=${id}`, { method: 'DELETE' });
       const result = await res.json();
       if (res.ok) {
         fetchDocs();
       } else {
-        alert(result.error || 'Gagal menghapus data');
+        appAlert(result.error || 'Gagal menghapus data');
       }
     } catch (err) {
-      alert('Terjadi kesalahan saat menghapus');
+      appAlert('Terjadi kesalahan saat menghapus');
     }
   };
 
@@ -208,17 +214,9 @@ export default function DaftarArsipMasukPage() {
         
         {/* Tombol Aksi Header */}
         <div className="flex items-center flex-wrap gap-2.5">
-          <input 
-            type="file" 
-            ref={fileInputRef} 
-            onChange={handleImportExcel} 
-            accept=".xlsx,.csv" 
-            className="hidden" 
-          />
-          
           <button 
             type="button"
-            onClick={() => fileInputRef.current?.click()} 
+            onClick={() => { setImportFile(null); setIsImportModalOpen(true); }} 
             disabled={isImporting} 
             className="bg-amber-50 hover:bg-amber-100 text-amber-900 px-4 py-2.5 rounded-xl text-xs font-black border border-amber-300 shadow-sm hover:-translate-y-0.5 transition-all flex items-center gap-2 uppercase tracking-wider disabled:opacity-50"
             title="Impor file Excel atau CSV"
@@ -475,6 +473,39 @@ export default function DaftarArsipMasukPage() {
         )}
       </div>
 
+      {isImportModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs" onClick={() => setIsImportModalOpen(false)}>
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md border border-slate-200 overflow-hidden" onClick={(e) => e.stopPropagation()}>
+            <div className="px-5 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+              <h3 className="font-black text-slate-900 text-sm uppercase tracking-wide flex items-center gap-2">
+                <FileSpreadsheet size={16} className="text-amber-600" /> Impor Arsip Surat Masuk
+              </h3>
+              <button type="button" onClick={() => setIsImportModalOpen(false)} className="w-8 h-8 rounded-lg bg-slate-200 hover:bg-slate-300 flex items-center justify-center text-slate-600">
+                <X size={16} />
+              </button>
+            </div>
+            <form onSubmit={handleImportExcel} className="p-5 space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase mb-2">Pilih File Excel / CSV (.xlsx, .csv)</label>
+                <input
+                  type="file"
+                  accept=".xlsx,.csv"
+                  onChange={(e) => setImportFile(e.target.files?.[0] || null)}
+                  className="w-full text-xs text-slate-700 font-bold file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-amber-300 file:text-xs file:font-bold file:bg-amber-50 file:text-amber-900 hover:file:bg-amber-100 cursor-pointer"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setIsImportModalOpen(false)} className="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 uppercase">
+                  Batal
+                </button>
+                <button type="submit" disabled={isImporting || !importFile} className="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-black uppercase disabled:opacity-50">
+                  {isImporting ? 'Mengimpor...' : 'Mulai Impor'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

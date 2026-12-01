@@ -17,6 +17,7 @@ import {
   Paperclip
 } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
+import { appAlert, appConfirm } from '@/components/AppDialogProvider';
 
 type ArsipBidang = {
   id: string;
@@ -118,7 +119,7 @@ export default function DaftarArsipBidangPage() {
   }, [filteredDocs, currentPage, itemsPerPage]);
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Apakah Anda yakin ingin menghapus arsip kegiatan ini secara permanen?')) return;
+    if (!await appConfirm('Apakah Anda yakin ingin menghapus arsip kegiatan ini secara permanen?')) return;
     setDeletingId(id);
     try {
       const res = await fetch(`/api/arsip-bidang/${id}`, { method: 'DELETE' });
@@ -126,10 +127,10 @@ export default function DaftarArsipBidangPage() {
         setDocs(prev => prev.filter(d => d.id !== id));
       } else {
         const errData = await res.json();
-        alert(`Gagal menghapus: ${errData.error || 'Terjadi kesalahan'}`);
+        appAlert(`Gagal menghapus: ${errData.error || 'Terjadi kesalahan'}`);
       }
     } catch (err: any) {
-      alert(`Terjadi kesalahan jaringan: ${err.message}`);
+      appAlert(`Terjadi kesalahan jaringan: ${err.message}`);
     } finally {
       setDeletingId(null);
     }

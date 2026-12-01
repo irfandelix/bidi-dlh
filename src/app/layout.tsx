@@ -18,6 +18,7 @@ export const metadata: Metadata = {
 };
 
 import MainWrapper from "@/components/MainWrapper";
+import AppDialogProvider from "@/components/AppDialogProvider";
 
 export default function RootLayout({
   children,
@@ -27,9 +28,11 @@ export default function RootLayout({
   return (
     <html lang="id" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        <MainWrapper>
-          {children}
-        </MainWrapper>
+        <AppDialogProvider>
+          <MainWrapper>
+            {children}
+          </MainWrapper>
+        </AppDialogProvider>
       </body>
     </html>
   );

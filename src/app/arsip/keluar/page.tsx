@@ -19,6 +19,7 @@ import {
   FileSpreadsheet
 } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
+import { appAlert, appConfirm } from '@/components/AppDialogProvider';
 
 type ArsipKeluar = {
   id: number;
@@ -107,7 +108,7 @@ export default function DaftarArsipKeluarPage() {
 
   const handleExportExcel = async () => {
     if (filteredDocs.length === 0) {
-      alert('Tidak ada data surat keluar untuk diekspor.');
+      appAlert('Tidak ada data surat keluar untuk diekspor.');
       return;
     }
 
@@ -129,17 +130,17 @@ export default function DaftarArsipKeluarPage() {
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm('Apakah Anda yakin ingin menghapus arsip surat keluar ini?')) return;
+    if (!await appConfirm('Apakah Anda yakin ingin menghapus arsip surat keluar ini?')) return;
     try {
       const res = await fetch(`/api/arsip-keluar?id=${id}`, { method: 'DELETE' });
       const result = await res.json();
       if (res.ok) {
         fetchDocs();
       } else {
-        alert(result.error || 'Gagal menghapus data');
+        appAlert(result.error || 'Gagal menghapus data');
       }
     } catch (err) {
-      alert('Terjadi kesalahan jaringan saat menghapus');
+      appAlert('Terjadi kesalahan jaringan saat menghapus');
     }
   };
 

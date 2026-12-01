@@ -16,6 +16,7 @@ import {
   Wand2
 } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
+import { appAlert } from '@/components/AppDialogProvider';
 
 export default function JadwalMPPPage() {
   const [loading, setLoading] = useState(true);
@@ -112,10 +113,10 @@ export default function JadwalMPPPage() {
       });
       
       if (!res.ok) throw new Error('Gagal menyimpan ke database');
-      alert('Jadwal berhasil disimpan secara permanen ke database!');
+      appAlert('Jadwal berhasil disimpan secara permanen ke database!');
     } catch (err) {
       console.error(err);
-      alert('Gagal menyimpan jadwal.');
+      appAlert('Gagal menyimpan jadwal.');
     } finally {
       setSaving(false);
     }

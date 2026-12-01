@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { PhoneCall, MessageSquare, ShieldCheck, Search, ArrowLeft, ArrowRight } from 'lucide-react';
+import { appAlert } from '@/components/AppDialogProvider';
 
 type Staff = { id: number; name: string; phone_number: string; role: string; department: string };
 type Chat = { phone_number: string; name: string; assigned_staff_id: number | null; last_message: string; last_message_time: string };
@@ -73,7 +74,7 @@ export default function MobileHotline() {
     setIsTransferring(false);
     fetchChats();
     setSelectedChat({ ...selectedChat, assigned_staff_id: staffId });
-    alert('Obrolan berhasil dioper!');
+    appAlert('Obrolan berhasil dioper!');
   };
 
   const formatTime = (iso: string) => new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });

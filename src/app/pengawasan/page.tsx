@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
 import PengawasanSubNav from '@/components/PengawasanSubNav';
+import { appAlert } from '@/components/AppDialogProvider';
 
 export default function PengawasanHubPage() {
   const [data, setData] = useState<any[]>([]);
@@ -191,7 +192,7 @@ export default function PengawasanHubPage() {
   // Export to CSV
   const handleExportCSV = () => {
     if (filteredData.length === 0) {
-      alert('Tidak ada data pengawasan untuk diekspor.');
+      appAlert('Tidak ada data pengawasan untuk diekspor.');
       return;
     }
 

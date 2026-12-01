@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Printer, FilePlus, ClipboardCheck, Zap, Copy, Check, RefreshCw, Download } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
+import { appAlert } from '@/components/AppDialogProvider';
 
 export default function DetailRegistrasiPage({ params }: { params: Promise<{ id: string }> }) {
   const unwrappedParams = use(params);
@@ -40,7 +41,7 @@ export default function DetailRegistrasiPage({ params }: { params: Promise<{ id:
 
   const handleSimpanTanggalDanGenerateNomorReg = async () => {
     if (!inputTanggalMasuk) {
-      alert('Pilih Tanggal Masuk Dokumen terlebih dahulu!');
+      appAlert('Pilih Tanggal Masuk Dokumen terlebih dahulu!');
       return;
     }
 
@@ -73,7 +74,7 @@ export default function DetailRegistrasiPage({ params }: { params: Promise<{ id:
         throw new Error('Gagal menyimpan tanggal & men-generate nomor registrasi');
       }
     } catch (err: any) {
-      alert(err.message);
+      appAlert(err.message);
     } finally {
       setIsGeneratingNomor(false);
       setTimeout(() => setMessage(''), 4000);
@@ -121,7 +122,7 @@ export default function DetailRegistrasiPage({ params }: { params: Promise<{ id:
       window.URL.revokeObjectURL(url);
     } catch (e: any) {
       console.error(e);
-      alert('Error: ' + e.message);
+      appAlert('Error: ' + e.message);
     } finally {
       setDownloading(null);
     }
@@ -133,7 +134,7 @@ export default function DetailRegistrasiPage({ params }: { params: Promise<{ id:
       inputNomorSurat !== (doc.nomor_surat_permohonan || '') ||
       inputNomorReg !== (doc.nomor_checklist || '');
     if (!fileSuratPermohonan && !fileRegister && !isDataChanged) {
-      alert('Tidak ada file yang dipilih atau data yang diubah.');
+      appAlert('Tidak ada file yang dipilih atau data yang diubah.');
       return;
     }
 
@@ -190,7 +191,7 @@ export default function DetailRegistrasiPage({ params }: { params: Promise<{ id:
         throw new Error('Gagal menyimpan data ke database.');
       }
     } catch (err: any) {
-      alert(err.message);
+      appAlert(err.message);
     } finally {
       setIsUploadingArsip(false);
       setTimeout(() => setMessage(''), 4000);

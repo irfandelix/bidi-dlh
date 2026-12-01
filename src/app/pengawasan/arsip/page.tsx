@@ -7,10 +7,11 @@ import {
   CheckCircle2, AlertCircle, XCircle, Printer, ChevronLeft, 
   ChevronRight, Upload, FileCheck, LayoutGrid, List, Zap, 
   ExternalLink, User, Shield, Check, Eye, Clock, FileText,
-  FileSpreadsheet
+  FileSpreadsheet, X
 } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
 import PengawasanSubNav from '@/components/PengawasanSubNav';
+import { appAlert } from '@/components/AppDialogProvider';
 
 export default function ArsipPengawasan() {
   const [arsip, setArsip] = useState<any[]>([]);
@@ -20,6 +21,8 @@ export default function ArsipPengawasan() {
   const [statusFilter, setStatusFilter] = useState<'all' | 'taat' | 'bersyarat' | 'tidak_taat'>('all');
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
   const [uploadingId, setUploadingId] = useState<string | null>(null);
+  const [uploadModalItem, setUploadModalItem] = useState<{ id: string; title: string } | null>(null);
+  const [selectedUploadFile, setSelectedUploadFile] = useState<File | null>(null);
   
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);
@@ -43,28 +46,33 @@ export default function ArsipPengawasan() {
     fetchArsip();
   }, []);
 
-  const handleUploadManual = async (e: React.ChangeEvent<HTMLInputElement>, id: string) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    
-    setUploadingId(id);
+  const handleUploadManual = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!uploadModalItem || !selectedUploadFile) {
+      await appAlert('Pilih file BAP fisik / bertanda tangan terlebih dahulu.');
+      return;
+    }
+
+    setUploadingId(uploadModalItem.id);
     const formData = new FormData();
-    formData.append('file', file);
-    
+    formData.append('file', selectedUploadFile);
+
     try {
-      const res = await fetch(`/api/pengawasan/bap/${id}/upload-manual`, {
+      const res = await fetch(`/api/pengawasan/bap/${uploadModalItem.id}/upload-manual`, {
         method: 'POST',
         body: formData
       });
       if (res.ok) {
-        alert('Berhasil mengunggah BAP fisik / bertanda tangan!');
+        setUploadModalItem(null);
+        setSelectedUploadFile(null);
+        await appAlert('Berhasil mengunggah BAP fisik / bertanda tangan!');
         fetchArsip();
       } else {
         const err = await res.json();
-        alert('Gagal: ' + (err.error || 'Terjadi kesalahan'));
+        await appAlert('Gagal: ' + (err.error || 'Terjadi kesalahan'));
       }
-    } catch(err) {
-      alert('Error saat mengunggah file.');
+    } catch {
+      await appAlert('Error saat mengunggah file.');
     } finally {
       setUploadingId(null);
     }
@@ -486,16 +494,17 @@ export default function ArsipPengawasan() {
                             <span>Lihat BAP Bertanda Tangan</span>
                           </a>
                         ) : (
-                          <label className={`w-full inline-flex items-center justify-center gap-2 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-dashed border-slate-300 font-bold text-[11px] uppercase tracking-wider py-2 px-3 rounded-xl transition-colors cursor-pointer ${uploadingId === agenda.id ? 'opacity-50 pointer-events-none' : ''}`}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setUploadModalItem({ id: agenda.id, title: agenda.nama_usaha || agenda.token || 'BAP Pengawasan' });
+                              setSelectedUploadFile(null);
+                            }}
+                            className="w-full inline-flex items-center justify-center gap-2 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-dashed border-slate-300 font-bold text-[11px] uppercase tracking-wider py-2 px-3 rounded-xl transition-colors"
+                          >
                             <Upload size={14} className="text-slate-500" />
-                            <span>{uploadingId === agenda.id ? 'Mengunggah...' : 'Unggah BAP Scan Fisik'}</span>
-                            <input 
-                              type="file" 
-                              accept="image/*,.pdf" 
-                              className="hidden" 
-                              onChange={(e) => handleUploadManual(e, agenda.id)} 
-                            />
-                          </label>
+                            <span>Unggah BAP Scan Fisik</span>
+                          </button>
                         )}
                       </div>
 
@@ -616,18 +625,17 @@ export default function ArsipPengawasan() {
                                   <FileCheck size={14} />
                                 </a>
                               ) : (
-                                <label 
+                                <button
+                                  type="button"
                                   title="Unggah Scan BAP Manual"
-                                  className="inline-flex items-center justify-center p-1.5 text-slate-600 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg transition-colors cursor-pointer"
+                                  onClick={() => {
+                                    setUploadModalItem({ id: agenda.id, title: agenda.nama_usaha || agenda.token || 'BAP Pengawasan' });
+                                    setSelectedUploadFile(null);
+                                  }}
+                                  className="inline-flex items-center justify-center p-1.5 text-slate-600 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg transition-colors"
                                 >
                                   <Upload size={14} />
-                                  <input 
-                                    type="file" 
-                                    accept="image/*,.pdf" 
-                                    className="hidden" 
-                                    onChange={(e) => handleUploadManual(e, agenda.id)} 
-                                  />
-                                </label>
+                                </button>
                               )}
                             </div>
                           </td>
@@ -642,6 +650,41 @@ export default function ArsipPengawasan() {
 
         </div>
       </div>
+
+      {uploadModalItem && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4" onClick={() => setUploadModalItem(null)}>
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md border border-slate-200 overflow-hidden" onClick={(e) => e.stopPropagation()}>
+            <div className="px-5 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
+              <h3 className="font-black text-slate-900 text-sm uppercase tracking-wide flex items-center gap-2 truncate">
+                <Upload size={16} className="text-indigo-600 shrink-0" /> Unggah BAP Scan Fisik
+              </h3>
+              <button type="button" onClick={() => setUploadModalItem(null)} className="w-8 h-8 rounded-lg bg-slate-200 hover:bg-slate-300 flex items-center justify-center text-slate-600 shrink-0">
+                <X size={16} />
+              </button>
+            </div>
+            <form onSubmit={handleUploadManual} className="p-5 space-y-4">
+              <p className="text-xs font-bold text-slate-600 uppercase">{uploadModalItem.title}</p>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase mb-2">Pilih File BAP (PDF / Gambar)</label>
+                <input
+                  type="file"
+                  accept="image/*,.pdf"
+                  onChange={(e) => setSelectedUploadFile(e.target.files?.[0] || null)}
+                  className="w-full text-xs text-slate-700 font-bold file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-indigo-300 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-800 hover:file:bg-indigo-100 cursor-pointer"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setUploadModalItem(null)} className="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 uppercase">
+                  Batal
+                </button>
+                <button type="submit" disabled={!!uploadingId || !selectedUploadFile} className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black uppercase disabled:opacity-50">
+                  {uploadingId ? 'Mengunggah...' : 'Unggah BAP'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

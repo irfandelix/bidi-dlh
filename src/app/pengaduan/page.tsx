@@ -23,6 +23,7 @@ import {
   Smartphone
 } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
+import { appAlert } from '@/components/AppDialogProvider';
 
 export default function PengaduanListPage() {
   const [data, setData] = useState<any[]>([]);
@@ -122,7 +123,7 @@ export default function PengaduanListPage() {
   // Export to CSV
   const handleExportCSV = () => {
     if (filteredData.length === 0) {
-      alert('Tidak ada data aduan untuk diekspor.');
+      appAlert('Tidak ada data aduan untuk diekspor.');
       return;
     }
 

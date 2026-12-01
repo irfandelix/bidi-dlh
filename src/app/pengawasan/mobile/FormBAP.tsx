@@ -7,6 +7,7 @@ import { useState, useEffect, useRef } from 'react';
 import { decode } from 'base64-arraybuffer';
 
 import { getTemplate } from '../../../lib/templates';
+import { appAlert, appConfirm } from '@/components/AppDialogProvider';
 
 export default function FormBAP({ agendaData, setScreen, supabase }: any) {
   const [step, setStep] = useState(1);
@@ -111,7 +112,7 @@ export default function FormBAP({ agendaData, setScreen, supabase }: any) {
       const draft = await Promise.resolve(localStorage.getItem(`@draft_${agendaData.id}`));
       if (draft) {
         const parsed = JSON.parse(draft);
-        alert("Draft Ditemukan: Ada data draft offline yang belum tersinkronisasi. Data akan dimuat.");
+        appAlert("Draft Ditemukan: Ada data draft offline yang belum tersinkronisasi. Data akan dimuat.");
         if (parsed.formData) setFormData(parsed.formData);
         if (parsed.checklist) setChecklist(parsed.checklist);
         if (parsed.photos) setPhotos(parsed.photos);
@@ -128,7 +129,7 @@ export default function FormBAP({ agendaData, setScreen, supabase }: any) {
         // Fetch existing BAP from Supabase
         const { data } = await supabase.from('bap_pengawasans').select('data_matriks_c').eq('pengawasan_id', agendaData.id).maybeSingle();
         if (data && data.data_matriks_c) {
-          alert("Data BAP Tersimpan: Data BAP dari database berhasil ditarik.\n\nFoto Dokumentasi tidak ditampilkan di sini, tapi otomatis dipertahankan (kecuali Anda menggantinya).");
+          appAlert("Data BAP Tersimpan: Data BAP dari database berhasil ditarik.\n\nFoto Dokumentasi tidak ditampilkan di sini, tapi otomatis dipertahankan (kecuali Anda menggantinya).");
           let parsed = data.data_matriks_c;
           if (typeof parsed === 'string') {
              try { parsed = JSON.parse(parsed); } catch(e) { parsed = {}; }
@@ -173,17 +174,17 @@ export default function FormBAP({ agendaData, setScreen, supabase }: any) {
   const getLocation = async () => {
     
     if (!navigator.geolocation) {
-      alert('Geolocation tidak didukung oleh browser ini.');
+      appAlert('Geolocation tidak didukung oleh browser ini.');
       return;
     }
     
-    alert('Mengambil Lokasi... Harap izinkan akses lokasi di browser.');
+    appAlert('Mengambil Lokasi... Harap izinkan akses lokasi di browser.');
     navigator.geolocation.getCurrentPosition(
       (position) => {
         updateFormData('koordinat', `${position.coords.latitude}, ${position.coords.longitude}`);
       },
       (error) => {
-        alert('Gagal mengambil lokasi. Pastikan GPS aktif dan izin diberikan.');
+        appAlert('Gagal mengambil lokasi. Pastikan GPS aktif dan izin diberikan.');
       }
     );
 
@@ -273,7 +274,7 @@ export default function FormBAP({ agendaData, setScreen, supabase }: any) {
   const submitBAP = async () => {
     // Basic validation
     if (listPerwakilan.some(p => !p.nama || !p.jabatan)) {
-      alert("Gagal: Nama dan jabatan perwakilan pemrakarsa harus diisi!");
+      appAlert("Gagal: Nama dan jabatan perwakilan pemrakarsa harus diisi!");
       return;
     }
 
@@ -395,7 +396,7 @@ export default function FormBAP({ agendaData, setScreen, supabase }: any) {
 
       if (gdriveLink) {
         
-    const isShare = window.confirm('Sukses! Form BAP tersimpan dan Link GDrive berhasil dibuat.\n\nKlik OK untuk Bagikan ke WA, atau Cancel untuk tutup.');
+    const isShare = await appConfirm('Sukses! Form BAP tersimpan dan Link GDrive berhasil dibuat.\n\nKlik OK untuk Bagikan ke WA, atau Cancel untuk tutup.');
     if (isShare) {
         const text = `Berikut adalah BAP Pengawasan Lapangan. Silakan unduh/cetak melalui tautan berikut:\n\n${gdriveLink}`;
         window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
@@ -403,7 +404,7 @@ export default function FormBAP({ agendaData, setScreen, supabase }: any) {
     setScreen('info');
 
       } else {
-        alert('Sukses: Form BAP berhasil disimpan (namun gagal membuat Link GDrive, silakan cek dashboard web).');
+        appAlert('Sukses: Form BAP berhasil disimpan (namun gagal membuat Link GDrive, silakan cek dashboard web).');
         setScreen('info');
       }
     } catch (e: any) {
@@ -415,11 +416,11 @@ export default function FormBAP({ agendaData, setScreen, supabase }: any) {
           ttdTim, parafTim, ttdSaksi, parafSaksi, listDokumen, listSaran, komponenPenilaian
         };
         await Promise.resolve(localStorage.setItem(`@draft_${agendaData.id}`, JSON.stringify(draftPayload)));
-        alert('Mode Offline: Koneksi internet bermasalah. Data BAP telah disimpan sebagai Draft di HP Anda. Harap buka kembali agenda ini saat terhubung ke internet dan klik "Simpan & Selesai" untuk sinkronisasi.');
+        appAlert('Mode Offline: Koneksi internet bermasalah. Data BAP telah disimpan sebagai Draft di HP Anda. Harap buka kembali agenda ini saat terhubung ke internet dan klik "Simpan & Selesai" untuk sinkronisasi.');
         setScreen('info');
       } catch (draftErr) {
         
-    alert('Error Sinkronisasi: Gagal menyimpan draft: ' + e.message);
+    appAlert('Error Sinkronisasi: Gagal menyimpan draft: ' + e.message);
 
       }
     } finally {

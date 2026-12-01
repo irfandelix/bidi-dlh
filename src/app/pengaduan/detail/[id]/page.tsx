@@ -8,6 +8,7 @@ import { createClient } from '@/lib/supabase/client';
 import { use } from 'react';
 import LottieLoader from '@/components/LottieLoader';
 import { getDriveWebLink, getDriveImageUrl } from '@/lib/driveImage';
+import { appAlert } from '@/components/AppDialogProvider';
 
 const supabase = createClient();
 
@@ -167,11 +168,11 @@ export default function DetailPengaduanPage({ params }: { params: Promise<{ id: 
       window.URL.revokeObjectURL(url);
       
       setShowGenerateModal(false);
-      alert('Surat berhasil dibuat dan diunduh. Nomor urut otomatis terbooking di Arsip Nota Dinas!');
+      appAlert('Surat berhasil dibuat dan diunduh. Nomor urut otomatis terbooking di Arsip Nota Dinas!');
       fetchData();
     } catch (err: any) {
       console.error(err);
-      alert(err.message);
+      appAlert(err.message);
     } finally {
       setIsGenerating(false);
     }
@@ -355,7 +356,7 @@ export default function DetailPengaduanPage({ params }: { params: Promise<{ id: 
                   onClick={() => {
                     const url = `${window.location.origin}/pengaduan/hasil/${data.token}`;
                     navigator.clipboard.writeText(url);
-                    alert('Link publik berhasil disalin: ' + url);
+                    appAlert('Link publik berhasil disalin: ' + url);
                   }}
                   className="w-full flex items-center justify-center gap-2 py-4 bg-teal-500 hover:bg-teal-600 hover:-translate-y-1 transition-all text-on-primary font-bold uppercase tracking-widest text-sm rounded-xl border border-teal-200 shadow-sm hover:shadow-sm"
                 >

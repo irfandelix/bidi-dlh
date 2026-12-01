@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { Plus, Edit2, Trash2, Store, Search, X, Check } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
 import PengaturanNav from '@/components/PengaturanNav';
+import { appAlert, appConfirm } from '@/components/AppDialogProvider';
 
 interface PetugasMPP {
   id: number;
@@ -87,21 +88,21 @@ export default function PengaturanPetugasMppPage() {
       fetchData();
     } catch (err) {
       console.error(err);
-      alert('Terjadi kesalahan saat menyimpan data petugas.');
+      appAlert('Terjadi kesalahan saat menyimpan data petugas.');
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleDelete = async (id: number, nama: string) => {
-    if (!confirm(`Apakah Anda yakin ingin menghapus petugas "${nama}" dari daftar jaga MPP?`)) return;
+    if (!await appConfirm(`Apakah Anda yakin ingin menghapus petugas "${nama}" dari daftar jaga MPP?`)) return;
     try {
       const res = await fetch(`/api/pengaturan/petugas-mpp/${id}`, { method: 'DELETE' });
       if (!res.ok) throw new Error('Gagal menghapus');
       fetchData();
     } catch (err) {
       console.error(err);
-      alert('Gagal menghapus data.');
+      appAlert('Gagal menghapus data.');
     }
   };
 

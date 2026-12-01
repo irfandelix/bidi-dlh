@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Loader2, CheckCircle2, Award, BookCopy, FileText, ClipboardCheck, Zap, Copy, Check, RefreshCw } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
+import { appAlert } from '@/components/AppDialogProvider';
 
 export default function FinalisasiPage({ params }: { params: Promise<{ id: string }> }) {
   const unwrappedParams = use(params);
@@ -36,7 +37,7 @@ export default function FinalisasiPage({ params }: { params: Promise<{ id: strin
     const dateInput = document.querySelector('input[name="tanggal_risalah"]') as HTMLInputElement;
     const tgl = dateInput?.value;
     if (!tgl) {
-      alert('Pilih Tanggal Pembuatan Risalah terlebih dahulu!');
+      appAlert('Pilih Tanggal Pembuatan Risalah terlebih dahulu!');
       return;
     }
 
@@ -66,7 +67,7 @@ export default function FinalisasiPage({ params }: { params: Promise<{ id: strin
         throw new Error('Gagal menyimpan tanggal & men-generate nomor RPD');
       }
     } catch (err: any) {
-      alert(err.message);
+      appAlert(err.message);
     } finally {
       setIsGeneratingNomor(false);
       setTimeout(() => setMessage(''), 4000);
@@ -85,7 +86,7 @@ export default function FinalisasiPage({ params }: { params: Promise<{ id: strin
 
   const handleUploadArsip = async () => {
     if (!fileRpd && !fileSk) {
-      alert('Pilih setidaknya satu file untuk di-upload.');
+      appAlert('Pilih setidaknya satu file untuk di-upload.');
       return;
     }
 
@@ -120,7 +121,7 @@ export default function FinalisasiPage({ params }: { params: Promise<{ id: strin
       });
 
       if (res.ok) {
-        alert('Dokumen berhasil di-upload dan tersimpan di Arsip Perizinan!');
+        appAlert('Dokumen berhasil di-upload dan tersimpan di Arsip Perizinan!');
         setFileRpd(null);
         setFileSk(null);
         // Refresh doc
@@ -130,7 +131,7 @@ export default function FinalisasiPage({ params }: { params: Promise<{ id: strin
         throw new Error('Gagal menyimpan url ke database.');
       }
     } catch (err: any) {
-      alert(err.message);
+      appAlert(err.message);
     } finally {
       setIsUploadingArsip(false);
       setMessage('');

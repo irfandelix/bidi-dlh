@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import FormBAP from './FormBAP';
 import { createClient } from '@supabase/supabase-js';
+import { appAlert } from '@/components/AppDialogProvider';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
@@ -61,7 +62,7 @@ export default function MobileApp() {
 
   const handleLogin = async () => {
     if (!token.trim()) {
-      alert('Silakan masukkan token akses.');
+      appAlert('Silakan masukkan token akses.');
       return;
     }
 
@@ -75,32 +76,32 @@ export default function MobileApp() {
         .maybeSingle();
 
       if (error) {
-        alert(error.message || 'Unknown error');
+        appAlert(error.message || 'Unknown error');
         return;
       }
       if (!data) {
-        alert('Token tidak valid atau tidak ditemukan');
+        appAlert('Token tidak valid atau tidak ditemukan');
         return;
       }
       
       const isAlreadySaved = savedAgendas.some(a => a.id === data.id);
       if (!isAlreadySaved) {
         if (savedAgendas.length >= 4) {
-          alert('Maksimal 4 agenda tersimpan. Silakan hapus agenda yang sudah selesai.');
+          appAlert('Maksimal 4 agenda tersimpan. Silakan hapus agenda yang sudah selesai.');
           setLoading(false);
           return;
         }
         const updatedAgendas = [...savedAgendas, data];
         setSavedAgendas(updatedAgendas);
         localStorage.setItem('@saved_agendas', JSON.stringify(updatedAgendas));
-        alert('Agenda berhasil divalidasi dan disimpan ke HP.');
+        appAlert('Agenda berhasil divalidasi dan disimpan ke HP.');
       }
 
       setAgendaData(data);
       setToken('');
       setScreen('info');
     } catch (error: any) {
-      alert(error.message);
+      appAlert(error.message);
     } finally {
       setLoading(false);
     }

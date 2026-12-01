@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { Plus, Edit2, Trash2, Users, Search, X, Check, ArrowUpDown } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
 import PengaturanNav from '@/components/PengaturanNav';
+import { appAlert, appConfirm } from '@/components/AppDialogProvider';
 
 interface AnggotaBidang {
   id: string | number;
@@ -111,7 +112,7 @@ export default function AnggotaBidangPage() {
   };
 
   const handleDelete = async (id: string | number, nama: string) => {
-    if (!confirm(`Hapus anggota "${nama}"? Catatan: Jika anggota ini sudah pernah digunakan sebagai pemohon Nota Dinas, nama pemohon pada arsip terkait akan terputus relasinya. Lanjutkan?`)) {
+    if (!await appConfirm(`Hapus anggota "${nama}"? Catatan: Jika anggota ini sudah pernah digunakan sebagai pemohon Nota Dinas, nama pemohon pada arsip terkait akan terputus relasinya. Lanjutkan?`)) {
       return;
     }
     
@@ -120,7 +121,7 @@ export default function AnggotaBidangPage() {
       if (!res.ok) throw new Error('Gagal menghapus anggota');
       fetchAnggota();
     } catch (err: any) {
-      alert(err.message || 'Gagal menghapus data');
+      appAlert(err.message || 'Gagal menghapus data');
       console.error(err);
     }
   };

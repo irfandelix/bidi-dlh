@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
 import PengawasanSubNav from '@/components/PengawasanSubNav';
+import { appAlert } from '@/components/AppDialogProvider';
 
 export default function DaftarAgenda() {
   const [agendas, setAgendas] = useState<any[]>([]);
@@ -132,7 +133,7 @@ export default function DaftarAgenda() {
       setAgendas(prev => prev.filter(a => a.id !== agendaToDelete.id));
       setAgendaToDelete(null);
     } catch (err: any) {
-      alert(err.message || 'Terjadi kesalahan saat menghapus');
+      appAlert(err.message || 'Terjadi kesalahan saat menghapus');
     } finally {
       setIsDeleting(false);
     }

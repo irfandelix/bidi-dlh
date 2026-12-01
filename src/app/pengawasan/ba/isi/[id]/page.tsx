@@ -36,6 +36,7 @@ import SignatureCanvas from 'react-signature-canvas';
 import { getTemplate } from './templates';
 import LottieLoader from '@/components/LottieLoader';
 import { paginateDocxContainer } from '@/lib/docx-paginator';
+import { appAlert } from '@/components/AppDialogProvider';
 
 export default function BAPFormPage({ params }: { params: Promise<{ id: string }> }) {
   const router = useRouter();
@@ -620,7 +621,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
 
     } catch (error) {
       console.error('Error fetching agenda:', error);
-      alert('Gagal memuat data agenda.');
+      appAlert('Gagal memuat data agenda.');
     } finally {
       setLoading(false);
     }
@@ -634,10 +635,10 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => { setFormData({ ...formData, koordinat: `${position.coords.latitude.toFixed(6)}, ${position.coords.longitude.toFixed(6)}` }); },
-        () => alert('Gagal akses GPS. Pastikan izin lokasi aktif.'),
+        () => appAlert('Gagal akses GPS. Pastikan izin lokasi aktif.'),
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
       );
-    } else { alert('GPS Tidak didukung.'); }
+    } else { appAlert('GPS Tidak didukung.'); }
   };
 
   const handlePoinDokumenChange = (val: string) => {
@@ -954,9 +955,9 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
       });
       if (!res.ok) throw new Error('Gagal menyimpan ke database');
       setSaveStatus('saved');
-      alert('✓ Tanda tangan dan paraf berhasil disimpan ke database dan browser!\n\nData aman jika halaman tidak sengaja ter-refresh atau di-reset.');
+      appAlert('✓ Tanda tangan dan paraf berhasil disimpan ke database dan browser!\n\nData aman jika halaman tidak sengaja ter-refresh atau di-reset.');
     } catch (err: any) {
-      alert('Tanda tangan & paraf tersimpan di browser (offline), namun gagal sinkron ke server: ' + (err.message || 'Koneksi terputus'));
+      appAlert('Tanda tangan & paraf tersimpan di browser (offline), namun gagal sinkron ke server: ' + (err.message || 'Koneksi terputus'));
     } finally {
       setManualSavingSignatures(false);
     }
@@ -1024,7 +1025,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
 
     setTimeout(() => {
       cacheCurrentSignatures();
-      alert(`✓ ${restoredCount > 0 ? `${restoredCount} tanda tangan / paraf berhasil dipulihkan ke kanvas` : 'Seluruh tanda tangan sudah terisi'}.`);
+      appAlert(`✓ ${restoredCount > 0 ? `${restoredCount} tanda tangan / paraf berhasil dipulihkan ke kanvas` : 'Seluruh tanda tangan sudah terisi'}.`);
     }, 120);
   };
 
@@ -1230,7 +1231,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
 
   const handleDownloadDocx = () => {
     if (!docxBlob) {
-      alert('Dokumen belum selesai dimuat.');
+      appAlert('Dokumen belum selesai dimuat.');
       return;
     }
     const url = URL.createObjectURL(docxBlob);
@@ -1246,7 +1247,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
 
   const handlePrintDocx = () => {
     if (!previewContainerRef.current || !previewContainerRef.current.innerHTML) {
-      alert('Pratinjau dokumen belum siap dicetak.');
+      appAlert('Pratinjau dokumen belum siap dicetak.');
       return;
     }
     const printContent = previewContainerRef.current.innerHTML;
@@ -1361,15 +1362,15 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
         } catch {
           errMessage += ` (Status Code: ${uploadRes.status})`;
         }
-        alert(`BAP berhasil disimpan di database, namun GAGAL diunggah ke Google Drive: ${errMessage}`);
+        appAlert(`BAP berhasil disimpan di database, namun GAGAL diunggah ke Google Drive: ${errMessage}`);
       } else {
-        alert('BAP Lapangan berhasil disimpan dan diunggah ke Google Drive!');
+        appAlert('BAP Lapangan berhasil disimpan dan diunggah ke Google Drive!');
       }
 
       router.push('/pengawasan/arsip');
     } catch (error: any) {
       console.error(error);
-      alert(error.message);
+      appAlert(error.message);
     } finally {
       setSaving(false);
     }

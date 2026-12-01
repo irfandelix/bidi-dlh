@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Users, Loader2, ClipboardCheck, RotateCcw, CheckCircle2, Zap, Copy, Check, RefreshCw, Download } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
+import { appAlert } from '@/components/AppDialogProvider';
 
 export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{ id: string }> }) {
   const unwrappedParams = use(params);
@@ -30,7 +31,7 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
     const dateInput = document.querySelector('input[name="tanggal_pemeriksaan"]') as HTMLInputElement;
     const tgl = dateInput?.value;
     if (!tgl) {
-      alert('Pilih Tanggal BA Pemeriksaan terlebih dahulu!');
+      appAlert('Pilih Tanggal BA Pemeriksaan terlebih dahulu!');
       return;
     }
 
@@ -58,7 +59,7 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
         throw new Error('Gagal menyimpan tanggal & men-generate nomor');
       }
     } catch (err: any) {
-      alert(err.message);
+      appAlert(err.message);
     } finally {
       setIsGeneratingNomor(false);
       setTimeout(() => setMessage(''), 4000);
@@ -76,7 +77,7 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
 
   const handleDownloadTemplate = async () => {
     if (!doc?.nomor_ba_pemeriksaan) {
-      alert('Simpan tanggal & generate Nomor BA Pemeriksaan terlebih dahulu!');
+      appAlert('Simpan tanggal & generate Nomor BA Pemeriksaan terlebih dahulu!');
       return;
     }
     setDownloadingTemplate(true);
@@ -101,7 +102,7 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
       document.body.removeChild(a);
       window.URL.revokeObjectURL(url);
     } catch (err: any) {
-      alert(err.message || 'Gagal mengunduh berkas');
+      appAlert(err.message || 'Gagal mengunduh berkas');
     } finally {
       setDownloadingTemplate(false);
     }
@@ -135,7 +136,7 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
 
   const handleSimpanUndangan = async () => {
     if (!undanganFile || !nomorUndangan) {
-      alert('Mohon isi nomor surat dan pilih file undangan terlebih dahulu.');
+      appAlert('Mohon isi nomor surat dan pilih file undangan terlebih dahulu.');
       return;
     }
     
@@ -175,13 +176,13 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
       });
 
       if (res.ok) {
-        alert('Undangan berhasil di-upload dan tersimpan di Arsip Perizinan!');
+        appAlert('Undangan berhasil di-upload dan tersimpan di Arsip Perizinan!');
         setIncludeUndangan(false);
       } else {
         throw new Error('Gagal menyimpan data undangan ke database.');
       }
     } catch (err: any) {
-      alert(err.message);
+      appAlert(err.message);
     } finally {
       setIsUploadingUndangan(false);
       setMessage('');
@@ -190,7 +191,7 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
 
   const handleSimpanBaSidang = async () => {
     if (!fileBaSidang) {
-      alert('Mohon pilih file BA Sidang terlebih dahulu.');
+      appAlert('Mohon pilih file BA Sidang terlebih dahulu.');
       return;
     }
     
@@ -228,7 +229,7 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
       });
 
       if (res.ok) {
-        alert('BA Sidang berhasil di-upload dan tersimpan di Arsip Perizinan!');
+        appAlert('BA Sidang berhasil di-upload dan tersimpan di Arsip Perizinan!');
         setFileBaSidang(null);
         // Refresh doc
         const newDoc = await (await fetch(`/api/perizinan/${unwrappedParams.id}`)).json();
@@ -237,7 +238,7 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
         throw new Error('Gagal menyimpan data BA Sidang ke database.');
       }
     } catch (err: any) {
-      alert(err.message);
+      appAlert(err.message);
     } finally {
       setIsUploadingBaSidang(false);
       setMessage('');

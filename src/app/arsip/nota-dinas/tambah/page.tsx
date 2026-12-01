@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
 import klasifikasiData from '@/data/klasifikasi.json';
+import { appAlert } from '@/components/AppDialogProvider';
 
 const LEVEL_1_CATEGORIES = [
   { code: '600', name: 'PEKERJAAN UMUM & LINGKUNGAN HIDUP' },
@@ -227,19 +228,19 @@ export default function TambahNotaDinasPage() {
   // 1. Simpan Data & Terbitkan Nomor Resmi SEBELUM Upload
   const handleSaveAndGenerateNomor = async () => {
     if (!pemohonId) {
-      alert('Pilih Pemohon (Anggota Bidang) terlebih dahulu!');
+      appAlert('Pilih Pemohon (Anggota Bidang) terlebih dahulu!');
       return;
     }
     if (!namaNota.trim()) {
-      alert('Isi Nota Dinas (Subjek / Hal) wajib diisi!');
+      appAlert('Isi Nota Dinas (Subjek / Hal) wajib diisi!');
       return;
     }
     if (!tanggalNota) {
-      alert('Tanggal Nota wajib diisi!');
+      appAlert('Tanggal Nota wajib diisi!');
       return;
     }
     if (dariBagian === 'Umum' && !selectedKlasifikasi) {
-      alert('Pilih Kode Klasifikasi untuk Bagian Umum!');
+      appAlert('Pilih Kode Klasifikasi untuk Bagian Umum!');
       return;
     }
 
@@ -340,7 +341,7 @@ export default function TambahNotaDinasPage() {
             throw new Error(errData.error || 'Gagal memperbarui lampiran nota dinas');
           }
         }
-        alert('Data Nota Dinas dan Lampiran berhasil disimpan lengkap!');
+        appAlert('Data Nota Dinas dan Lampiran berhasil disimpan lengkap!');
         router.push('/arsip/nota-dinas');
         return;
       }
@@ -385,7 +386,7 @@ export default function TambahNotaDinasPage() {
         window.URL.revokeObjectURL(url);
       }
 
-      alert('Nota Dinas berhasil diregistrasi!');
+      appAlert('Nota Dinas berhasil diregistrasi!');
       router.push('/arsip/nota-dinas');
     } catch (err: any) {
       setErrorMsg(err.message);

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { PhoneCall, MessageSquare, Settings2, ShieldCheck, Users, Search, Clock, Save, Trash2, Edit2, Plus, ArrowRight, Paperclip, Loader2 } from 'lucide-react';
+import { appAlert, appConfirm } from '@/components/AppDialogProvider';
 
 type Staff = { id: number; name: string; phone_number: string; role: string; department: string };
 type Chat = { phone_number: string; name: string; assigned_staff_id: number | null; last_message: string; last_message_time: string; category?: string; ticket_id?: string };
@@ -103,7 +104,7 @@ export default function HotlineDashboard() {
   };
 
   const handleDeleteStaff = async (id: number) => {
-    if (confirm('Yakin ingin menghapus staff ini?')) {
+    if (await appConfirm('Yakin ingin menghapus staff ini?')) {
       await fetch('/api/hotline', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -315,7 +316,7 @@ export default function HotlineDashboard() {
 
                           if (!res.ok) {
                             const errJson = await res.json().catch(() => ({}));
-                            alert("Gagal mengirim pesan: " + (errJson.error || res.statusText));
+                            appAlert("Gagal mengirim pesan: " + (errJson.error || res.statusText));
                             input.value = text;
                             return;
                           }
@@ -426,7 +427,7 @@ export default function HotlineDashboard() {
                          </div>
                          
                          <button onClick={() => {
-                             if(!staffForm.name || !staffForm.phone_number) return alert('Nama dan Nomor wajib diisi');
+                             if(!staffForm.name || !staffForm.phone_number) return appAlert('Nama dan Nomor wajib diisi');
                              // Format phone number to @s.whatsapp.net if not already
                              const formattedForm = {
                                  ...staffForm,

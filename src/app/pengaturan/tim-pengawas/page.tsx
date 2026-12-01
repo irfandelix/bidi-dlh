@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { Plus, Edit2, Trash2, ShieldCheck, Search, X, Check, Users } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
 import PengaturanNav from '@/components/PengaturanNav';
+import { appAlert, appConfirm } from '@/components/AppDialogProvider';
 
 type TimPengawas = {
   id: number;
@@ -97,20 +98,20 @@ export default function TimPengawasPage() {
       fetchData();
     } catch (err) {
       console.error(err);
-      alert('Terjadi kesalahan saat menyimpan data.');
+      appAlert('Terjadi kesalahan saat menyimpan data.');
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleDelete = async (id: number, nama: string) => {
-    if (!confirm(`Apakah Anda yakin ingin menghapus "${nama}"?`)) return;
+    if (!await appConfirm(`Apakah Anda yakin ingin menghapus "${nama}"?`)) return;
     try {
       await fetch(`/api/pengaturan/tim-pengawas/${id}`, { method: 'DELETE' });
       fetchData();
     } catch (err) {
       console.error(err);
-      alert('Gagal menghapus data.');
+      appAlert('Gagal menghapus data.');
     }
   };
 

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { ArrowLeft, Loader2, Archive, Info, CheckCircle2, XCircle, Printer, Save } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import LottieLoader from '@/components/LottieLoader';
+import { appAlert } from '@/components/AppDialogProvider';
 
 export default function ArsipPage({ params }: { params: Promise<{ id: string }> }) {
   const unwrappedParams = use(params);
@@ -31,7 +32,7 @@ export default function ArsipPage({ params }: { params: Promise<{ id: string }> 
       window.URL.revokeObjectURL(url);
     } catch (e: any) {
       console.error(e);
-      alert('Error: ' + e.message);
+      appAlert('Error: ' + e.message);
     } finally {
       setDownloading(false);
     }
@@ -184,11 +185,11 @@ export default function ArsipPage({ params }: { params: Promise<{ id: string }> 
         setTimeout(() => router.push('/perizinan/daftar'), 1500);
       } else {
         const errData = await res.json();
-        alert('Gagal menyimpan: ' + (errData.error || 'Server error'));
+        appAlert('Gagal menyimpan: ' + (errData.error || 'Server error'));
       }
     } catch (err) {
       console.error(err);
-      alert('Terjadi kesalahan jaringan.');
+      appAlert('Terjadi kesalahan jaringan.');
     } finally {
       setSubmitting(false);
     }

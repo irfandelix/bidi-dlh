@@ -8,6 +8,7 @@ import {
   ClipboardCheck, FileEdit, CheckCircle, History, 
   Printer, Kanban, CircleDashed, Archive, RotateCcw, Clock, Search, Info, ChevronDown, ChevronUp, Download, Filter, Copy, Check, Loader2, Eye, Calendar, ExternalLink, Layers, X
 } from 'lucide-react';
+import { appAlert } from '@/components/AppDialogProvider';
 
 type Dokumen = any; // Will use proper types later
 
@@ -138,7 +139,7 @@ export default function DaftarPerizinanPage() {
       document.body.removeChild(a);
       window.URL.revokeObjectURL(url);
     } catch (err: any) {
-      alert(err.message || 'Gagal mengunduh berkas');
+      appAlert(err.message || 'Gagal mengunduh berkas');
     } finally {
       setDownloadingStageKey(null);
     }
@@ -506,7 +507,7 @@ export default function DaftarPerizinanPage() {
       setPaketSearchQuery('');
       setActiveGroup(groupTabs[1]);
     } catch (err: any) {
-      alert(err.message);
+      appAlert(err.message);
     } finally {
       setSavingPaket(false);
     }

@@ -3,8 +3,9 @@
 import { use, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, Loader2, FilePen, RotateCcw, CheckCircle2, ClipboardList, Zap, Copy, Check, RefreshCw, Download, Compass, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Loader2, FilePen, RotateCcw, CheckCircle2, ClipboardList, Zap, Copy, Check, RefreshCw, Download, Compass, Trash2, Upload, ExternalLink, X } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
+import { appAlert, appConfirm } from '@/components/AppDialogProvider';
 
 export default function PemeriksaanRevisiPage({ params }: { params: Promise<{ id: string }> }) {
   const unwrappedParams = use(params);
@@ -15,6 +16,9 @@ export default function PemeriksaanRevisiPage({ params }: { params: Promise<{ id
   const [isGeneratingNomor, setIsGeneratingNomor] = useState(false);
   const [downloadingRev, setDownloadingRev] = useState<string | null>(null);
   const [deletingRev, setDeletingRev] = useState<string | null>(null);
+  const [uploadModalRev, setUploadModalRev] = useState<{ key: string; label: string } | null>(null);
+  const [uploadFile, setUploadFile] = useState<File | null>(null);
+  const [isUploadingRev, setIsUploadingRev] = useState(false);
   const [copiedNomor, setCopiedNomor] = useState(false);
   const [message, setMessage] = useState('');
 
@@ -29,7 +33,7 @@ export default function PemeriksaanRevisiPage({ params }: { params: Promise<{ id
 
   const handleSimpanTanggalDanGenerateNomor = async () => {
     if (!tanggalRevisi) {
-      alert('Pilih Tanggal Pengembalian Revisi terlebih dahulu!');
+      appAlert('Pilih Tanggal Pengembalian Revisi terlebih dahulu!');
       return;
     }
 
@@ -67,7 +71,7 @@ export default function PemeriksaanRevisiPage({ params }: { params: Promise<{ id
         throw new Error('Gagal menyimpan tanggal & men-generate nomor');
       }
     } catch (err: any) {
-      alert(err.message);
+      appAlert(err.message);
     } finally {
       setIsGeneratingNomor(false);
       setTimeout(() => setMessage(''), 4000);
@@ -107,9 +111,51 @@ export default function PemeriksaanRevisiPage({ params }: { params: Promise<{ id
       window.URL.revokeObjectURL(url);
     } catch (e: any) {
       console.error('Download error:', e);
-      alert(e.message || 'Gagal mengunduh berkas');
+      appAlert(e.message || 'Gagal mengunduh berkas');
     } finally {
       setDownloadingRev(null);
+    }
+  };
+
+  const handleUploadRevisi = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!uploadModalRev || !uploadFile) {
+      await appAlert('Pilih file PDF BA Revisi terlebih dahulu.');
+      return;
+    }
+    setIsUploadingRev(true);
+    try {
+      const fd = new FormData();
+      fd.append('file', uploadFile);
+      fd.append('folderName', doc.nama_kegiatan || doc.nama_pemrakarsa || 'Arsip Tanpa Nama');
+      const uploadRes = await fetch('/api/perizinan/upload', { method: 'POST', body: fd });
+      const uploadData = await uploadRes.json();
+      if (!uploadRes.ok) throw new Error(uploadData.error || 'Gagal mengunggah berkas');
+
+      let updatedFisik: any = {};
+      try {
+        if (doc.arsip_fisik) {
+          updatedFisik = typeof doc.arsip_fisik === 'string' ? JSON.parse(doc.arsip_fisik) : doc.arsip_fisik;
+          if (typeof updatedFisik === 'string') updatedFisik = JSON.parse(updatedFisik);
+        }
+      } catch {}
+
+      updatedFisik = { ...updatedFisik, [`urlRevisi${uploadModalRev.key}`]: uploadData.url };
+      const res = await fetch(`/api/perizinan/${unwrappedParams.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ arsip_fisik: updatedFisik }),
+      });
+      if (!res.ok) throw new Error('Gagal menyimpan URL arsip ke database');
+      const resData = await res.json();
+      setDoc(resData.data);
+      setUploadModalRev(null);
+      setUploadFile(null);
+      await appAlert(`Berkas ${uploadModalRev.label} berhasil diunggah ke Arsip Perizinan!`);
+    } catch (err: any) {
+      await appAlert(err.message || 'Gagal mengunggah berkas');
+    } finally {
+      setIsUploadingRev(false);
     }
   };
 
@@ -325,10 +371,44 @@ export default function PemeriksaanRevisiPage({ params }: { params: Promise<{ id
                             {downloadingRev === key ? 'Mengunduh...' : `Unduh BA ${isRevFinal ? 'FINAL' : label} (.docx)`}
                           </button>
                         )}
+                        {(() => {
+                          let fisikObj: any = {};
+                          try {
+                            if (doc.arsip_fisik) {
+                              fisikObj = typeof doc.arsip_fisik === 'string' ? JSON.parse(doc.arsip_fisik) : doc.arsip_fisik;
+                              if (typeof fisikObj === 'string') fisikObj = JSON.parse(fisikObj);
+                            }
+                          } catch {}
+                          const uploadedUrl = fisikObj?.[`urlRevisi${key}`];
+                          return (
+                            <>
+                              {uploadedUrl && (
+                                <a
+                                  href={uploadedUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="px-3.5 py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold rounded-xl flex items-center gap-1.5 uppercase transition-colors"
+                                >
+                                  <ExternalLink size={14} /> Lihat Arsip
+                                </a>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setUploadModalRev({ key, label });
+                                  setUploadFile(null);
+                                }}
+                                className="px-3.5 py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold rounded-xl flex items-center gap-1.5 uppercase transition-colors"
+                              >
+                                <Upload size={14} /> {uploadedUrl ? 'Ganti PDF' : 'Upload BA'}
+                              </button>
+                            </>
+                          );
+                        })()}
                         <button
                           type="button"
                           onClick={async () => {
-                            if (!confirm(`Hapus riwayat ${label} beserta nomor dan tanggalnya?`)) return;
+                            if (!(await appConfirm(`Hapus riwayat ${label} beserta nomor dan tanggalnya?`))) return;
                             setDeletingRev(key);
                             try {
                               const payload: any = {
@@ -347,7 +427,7 @@ export default function PemeriksaanRevisiPage({ params }: { params: Promise<{ id
                               setMessage(`${label} berhasil dihapus.`);
                               setTimeout(() => setMessage(''), 4000);
                             } catch (err: any) {
-                              alert(err.message);
+                              appAlert(err.message);
                             } finally {
                               setDeletingRev(null);
                             }
@@ -650,6 +730,40 @@ export default function PemeriksaanRevisiPage({ params }: { params: Promise<{ id
           </div>
         </form>
       </div>
+
+      {uploadModalRev && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs" onClick={() => setUploadModalRev(null)}>
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md border border-slate-200 overflow-hidden" onClick={(e) => e.stopPropagation()}>
+            <div className="px-5 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+              <h3 className="font-black text-slate-900 text-sm uppercase tracking-wide flex items-center gap-2">
+                <Upload size={16} className="text-amber-600" /> Upload Arsip {uploadModalRev.label}
+              </h3>
+              <button type="button" onClick={() => setUploadModalRev(null)} className="w-8 h-8 rounded-lg bg-slate-200 hover:bg-slate-300 flex items-center justify-center text-slate-600">
+                <X size={16} />
+              </button>
+            </div>
+            <form onSubmit={handleUploadRevisi} className="p-5 space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase mb-2">Pilih File BA Revisi (PDF)</label>
+                <input
+                  type="file"
+                  accept=".pdf"
+                  onChange={(e) => setUploadFile(e.target.files?.[0] || null)}
+                  className="w-full text-xs text-slate-700 font-bold file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-amber-300 file:text-xs file:font-bold file:bg-amber-100 file:text-amber-900 hover:file:bg-amber-200 cursor-pointer"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setUploadModalRev(null)} className="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 uppercase">
+                  Batal
+                </button>
+                <button type="submit" disabled={isUploadingRev || !uploadFile} className="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-black uppercase disabled:opacity-50">
+                  {isUploadingRev ? 'Mengunggah...' : 'Unggah Berkas'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
