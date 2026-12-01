@@ -751,9 +751,9 @@ export default function DaftarPerizinanPage() {
                                         <span className="bg-slate-100 text-slate-800 font-black px-2 py-0.5 rounded border border-slate-200 text-[11px] uppercase">
                                           {d.jenis_dokumen || '-'}
                                         </span>
-                                        <span className="shrink-0 text-xs font-black text-teal-700 uppercase">
-                                          {d.status_tahapan || 'Registrasi'}
-                                        </span>
+                                      </div>
+                                      <div className="text-xs font-black text-teal-700 uppercase">
+                                        {d.status_tahapan || 'Registrasi'}
                                       </div>
                                       <p className="text-xs font-bold text-slate-700 uppercase leading-relaxed">{d.nama_kegiatan}</p>
                                     </div>
