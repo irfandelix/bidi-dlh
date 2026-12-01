@@ -595,17 +595,6 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
               Lanjut ke Tahap 5: Penyerahan BA <ArrowRight size={18} />
             </Link>
             <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto justify-end">
-              {doc.nomor_ba_pemeriksaan && (
-                <button
-                  type="button"
-                  onClick={handleDownloadTemplate}
-                  disabled={downloadingTemplate}
-                  className="w-full sm:w-auto px-8 py-4 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl border border-emerald-700 shadow-sm hover:-translate-y-1 transition-all flex items-center justify-center gap-2 uppercase tracking-widest text-sm disabled:opacity-70"
-                >
-                  {downloadingTemplate ? <LottieLoader size={24} /> : <Download size={18} />}
-                  Unduh Berkas BA Pemeriksaan (.docx)
-                </button>
-              )}
               <button type="submit" name="action" value="revisi" disabled={submittingAction !== null}
                 className="w-full sm:w-auto px-8 py-4 bg-error text-on-error hover:bg-error-container text-on-surface border border-outline-variant font-bold rounded-xl text-sm shadow-sm hover:shadow-md transition-shadow hover:-translate-y-1 transition-all flex items-center justify-center gap-2 uppercase tracking-widest disabled:opacity-70 disabled:hover:translate-y-0">
                 {submittingAction !== null ? <LottieLoader size={24} /> : <RotateCcw size={18} />}

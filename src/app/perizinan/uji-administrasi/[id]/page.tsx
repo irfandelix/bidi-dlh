@@ -890,17 +890,6 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
               Lanjut ke Tahap 3: Verlap <ArrowRight size={18} />
             </Link>
             <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto justify-end">
-              {doc.nomor_uji_berkas && !isAmdalnet && (
-                <button
-                  type="button"
-                  onClick={handleDownloadTemplate}
-                  disabled={downloadingTemplate}
-                  className="w-full sm:w-auto px-8 py-4 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl border border-emerald-700 shadow-sm hover:-translate-y-1 transition-all flex items-center justify-center gap-2 tracking-widest uppercase text-sm disabled:opacity-70"
-                >
-                  {downloadingTemplate ? <LottieLoader size={24} /> : <Download size={18} />}
-                  Unduh Berkas BA HUA (.docx)
-                </button>
-              )}
               <button type="submit" disabled={submitting} className="w-full sm:w-auto px-10 py-4 bg-teal-400 hover:bg-teal-300 text-on-surface font-bold rounded-xl border border-outline-variant shadow-sm hover:shadow-md transition-shadow hover:-translate-y-1 hover:shadow-sm hover:shadow-md transition-shadow transition-all flex items-center justify-center gap-2 tracking-widest uppercase text-sm disabled:opacity-70 disabled:hover:translate-y-0">
                 {submitting ? <LottieLoader size={24} /> : <Send size={18} />}
                 {isAmdalnet ? 'Simpan Data BA HUA (AMDALNET)' : 'Simpan Data BA HUA'}

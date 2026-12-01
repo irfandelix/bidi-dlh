@@ -422,17 +422,6 @@ export default function VerlapPage({ params }: { params: Promise<{ id: string }>
               Lanjut ke Tahap 4: Pemeriksaan <ArrowRight size={18} />
             </Link>
             <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto justify-end">
-              {doc.nomor_ba_verlap && (
-                <button
-                  type="button"
-                  onClick={handleDownloadTemplate}
-                  disabled={downloadingTemplate}
-                  className="w-full sm:w-auto px-8 py-4 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl border border-emerald-700 shadow-sm hover:-translate-y-1 transition-all flex items-center justify-center gap-2 tracking-widest uppercase text-sm disabled:opacity-70"
-                >
-                  {downloadingTemplate ? <LottieLoader size={24} /> : <Download size={18} />}
-                  Unduh Berkas BA Verlap (.docx)
-                </button>
-              )}
               <button type="submit" disabled={submitting} className="w-full sm:w-auto px-10 py-4 bg-tertiary text-on-tertiary hover:bg-amber-300 text-on-surface font-bold rounded-xl border border-outline-variant shadow-sm hover:shadow-md transition-shadow hover:-translate-y-1 hover:shadow-sm hover:shadow-md transition-shadow transition-all flex items-center justify-center gap-2 tracking-widest uppercase text-sm disabled:opacity-70 disabled:hover:translate-y-0">
                 {submitting ? <LottieLoader size={24} /> : <Send size={18} />}
                 Simpan Data BA Verlap

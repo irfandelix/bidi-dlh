@@ -563,15 +563,6 @@ export default function PemeriksaanRevisiPage({ params }: { params: Promise<{ id
                   <p className="text-[11px] text-emerald-800 font-bold">
                     ✅ {savedTanggalRevisi ? `Tanggal (${savedTanggalRevisi}) & Nomor ${isFinal || currentNomorRevisi.includes('BA.P.FINAL') ? 'BA.P.FINAL' : `Revisi ${revisiKe}`} sudah tersimpan.` : `Nomor ${isFinal || currentNomorRevisi.includes('BA.P.FINAL') ? 'BA.P.FINAL' : `Revisi ${revisiKe}`} sudah tersimpan.`}
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => handleDownloadTemplate(revisiKe)}
-                    disabled={downloadingRev === revisiKe}
-                    className="w-full sm:w-auto px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-sm transition-colors text-xs uppercase flex items-center justify-center gap-1.5 disabled:opacity-50"
-                  >
-                    <Download size={14} />
-                    <span>{downloadingRev === revisiKe ? 'Mengunduh...' : (currentNomorRevisi.includes('BA.P.FINAL') ? 'Unduh Berkas BA FINAL (.docx)' : `Unduh Berkas BA Revisi ${revisiKe} (.docx)`)}</span>
-                  </button>
                 </div>
               ) : (
                 <div className="flex flex-col sm:flex-row sm:items-center gap-3">
@@ -638,17 +629,6 @@ export default function PemeriksaanRevisiPage({ params }: { params: Promise<{ id
           </div>
 
           <div className="pt-8 border-t border-outline-variant flex flex-col sm:flex-row justify-end gap-4 mt-8">
-            {currentNomorRevisi && (
-              <button
-                type="button"
-                onClick={() => handleDownloadTemplate(revisiKe)}
-                disabled={downloadingRev === revisiKe}
-                className="w-full sm:w-auto px-6 py-4 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl border border-emerald-700 text-sm shadow-sm hover:-translate-y-1 transition-all flex items-center justify-center gap-2 uppercase tracking-widest disabled:opacity-70"
-              >
-                {downloadingRev === revisiKe ? <LottieLoader size={24} /> : <Download size={18} />}
-                {currentNomorRevisi.includes('BA.P.FINAL') ? 'Unduh Berkas BA FINAL (.docx)' : `Unduh Berkas BA Revisi ${revisiKe} (.docx)`}
-              </button>
-            )}
             <button 
               type="submit" 
               name="action" 
