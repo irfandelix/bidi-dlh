@@ -215,7 +215,6 @@ export default function PemeriksaanRevisiPage({ params }: { params: Promise<{ id
       is_final: isFinal,
       is_final_revisi: isFinal,
       penandatangan_revisi: JSON.stringify(penandatangan),
-      nomor_registrasi_amdalnet: formData.get('nomor_registrasi_amdalnet'),
       status_tahapan, 
     };
 
@@ -590,15 +589,6 @@ export default function PemeriksaanRevisiPage({ params }: { params: Promise<{ id
                   </span>
                 </div>
               )}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div>
-              <label className="block text-sm font-bold text-on-surface mb-2 uppercase">Nomor Registrasi Amdalnet (Opsional)</label>
-              <input type="text" name="nomor_registrasi_amdalnet" defaultValue={doc.nomor_registrasi_amdalnet || ''} placeholder="Contoh: 698E43852228D"
-                className="w-full bg-white border border-outline-variant rounded-xl p-3 text-sm text-on-surface font-bold focus:bg-surface focus:shadow-sm hover:shadow-md transition-shadow transition-all outline-none" />
-              <p className="text-[10px] text-on-surface-variant mt-1 uppercase font-bold">* Kosongkan jika tidak memakai sistem Amdalnet.</p>
             </div>
           </div>
 
