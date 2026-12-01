@@ -742,38 +742,38 @@ export default function DaftarPerizinanPage() {
                             <td colSpan={4} className="p-5">
                               <div className="space-y-2.5">
                                 {paket.docs.map((d: any) => (
-                                  <div key={d.id} className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-xs">
-                                    <div className="space-y-1">
+                                  <div key={d.id} className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
+                                    <div className="space-y-1.5 min-w-0 flex-1">
                                       <div className="flex items-center gap-2 flex-wrap">
-                                        <span className="bg-emerald-100 text-emerald-800 font-black px-2 py-0.5 rounded border border-emerald-200 text-xs">
+                                        <span className="shrink-0 bg-emerald-100 text-emerald-800 font-black px-2 py-0.5 rounded border border-emerald-200 text-xs">
                                           #{String(d.no_urut || d.id).padStart(3, '0')} / {d.tahun || '2026'}
                                         </span>
                                         <span className="bg-slate-100 text-slate-800 font-black px-2 py-0.5 rounded border border-slate-200 text-[11px] uppercase">
                                           {d.jenis_dokumen || '-'}
                                         </span>
-                                        <span className="text-xs font-black text-teal-700 uppercase">
+                                        <span className="shrink-0 text-xs font-black text-teal-700 uppercase">
                                           {d.status_tahapan || 'Registrasi'}
                                         </span>
                                       </div>
-                                      <p className="text-xs font-bold text-slate-700 uppercase">{d.nama_kegiatan}</p>
+                                      <p className="text-xs font-bold text-slate-700 uppercase leading-relaxed">{d.nama_kegiatan}</p>
                                     </div>
-                                    <div className="flex items-center gap-2 flex-wrap">
+                                    <div className="flex items-center gap-2 flex-wrap md:flex-nowrap shrink-0">
                                       <button
                                         type="button"
                                         onClick={() => { setSelectedDoc(d); setIsActionModalOpen(true); }}
-                                        className="bg-teal-600 hover:bg-teal-700 text-white text-xs font-black px-3 py-2 rounded-lg transition-colors uppercase"
+                                        className="bg-teal-600 hover:bg-teal-700 text-white text-xs font-black px-3 py-2 rounded-lg transition-colors uppercase whitespace-nowrap"
                                       >
                                         Kelola Tahap
                                       </button>
                                       <Link
                                         href={`/perizinan/cetak/${d.id}`}
-                                        className="bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-black px-3 py-2 rounded-lg border border-amber-500/30 flex items-center gap-1 uppercase"
+                                        className="bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-black px-3 py-2 rounded-lg border border-amber-500/30 flex items-center gap-1 uppercase whitespace-nowrap"
                                       >
                                         <Printer size={13} /> Cetak
                                       </Link>
                                       <Link
                                         href={`/perizinan/arsip/${d.id}`}
-                                        className="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-black px-3 py-2 rounded-lg border border-slate-200 uppercase"
+                                        className="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-black px-3 py-2 rounded-lg border border-slate-200 uppercase whitespace-nowrap"
                                       >
                                         Arsip
                                       </Link>
@@ -781,7 +781,7 @@ export default function DaftarPerizinanPage() {
                                         <button
                                           type="button"
                                           onClick={() => handleDetachFromPaket(d.id)}
-                                          className="bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold px-2.5 py-2 rounded-lg border border-rose-200"
+                                          className="bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold px-2.5 py-2 rounded-lg border border-rose-200 whitespace-nowrap"
                                           title="Keluarkan dari paket manual"
                                         >
                                           Pisahkan
