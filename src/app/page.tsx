@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { createClient } from '@/lib/supabase/client';
 import LottieLoader from '@/components/LottieLoader';
+import { parseJsonObject } from '@/lib/json-utils';
 
 export default function Home() {
   const [stats, setStats] = useState({
@@ -136,7 +137,8 @@ export default function Home() {
   const sidangsByDate = useMemo(() => {
     const map: Record<string, any[]> = {};
     allPerizinan.forEach(item => {
-      const rawDate = item.tanggal_pemeriksaan || item.tanggal_ba_pemeriksaan;
+      const af = parseJsonObject(item.arsip_fisik);
+      const rawDate = af?.tanggalUndanganSidang || item.tanggal_pemeriksaan || item.tanggal_ba_pemeriksaan;
       if (!rawDate) return;
       const tgl = String(rawDate).split('T')[0];
       if (!map[tgl]) map[tgl] = [];

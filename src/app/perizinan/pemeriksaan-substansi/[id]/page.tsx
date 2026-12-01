@@ -25,6 +25,7 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
   const [includeUndangan, setIncludeUndangan] = useState(false);
   const [undanganFile, setUndanganFile] = useState<File | null>(null);
   const [nomorUndangan, setNomorUndangan] = useState('');
+  const [tanggalUndangan, setTanggalUndangan] = useState('');
   const [isUploadingUndangan, setIsUploadingUndangan] = useState(false);
 
   const [fileBaSidang, setFileBaSidang] = useState<File | null>(null);
@@ -129,6 +130,10 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
       if (af.undanganSidang) {
         setIncludeUndangan(true);
         if (af.noUndanganSidang) setNomorUndangan(af.noUndanganSidang);
+        if (af.tanggalUndanganSidang) setTanggalUndangan(af.tanggalUndanganSidang);
+        else if (docData?.tanggal_pemeriksaan) setTanggalUndangan(String(docData.tanggal_pemeriksaan).split('T')[0]);
+      } else if (docData?.tanggal_pemeriksaan) {
+        setTanggalUndangan(String(docData.tanggal_pemeriksaan).split('T')[0]);
       }
 
       // Urutkan berdasarkan urutan_hierarki
@@ -139,38 +144,42 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
   }, [unwrappedParams.id]);
 
   const handleSimpanUndangan = async () => {
-    if (!undanganFile || !nomorUndangan) {
+    const existingFisik = parseJsonObject(doc?.arsip_fisik);
+    const hasExistingFile = Boolean(existingFisik.urlUndanganSidang);
+    if (!nomorUndangan || (!undanganFile && !hasExistingFile)) {
       appAlert('Mohon isi nomor surat dan pilih file undangan terlebih dahulu.');
       return;
     }
     
     setIsUploadingUndangan(true);
-    setMessage('Mengunggah file undangan...');
+    setMessage(undanganFile ? 'Mengunggah file undangan...' : 'Menyimpan data undangan...');
     
     try {
-      const uploadData = new FormData();
-      uploadData.append('file', undanganFile);
-      uploadData.append('folderName', doc.nama_kegiatan || doc.nama_pemrakarsa || 'Arsip Tanpa Nama');
+      let fileUrl = existingFisik.urlUndanganSidang;
+      if (undanganFile) {
+        const uploadData = new FormData();
+        uploadData.append('file', undanganFile);
+        uploadData.append('folderName', doc.nama_kegiatan || doc.nama_pemrakarsa || 'Arsip Tanpa Nama');
 
-      const uploadRes = await fetch('/api/perizinan/upload', {
-        method: 'POST',
-        body: uploadData
-      });
-      
-      if (!uploadRes.ok) {
-        throw new Error('Gagal mengunggah file undangan.');
+        const uploadRes = await fetch('/api/perizinan/upload', {
+          method: 'POST',
+          body: uploadData
+        });
+        
+        if (!uploadRes.ok) {
+          throw new Error('Gagal mengunggah file undangan.');
+        }
+
+        const uploadResult = await uploadRes.json();
+        fileUrl = uploadResult.url || uploadResult.id;
       }
-
-      const uploadResult = await uploadRes.json();
       
-      let updatedArsipFisik = {};
-      try { if (doc.arsip_fisik) updatedArsipFisik = typeof doc.arsip_fisik === 'string' ? JSON.parse(doc.arsip_fisik) : doc.arsip_fisik; } catch(e) {}
-      
-      updatedArsipFisik = {
-        ...updatedArsipFisik,
+      const updatedArsipFisik = {
+        ...existingFisik,
         undanganSidang: true,
         noUndanganSidang: nomorUndangan,
-        urlUndanganSidang: uploadResult.url || uploadResult.id
+        tanggalUndanganSidang: tanggalUndangan || null,
+        urlUndanganSidang: fileUrl
       };
 
       const res = await fetch(`/api/perizinan/${unwrappedParams.id}`, {
@@ -180,8 +189,10 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
       });
 
       if (res.ok) {
-        appAlert('Undangan berhasil di-upload dan tersimpan di Arsip Perizinan!');
-        setIncludeUndangan(false);
+        const resData = await res.json();
+        if (resData?.data) setDoc(resData.data);
+        setUndanganFile(null);
+        await appAlert('Data undangan & tanggal sidang berhasil disimpan!');
       } else {
         throw new Error('Gagal menyimpan data undangan ke database.');
       }
@@ -372,14 +383,28 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
                 </div>
               )}
               
-              <input 
-                type="text" 
-                placeholder="Input nomor surat..." 
-                value={nomorUndangan}
-                onChange={(e) => setNomorUndangan(e.target.value)}
-                className="w-full bg-white border border-outline-variant text-on-surface font-bold text-sm rounded-xl px-4 py-3 focus:bg-surface focus:shadow-sm hover:shadow-md transition-all outline-none"
-                required={includeUndangan && !hasUndangan}
-              />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-on-surface-variant uppercase mb-1.5">Nomor Surat Undangan</label>
+                  <input 
+                    type="text" 
+                    placeholder="Input nomor surat..." 
+                    value={nomorUndangan}
+                    onChange={(e) => setNomorUndangan(e.target.value)}
+                    className="w-full bg-white border border-outline-variant text-on-surface font-bold text-sm rounded-xl px-4 py-3 focus:bg-surface focus:shadow-sm hover:shadow-md transition-all outline-none"
+                    required={includeUndangan && !hasUndangan}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-on-surface-variant uppercase mb-1.5">Tanggal Sidang / Undangan (Kalender Depan)</label>
+                  <input 
+                    type="date" 
+                    value={tanggalUndangan}
+                    onChange={(e) => setTanggalUndangan(e.target.value)}
+                    className="w-full bg-white border border-outline-variant text-on-surface font-bold text-sm rounded-xl px-4 py-3 focus:bg-surface focus:shadow-sm hover:shadow-md transition-all outline-none cursor-pointer"
+                  />
+                </div>
+              </div>
               
               <div className="pt-4 border-t border-outline-variant flex flex-col md:flex-row md:items-end gap-4">
                 <div className="flex-1">
@@ -395,7 +420,7 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
                 <button 
                   type="button" 
                   onClick={handleSimpanUndangan}
-                  disabled={isUploadingUndangan || !undanganFile || !nomorUndangan}
+                  disabled={isUploadingUndangan || !nomorUndangan || (!undanganFile && !arsipFisik?.urlUndanganSidang)}
                   className="px-6 py-2 bg-indigo-500 text-white font-bold rounded-lg hover:bg-indigo-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shrink-0 flex items-center justify-center min-w-[120px]"
                 >
                   {isUploadingUndangan ? <LottieLoader size={20} /> : 'Simpan'}
