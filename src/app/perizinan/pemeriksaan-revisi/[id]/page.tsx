@@ -3,7 +3,7 @@
 import { use, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, Loader2, FilePen, RotateCcw, CheckCircle2, ClipboardList, Zap, Copy, Check, RefreshCw, Download, Compass } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Loader2, FilePen, RotateCcw, CheckCircle2, ClipboardList, Zap, Copy, Check, RefreshCw, Download, Compass, Trash2 } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
 
 export default function PemeriksaanRevisiPage({ params }: { params: Promise<{ id: string }> }) {
@@ -14,6 +14,7 @@ export default function PemeriksaanRevisiPage({ params }: { params: Promise<{ id
   const [submittingAction, setSubmittingAction] = useState<'acc' | 'revisi' | null>(null);
   const [isGeneratingNomor, setIsGeneratingNomor] = useState(false);
   const [downloadingRev, setDownloadingRev] = useState<string | null>(null);
+  const [deletingRev, setDeletingRev] = useState<string | null>(null);
   const [copiedNomor, setCopiedNomor] = useState(false);
   const [message, setMessage] = useState('');
 
@@ -310,19 +311,55 @@ export default function PemeriksaanRevisiPage({ params }: { params: Promise<{ id
                         )}
                         {tanggal && <p className="text-sm text-slate-700 font-bold">Pemeriksaan: {new Date(tanggal).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })}</p>}
                       </div>
-                      {nomorRev && (
+                      <div className="flex items-center gap-2 flex-wrap">
+                        {nomorRev && (
+                          <button
+                            type="button"
+                            onClick={() => handleDownloadTemplate(key)}
+                            disabled={downloadingRev === key}
+                            className={`px-4 py-2.5 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 uppercase disabled:opacity-50 ${
+                              isRevFinal ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-blue-600 hover:bg-blue-700'
+                            }`}
+                          >
+                            <Download size={14} />
+                            {downloadingRev === key ? 'Mengunduh...' : `Unduh BA ${isRevFinal ? 'FINAL' : label} (.docx)`}
+                          </button>
+                        )}
                         <button
                           type="button"
-                          onClick={() => handleDownloadTemplate(key)}
-                          disabled={downloadingRev === key}
-                          className={`px-4 py-2 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 uppercase disabled:opacity-50 ${
-                            isRevFinal ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-blue-600 hover:bg-blue-700'
-                          }`}
+                          onClick={async () => {
+                            if (!confirm(`Hapus riwayat ${label} beserta nomor dan tanggalnya?`)) return;
+                            setDeletingRev(key);
+                            try {
+                              const payload: any = {
+                                [`nomor_revisi_${key}`]: null,
+                                [`tanggal_revisi_${key}`]: null,
+                              };
+                              if (isRevFinal) payload.is_final_revisi = false;
+                              const res = await fetch(`/api/perizinan/${unwrappedParams.id}`, {
+                                method: 'PUT',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(payload),
+                              });
+                              if (!res.ok) throw new Error('Gagal menghapus riwayat revisi');
+                              const resData = await res.json();
+                              setDoc(resData.data);
+                              setMessage(`${label} berhasil dihapus.`);
+                              setTimeout(() => setMessage(''), 4000);
+                            } catch (err: any) {
+                              alert(err.message);
+                            } finally {
+                              setDeletingRev(null);
+                            }
+                          }}
+                          disabled={deletingRev === key}
+                          aria-label={`Hapus ${label}`}
+                          className="px-3.5 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold rounded-xl flex items-center gap-1.5 uppercase disabled:opacity-50 transition-colors"
                         >
-                          <Download size={14} />
-                          {downloadingRev === key ? 'Mengunduh...' : `Unduh BA ${isRevFinal ? 'FINAL' : label} (.docx)`}
+                          <Trash2 size={14} />
+                          {deletingRev === key ? 'Menghapus...' : 'Hapus'}
                         </button>
-                      )}
+                      </div>
                     </div>
                   );
                 })}
