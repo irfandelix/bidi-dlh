@@ -19,6 +19,7 @@ import {
   ChevronLeft, 
   ChevronRight, 
   FileSpreadsheet,
+  FileText,
   Layers,
   Smartphone
 } from 'lucide-react';

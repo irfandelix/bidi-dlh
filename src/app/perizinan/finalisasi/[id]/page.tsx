@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, Loader2, CheckCircle2, Award, BookCopy, FileText
 import LottieLoader from '@/components/LottieLoader';
 import { appAlert } from '@/components/AppDialogProvider';
 import PerizinanUploadModal from '@/components/PerizinanUploadModal';
+import PerizinanInfoCard from '@/components/PerizinanInfoCard';
 import { parseJsonObject } from '@/lib/json-utils';
 
 export default function FinalisasiPage({ params }: { params: Promise<{ id: string }> }) {
@@ -209,39 +210,14 @@ export default function FinalisasiPage({ params }: { params: Promise<{ id: strin
       </div>
       
       <div className="bg-surface border border-outline-variant rounded-3xl p-8 shadow-sm hover:shadow-md transition-shadow">
-        {/* Info Box NeoBrutalism */}
-        <div className="bg-surface-container-low border border-outline-variant rounded-2xl p-6 mb-8 grid grid-cols-1 md:grid-cols-2 gap-4 shadow-sm hover:shadow-md transition-shadow">
-          <div>
-            <span className="font-bold text-on-surface-variant text-xs uppercase tracking-wider">Nama Kegiatan</span>
-            <p className="font-bold text-on-surface mt-1 uppercase text-sm md:text-base">{doc.nama_kegiatan}</p>
-          </div>
-          <div>
-            <div className="font-bold text-on-surface-variant text-xs uppercase tracking-wider">No. Risalah (RPD)</div>
-            <div className="flex flex-wrap items-center gap-2 mt-1">
-              <p className="font-bold bg-amber-300 text-on-surface px-3 py-1 rounded border border-outline-variant inline-block text-sm font-mono shadow-sm">
-                {doc.nomor_risalah || 'Belum di-generate'}
-              </p>
-              {doc.nomor_risalah && (
-                <button
-                  type="button"
-                  onClick={handleCopyNomorRisalah}
-                  className="px-2.5 py-1 bg-white hover:bg-amber-50 text-amber-900 border border-amber-300 font-bold rounded text-xs uppercase flex items-center gap-1 shadow-sm"
-                >
-                  {copiedNomor ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
-                  {copiedNomor ? 'Tersalin' : 'Salin'}
-                </button>
-              )}
-            </div>
-          </div>
-          <div className="border-t border-outline-variant pt-4 mt-2">
-            <span className="font-bold text-on-surface-variant text-xs uppercase tracking-wider">Pemrakarsa</span>
-            <p className="font-bold text-on-surface mt-1 uppercase text-sm">{doc.nama_pemrakarsa || '-'}</p>
-          </div>
-          <div className="border-t border-outline-variant pt-4 mt-2">
-            <span className="font-bold text-on-surface-variant text-xs uppercase tracking-wider">Nomor SK / Rekomendasi</span>
-            <p className="font-bold text-on-surface mt-1 font-mono text-sm">{doc.nomor_sk || '-'}</p>
-          </div>
-        </div>
+        <PerizinanInfoCard
+          doc={doc}
+          stageLabel="No. Risalah (RPD)"
+          stageNumber={doc.nomor_risalah}
+          stageBadgeClass="bg-amber-300 text-on-surface border-outline-variant"
+          onCopy={handleCopyNomorRisalah}
+          copied={copiedNomor}
+        />
 
         {/* Ringkasan & Tombol Modal Upload Arsip Finalisasi */}
         {(() => {

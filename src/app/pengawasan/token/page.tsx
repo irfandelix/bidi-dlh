@@ -56,12 +56,13 @@ function TokenForm() {
       }
 
       // Jika hanya ada 1 lokasi dan dibuka via URL param, langsung buka BAP
-      if (data.length === 1 && autoRedirect) {
-        router.push(`/pengawasan/ba/isi/${data[0].id}`);
+      const rows = (data || []) as any[];
+      if (rows.length === 1 && autoRedirect) {
+        router.push(`/pengawasan/ba/isi/${rows[0].id}`);
         return;
       }
 
-      setAgendas(data);
+      setAgendas(rows);
       setLoading(false);
     } catch (err: any) {
       setError(err.message || 'Terjadi kesalahan saat memverifikasi token.');

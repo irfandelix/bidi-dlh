@@ -8,6 +8,7 @@ import { createClient } from '@/lib/supabase/client';
 import LottieLoader from '@/components/LottieLoader';
 import { appAlert } from '@/components/AppDialogProvider';
 import PerizinanUploadModal from '@/components/PerizinanUploadModal';
+import PerizinanInfoCard from '@/components/PerizinanInfoCard';
 import { parseJsonObject } from '@/lib/json-utils';
 
 export default function JilidanPage({ params }: { params: Promise<{ id: string }> }) {
@@ -193,15 +194,7 @@ export default function JilidanPage({ params }: { params: Promise<{ id: string }
       
       <div className="bg-surface border border-outline-variant rounded-3xl p-8 shadow-sm hover:shadow-md transition-shadow">
         
-        {/* Info Box NeoBrutalism */}
-        <div className="bg-surface-container-low border border-outline-variant rounded-2xl p-6 mb-8 flex items-start gap-4 shadow-sm hover:shadow-md transition-shadow">
-          <Info className="text-on-surface mt-1" size={24} />
-          <div>
-            <h4 className="font-bold text-on-surface uppercase text-sm md:text-base leading-tight">{doc.nama_kegiatan}</h4>
-            <p className="text-xs text-on-surface-variant font-bold mt-2 uppercase">{doc.nama_pemrakarsa} • {doc.jenis_dokumen}</p>
-            <p className="text-xs font-bold bg-amber-300 text-on-surface px-2 py-1 rounded border border-outline-variant inline-block mt-2 shadow-sm hover:shadow-md transition-shadow uppercase font-mono">No. Registrasi: {doc.nomor_checklist || 'Belum ada'}</p>
-          </div>
-        </div>
+        <PerizinanInfoCard doc={doc} />
 
         {/* Ringkasan & Tombol Modal Upload Arsip Dokumen Cetak */}
         {(() => {

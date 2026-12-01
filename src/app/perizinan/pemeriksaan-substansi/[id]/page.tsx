@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, Users, Loader2, ClipboardCheck, RotateCcw, Check
 import LottieLoader from '@/components/LottieLoader';
 import { appAlert } from '@/components/AppDialogProvider';
 import PerizinanUploadModal from '@/components/PerizinanUploadModal';
+import PerizinanInfoCard from '@/components/PerizinanInfoCard';
 import { parseJsonObject } from '@/lib/json-utils';
 
 export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{ id: string }> }) {
@@ -340,35 +341,14 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
       </div>
       
       <div className="bg-surface border border-outline-variant rounded-3xl p-8 shadow-sm hover:shadow-md transition-shadow">
-        {/* Info Box NeoBrutalism */}
-        <div className="bg-surface-container-low border border-outline-variant rounded-2xl p-6 mb-8 grid grid-cols-1 md:grid-cols-2 gap-4 shadow-sm hover:shadow-md transition-shadow">
-          <div>
-            <span className="font-bold text-on-surface-variant text-xs uppercase tracking-wider">Nama Kegiatan</span>
-            <p className="font-bold text-on-surface mt-1 uppercase text-sm md:text-base">{doc.nama_kegiatan}</p>
-          </div>
-          <div>
-            <div className="font-bold text-on-surface-variant text-xs uppercase tracking-wider">No. BA Pemeriksaan Substansi</div>
-            <div className="flex flex-wrap items-center gap-2 mt-1">
-              <p className="font-bold bg-indigo-300 text-on-surface px-3 py-1 rounded border border-outline-variant inline-block text-sm font-mono shadow-sm">
-                {doc.nomor_ba_pemeriksaan || 'Belum di-generate'}
-              </p>
-              {doc.nomor_ba_pemeriksaan && (
-                <button
-                  type="button"
-                  onClick={handleCopyNomor}
-                  className="px-2.5 py-1 bg-white hover:bg-indigo-50 text-indigo-900 border border-indigo-300 font-bold rounded text-xs uppercase flex items-center gap-1 shadow-sm"
-                >
-                  {copiedNomor ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
-                  {copiedNomor ? 'Tersalin' : 'Salin'}
-                </button>
-              )}
-            </div>
-          </div>
-          <div className="md:col-span-2 border-t border-outline-variant pt-4 mt-2">
-            <span className="font-bold text-on-surface-variant text-xs uppercase tracking-wider">Pemrakarsa</span>
-            <p className="font-bold text-on-surface mt-1 uppercase text-sm">{doc.nama_pemrakarsa || '-'}</p>
-          </div>
-        </div>
+        <PerizinanInfoCard
+          doc={doc}
+          stageLabel="No. BA Pemeriksaan Substansi"
+          stageNumber={doc.nomor_ba_pemeriksaan}
+          stageBadgeClass="bg-indigo-300 text-on-surface border-outline-variant"
+          onCopy={handleCopyNomor}
+          copied={copiedNomor}
+        />
 
         <div className={`border rounded-2xl p-6 mb-8 shadow-sm hover:shadow-md transition-shadow ${hasUndangan ? 'bg-emerald-50 border-emerald-500' : 'bg-surface border-outline-variant'}`}>
           <label className="flex items-center gap-3 cursor-pointer mb-4">

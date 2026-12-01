@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, Loader2, RotateCcw, Save } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
 import { appAlert } from '@/components/AppDialogProvider';
 import { parseJsonObject } from '@/lib/json-utils';
+import PerizinanInfoCard from '@/components/PerizinanInfoCard';
 
 export default function PengembalianPage({ params }: { params: Promise<{ id: string }> }) {
   const unwrappedParams = use(params);
@@ -102,23 +103,7 @@ export default function PengembalianPage({ params }: { params: Promise<{ id: str
       </div>
       
       <div className="bg-surface border border-outline-variant rounded-3xl p-8 shadow-sm hover:shadow-md transition-shadow">
-        {/* Info Box NeoBrutalism */}
-        <div className="bg-surface-container-low border border-outline-variant rounded-2xl p-6 mb-8 grid grid-cols-1 md:grid-cols-2 gap-4 shadow-sm hover:shadow-md transition-shadow">
-          <div>
-            <span className="font-bold text-on-surface-variant text-xs uppercase tracking-wider">Nama Kegiatan</span>
-            <p className="font-bold text-on-surface mt-1 uppercase text-sm md:text-base">{doc.nama_kegiatan}</p>
-          </div>
-          <div>
-            <div className="font-bold text-on-surface-variant text-xs uppercase tracking-wider">No Urut / Tahun</div>
-            <p className="font-bold bg-error-container text-on-surface px-3 py-1 rounded border border-outline-variant inline-block mt-1 text-sm shadow-sm hover:shadow-md transition-shadow">
-              #{String(doc.no_urut || doc.id).padStart(3, '0')} / {doc.tahun || '2026'}
-            </p>
-          </div>
-          <div className="md:col-span-2 border-t border-outline-variant pt-4 mt-2">
-            <span className="font-bold text-on-surface-variant text-xs uppercase tracking-wider">Pemrakarsa</span>
-            <p className="font-bold text-on-surface mt-1 uppercase text-sm">{doc.nama_pemrakarsa || '-'}</p>
-          </div>
-        </div>
+        <PerizinanInfoCard doc={doc} />
 
         {/* Riwayat Penyerahan BA Revisi */}
         {(() => {

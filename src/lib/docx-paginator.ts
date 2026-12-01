@@ -165,8 +165,10 @@ export function paginateDocxContainer(container: HTMLElement): number {
       }
 
       const newArt = document.createElement('article');
-      newArt.style.cssText = article.style.cssText;
-      newArt.className = article.className;
+      if (article) {
+        newArt.style.cssText = article.style.cssText;
+        newArt.className = article.className;
+      }
       newPage.appendChild(newArt);
 
       // Clone this section's specific footer to the new page

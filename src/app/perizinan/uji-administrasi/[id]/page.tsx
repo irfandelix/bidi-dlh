@@ -11,6 +11,7 @@ import {
 import LottieLoader from '@/components/LottieLoader';
 import { appAlert } from '@/components/AppDialogProvider';
 import PerizinanUploadModal from '@/components/PerizinanUploadModal';
+import PerizinanInfoCard from '@/components/PerizinanInfoCard';
 import { parseJsonObject } from '@/lib/json-utils';
 
 export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: string }> }) {
@@ -403,31 +404,14 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
       </div>
       
       <div className="bg-surface border border-outline-variant rounded-3xl p-8 shadow-sm hover:shadow-md transition-shadow">
-        {/* Info Box NeoBrutalism */}
-        <div className="bg-surface-container-low border border-outline-variant rounded-2xl p-6 mb-8 grid grid-cols-1 md:grid-cols-2 gap-4 shadow-sm hover:shadow-md transition-shadow">
-          <div>
-            <span className="font-bold text-on-surface-variant text-xs uppercase tracking-wider">Nama Kegiatan</span>
-            <p className="font-bold text-on-surface mt-1 uppercase text-sm md:text-base">{doc.nama_kegiatan}</p>
-          </div>
-          <div>
-            <div className="font-bold text-on-surface-variant text-xs uppercase tracking-wider">No. BA Uji Administrasi (BA HUA)</div>
-            <div className="flex flex-wrap items-center gap-2 mt-1">
-              <p className="font-bold bg-teal-300 text-on-surface px-3 py-1 rounded border border-outline-variant inline-block text-sm font-mono shadow-sm">
-                {doc.nomor_uji_berkas || 'Belum di-generate'}
-              </p>
-              {doc.nomor_uji_berkas && (
-                <button
-                  type="button"
-                  onClick={handleCopyNomor}
-                  className="px-2.5 py-1 bg-white hover:bg-teal-50 text-teal-900 border border-teal-300 font-bold rounded text-xs uppercase flex items-center gap-1 shadow-sm"
-                >
-                  {copied ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
-                  {copied ? 'Disalin' : 'Salin'}
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
+        <PerizinanInfoCard
+          doc={doc}
+          stageLabel="No. BA Uji Administrasi (BA HUA)"
+          stageNumber={doc.nomor_uji_berkas}
+          stageBadgeClass="bg-teal-300 text-on-surface border-outline-variant"
+          onCopy={handleCopyNomor}
+          copied={copied}
+        />
 
         {/* Ringkasan & Tombol Modal Upload Arsip Formulir Uji Admin */}
         {(() => {

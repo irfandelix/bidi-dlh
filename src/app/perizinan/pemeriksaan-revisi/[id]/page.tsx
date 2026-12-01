@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, Loader2, FilePen, RotateCcw, CheckCircle2, Clipb
 import LottieLoader from '@/components/LottieLoader';
 import { appAlert, appConfirm } from '@/components/AppDialogProvider';
 import { parseJsonObject } from '@/lib/json-utils';
+import PerizinanInfoCard from '@/components/PerizinanInfoCard';
 
 export default function PemeriksaanRevisiPage({ params }: { params: Promise<{ id: string }> }) {
   const unwrappedParams = use(params);
@@ -269,44 +270,14 @@ export default function PemeriksaanRevisiPage({ params }: { params: Promise<{ id
       </div>
       
       <div className="bg-surface border border-outline-variant rounded-3xl p-8 shadow-sm hover:shadow-md transition-shadow">
-        {/* Info Box NeoBrutalism */}
-        <div className="bg-surface-container-low border border-outline-variant rounded-2xl p-6 mb-8 grid grid-cols-1 md:grid-cols-2 gap-4 shadow-sm hover:shadow-md transition-shadow">
-          <div>
-            <span className="font-bold text-on-surface-variant text-xs uppercase tracking-wider">Nama Kegiatan</span>
-            <p className="font-bold text-on-surface mt-1 uppercase text-sm md:text-base">{doc.nama_kegiatan}</p>
-          </div>
-          <div>
-            <div className="font-bold text-on-surface-variant text-xs uppercase tracking-wider flex items-center gap-2">
-              <span>No. BA Pemeriksaan Revisi {revisiKe}</span>
-              {currentNomorRevisi?.includes('BA.P.FINAL') && (
-                <span className="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded font-mono font-bold">FINAL</span>
-              )}
-            </div>
-            <div className="flex flex-wrap items-center gap-2 mt-1">
-              <p className={`font-bold px-3 py-1 rounded border inline-block text-sm font-mono shadow-sm ${
-                currentNomorRevisi?.includes('BA.P.FINAL')
-                  ? 'bg-emerald-100 text-emerald-950 border-emerald-400'
-                  : 'bg-blue-300 text-on-surface border-outline-variant'
-              }`}>
-                {currentNomorRevisi || 'Belum di-generate'}
-              </p>
-              {currentNomorRevisi && (
-                <button
-                  type="button"
-                  onClick={handleCopyNomor}
-                  className="px-2.5 py-1 bg-white hover:bg-blue-50 text-blue-900 border border-blue-300 font-bold rounded text-xs uppercase flex items-center gap-1 shadow-sm"
-                >
-                  {copiedNomor ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
-                  {copiedNomor ? 'Tersalin' : 'Salin'}
-                </button>
-              )}
-            </div>
-          </div>
-          <div className="md:col-span-2 border-t border-outline-variant pt-4 mt-2">
-            <span className="font-bold text-on-surface-variant text-xs uppercase tracking-wider">Pemrakarsa</span>
-            <p className="font-bold text-on-surface mt-1 uppercase text-sm">{doc.nama_pemrakarsa || '-'}</p>
-          </div>
-        </div>
+        <PerizinanInfoCard
+          doc={doc}
+          stageLabel={`No. BA Pemeriksaan Revisi ${revisiKe}${currentNomorRevisi?.includes('BA.P.FINAL') ? ' (FINAL)' : ''}`}
+          stageNumber={currentNomorRevisi}
+          stageBadgeClass={currentNomorRevisi?.includes('BA.P.FINAL') ? 'bg-emerald-100 text-emerald-950 border-emerald-400' : 'bg-blue-300 text-on-surface border-outline-variant'}
+          onCopy={handleCopyNomor}
+          copied={copiedNomor}
+        />
 
         {/* Riwayat Pemeriksaan Revisi */}
         {(() => {

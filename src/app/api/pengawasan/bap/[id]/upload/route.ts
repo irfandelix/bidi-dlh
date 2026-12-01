@@ -42,7 +42,7 @@ export async function POST(
 ) {
   try {
     const { id } = await context.params;
-    const supabase = await createClient();
+    const supabase = (await createClient()) as any;
 
     // 1. Fetch Agenda Data
     const { data: agendaRaw, error: agendaError } = await supabase

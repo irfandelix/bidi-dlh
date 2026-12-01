@@ -198,7 +198,7 @@ export async function POST(request: Request) {
     
     let chkStatus: any[] = [];
     if (chkStatusRaw && chkStatusRaw.length > 0 && typeof chkStatusRaw[0] === 'boolean') {
-        chkStatus = chkStatusRaw.map(b => ({ pl: b, pertek: false, rintek: false }));
+        chkStatus = chkStatusRaw.map((b: boolean) => ({ pl: b, pertek: false, rintek: false }));
     } else if (chkStatusRaw && chkStatusRaw.length > 0 && typeof chkStatusRaw[0] === 'object') {
         chkStatus = chkStatusRaw;
     } else {

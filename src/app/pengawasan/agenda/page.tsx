@@ -457,7 +457,7 @@ export default function DaftarAgenda() {
 
                             {otherOfficers.length > 0 && (
                               <div className="flex items-center gap-1 flex-wrap pt-0.5">
-                                {otherOfficers.slice(0, 2).map((off, i) => (
+                                {otherOfficers.slice(0, 2).map((off: string, i: number) => (
                                   <span key={i} className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 uppercase">
                                     {off}
                                   </span>
