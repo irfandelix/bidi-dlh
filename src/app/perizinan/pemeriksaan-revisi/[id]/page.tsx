@@ -452,7 +452,7 @@ export default function PemeriksaanRevisiPage({ params }: { params: Promise<{ id
           <div className="p-5 rounded-2xl border border-blue-200 bg-blue-50/70 shadow-sm space-y-5">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-bold text-blue-950 mb-2 uppercase">1. Dokumen Revisi Ke- <span className="text-error">*</span></label>
+                <label className="block text-sm font-bold text-blue-950 mb-2 uppercase">Dokumen Revisi Ke- <span className="text-error">*</span></label>
                 <select 
                   name="nomor_revisi" 
                   required 
@@ -468,7 +468,7 @@ export default function PemeriksaanRevisiPage({ params }: { params: Promise<{ id
               </div>
 
               <div>
-                <label className="block text-sm font-bold text-blue-950 mb-2 uppercase">2. Tanggal Pengembalian Revisi <span className="text-error">*</span></label>
+                <label className="block text-sm font-bold text-blue-950 mb-2 uppercase">Tanggal Pengembalian Revisi <span className="text-error">*</span></label>
                 <input 
                   type="date" 
                   name="tanggal_revisi" 
@@ -522,7 +522,7 @@ export default function PemeriksaanRevisiPage({ params }: { params: Promise<{ id
             <div className="pt-4 border-t border-blue-200/80">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <label className="block text-sm font-bold text-blue-950 uppercase">
-                  3. Nomor BA Pemeriksaan Revisi {revisiKe} ({isFinal ? 'BA.P.FINAL' : `BA.P.P${revisiKe}`})
+                  Nomor BA Pemeriksaan Revisi {revisiKe} ({isFinal ? 'BA.P.FINAL' : `BA.P.P${revisiKe}`})
                 </label>
                 {currentNomorRevisi?.includes('BA.P.FINAL') && (
                   <span className="text-[11px] font-mono font-black bg-emerald-600 text-white px-2.5 py-0.5 rounded-full shadow-sm">

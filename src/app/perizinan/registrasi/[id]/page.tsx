@@ -336,7 +336,7 @@ export default function DetailRegistrasiPage({ params }: { params: Promise<{ id:
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 rounded-xl border border-slate-200 bg-white">
             <div className="space-y-2">
-              <label className="block text-xs font-bold text-slate-900 uppercase">1. Tanggal Masuk Dokumen</label>
+              <label className="block text-xs font-bold text-slate-900 uppercase">Tanggal Masuk Dokumen</label>
               <input 
                 type="date" 
                 value={inputTanggalMasuk} 
@@ -346,7 +346,7 @@ export default function DetailRegistrasiPage({ params }: { params: Promise<{ id:
             </div>
 
             <div className="space-y-2.5">
-              <label className="block text-xs font-bold text-slate-900 uppercase">2. Nomor Registrasi / Checklist</label>
+              <label className="block text-xs font-bold text-slate-900 uppercase">Nomor Registrasi / Checklist</label>
               <input 
                 type="text" 
                 value={inputNomorReg} 
@@ -435,7 +435,7 @@ export default function DetailRegistrasiPage({ params }: { params: Promise<{ id:
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Surat Permohonan */}
             <div className="space-y-2">
-              <label className="block text-xs font-bold text-slate-900 uppercase">1. Surat Permohonan (Scan PDF)</label>
+              <label className="block text-xs font-bold text-slate-900 uppercase">Surat Permohonan (Scan PDF)</label>
               {(() => {
                 let url = '';
                 try { url = (doc?.arsip_fisik && typeof doc.arsip_fisik === 'string' ? JSON.parse(doc.arsip_fisik) : doc?.arsip_fisik)?.urlSuratPermohonan; } catch(e) {}
@@ -448,7 +448,7 @@ export default function DetailRegistrasiPage({ params }: { params: Promise<{ id:
             
             {/* Tanda Terima / Register */}
             <div className="space-y-2">
-              <label className="block text-xs font-bold text-slate-900 uppercase">2. Lembar Tanda Terima / Registrasi (Scan PDF)</label>
+              <label className="block text-xs font-bold text-slate-900 uppercase">Lembar Tanda Terima / Registrasi (Scan PDF)</label>
               {(() => {
                 let url = '';
                 try { url = (doc?.arsip_fisik && typeof doc.arsip_fisik === 'string' ? JSON.parse(doc.arsip_fisik) : doc?.arsip_fisik)?.urlRegistrasi; } catch(e) {}

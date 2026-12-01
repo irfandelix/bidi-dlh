@@ -248,7 +248,7 @@ export default function FinalisasiPage({ params }: { params: Promise<{ id: strin
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             {/* Lembar RPD */}
             <div className="space-y-2">
-              <label className="block text-xs font-bold text-blue-900 uppercase">1. Lembar Risalah (RPD) Ter-Tanda Tangan</label>
+              <label className="block text-xs font-bold text-blue-900 uppercase">Lembar Risalah (RPD) Ter-Tanda Tangan</label>
               {(() => {
                 let url = '';
                 try { url = (doc?.arsip_fisik && typeof doc.arsip_fisik === 'string' ? JSON.parse(doc.arsip_fisik) : doc?.arsip_fisik)?.urlRpd; } catch(e) {}
@@ -261,7 +261,7 @@ export default function FinalisasiPage({ params }: { params: Promise<{ id: strin
             
             {/* SK / Persetujuan */}
             <div className="space-y-2">
-              <label className="block text-xs font-bold text-blue-900 uppercase">2. Surat Keputusan / Rekomendasi Ter-Tanda Tangan</label>
+              <label className="block text-xs font-bold text-blue-900 uppercase">Surat Keputusan / Rekomendasi Ter-Tanda Tangan</label>
               {(() => {
                 let url = '';
                 try { url = (doc?.arsip_fisik && typeof doc.arsip_fisik === 'string' ? JSON.parse(doc.arsip_fisik) : doc?.arsip_fisik)?.urlSk; } catch(e) {}
@@ -294,13 +294,13 @@ export default function FinalisasiPage({ params }: { params: Promise<{ id: strin
               </h3>
               
               <div className="relative z-10">
-                <label className="block text-xs font-bold text-on-surface mb-2 uppercase tracking-wider">1. Tanggal Pembuatan Risalah</label>
+                <label className="block text-xs font-bold text-on-surface mb-2 uppercase tracking-wider">Tanggal Pembuatan Risalah</label>
                 <input type="date" name="tanggal_risalah" defaultValue={doc.tanggal_risalah || new Date().toISOString().split('T')[0]}
                   className="w-full bg-surface border border-outline-variant text-on-surface text-sm font-bold rounded-xl p-3 focus:shadow-sm hover:shadow-md transition-shadow transition-all outline-none" />
               </div>
 
               <div className="relative z-10 space-y-2.5">
-                <label className="block text-xs font-bold text-on-surface uppercase tracking-wider">2. Nomor Risalah (RPD)</label>
+                <label className="block text-xs font-bold text-on-surface uppercase tracking-wider">Nomor Risalah (RPD)</label>
                 <input type="hidden" id="nomor_risalah_input" name="nomor_risalah" value={nomorRisalah} />
                 {nomorRisalah ? (
                   <div className="space-y-2.5">

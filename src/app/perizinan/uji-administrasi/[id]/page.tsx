@@ -436,7 +436,7 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
           <div className="grid grid-cols-1 gap-4 mb-4">
             {/* Formulir Uji Admin */}
             <div className="space-y-2">
-              <label className="block text-xs font-bold text-teal-900 uppercase">1. Formulir Uji Admin</label>
+              <label className="block text-xs font-bold text-teal-900 uppercase">Formulir Uji Admin</label>
               {(() => {
                 let url = '';
                 try { url = (doc?.arsip_fisik && typeof doc.arsip_fisik === 'string' ? JSON.parse(doc.arsip_fisik) : doc?.arsip_fisik)?.urlUjiAdmin; } catch(e) {}
@@ -640,7 +640,7 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 p-5 rounded-2xl border border-teal-200 bg-teal-50/70 shadow-sm">
             <div>
               <label className="block text-sm font-bold text-teal-950 mb-2 uppercase">
-                1. Tanggal BA Uji Administrasi <span className="text-error">*</span>
+                Tanggal BA Uji Administrasi <span className="text-error">*</span>
               </label>
               <input type="date" name="tanggal_uji_berkas" required defaultValue={doc.tanggal_uji_berkas || new Date().toISOString().split('T')[0]}
                 className="w-full bg-white border border-teal-300 text-on-surface font-bold text-sm rounded-xl px-4 py-3 focus:bg-surface focus:shadow-sm transition-all outline-none cursor-pointer" />
@@ -651,7 +651,7 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
 
             <div>
               <label className="block text-sm font-bold text-teal-950 mb-2 uppercase">
-                2. Nomor BA Uji Administrasi (BA HUA)
+                Nomor BA Uji Administrasi (BA HUA)
               </label>
               {doc.nomor_uji_berkas ? (
                 <div className="space-y-2.5">

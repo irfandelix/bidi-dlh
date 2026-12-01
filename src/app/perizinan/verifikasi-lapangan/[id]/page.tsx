@@ -303,7 +303,7 @@ export default function VerlapPage({ params }: { params: Promise<{ id: string }>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-5 rounded-2xl border border-amber-200 bg-amber-50/70 shadow-sm">
             <div>
               <label className="block text-sm font-bold text-amber-950 mb-2 uppercase">
-                1. Tanggal Verifikasi Lapangan <span className="text-error">*</span>
+                Tanggal Verifikasi Lapangan <span className="text-error">*</span>
               </label>
               <input type="date" name="tanggal_verlap" required defaultValue={doc.tanggal_verlap || new Date().toISOString().split('T')[0]}
                 className="w-full bg-white border border-amber-300 text-on-surface font-bold text-sm rounded-xl px-4 py-3 focus:bg-surface focus:shadow-sm transition-all outline-none cursor-pointer" />
@@ -314,7 +314,7 @@ export default function VerlapPage({ params }: { params: Promise<{ id: string }>
 
             <div>
               <label className="block text-sm font-bold text-amber-950 mb-2 uppercase">
-                2. Nomor BA Verifikasi Lapangan (BA Verlap)
+                Nomor BA Verifikasi Lapangan (BA Verlap)
               </label>
               {doc.nomor_ba_verlap ? (
                 <div className="space-y-2.5">

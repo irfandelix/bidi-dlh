@@ -460,7 +460,7 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-5 rounded-2xl border border-indigo-200 bg-indigo-50/70 shadow-sm">
             <div>
               <label className="block text-sm font-bold text-indigo-950 mb-2 uppercase">
-                1. Tanggal BA Pemeriksaan <span className="text-error">*</span>
+                Tanggal BA Pemeriksaan <span className="text-error">*</span>
               </label>
               <input type="date" name="tanggal_pemeriksaan" required defaultValue={doc.tanggal_pemeriksaan || new Date().toISOString().split('T')[0]}
                 className="w-full bg-white border border-indigo-300 text-on-surface font-bold text-sm rounded-xl px-4 py-3 focus:bg-surface focus:shadow-sm transition-all outline-none cursor-pointer" />
@@ -471,7 +471,7 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
 
             <div>
               <label className="block text-sm font-bold text-indigo-950 mb-2 uppercase">
-                2. Nomor BA Pemeriksaan Substansi
+                Nomor BA Pemeriksaan Substansi
               </label>
               {doc.nomor_ba_pemeriksaan ? (
                 <div className="space-y-2.5">

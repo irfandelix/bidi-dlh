@@ -672,23 +672,23 @@ export default function RegistrasiPage() {
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
                     <div className="md:col-span-2">
-                      <label className="block mb-2 text-sm font-black text-slate-900 uppercase">1. Nomor Checklist (Sistem DLH)</label>
+                      <label className="block mb-2 text-sm font-black text-slate-900 uppercase">Nomor Checklist (Sistem DLH)</label>
                       <input type="text" className="w-full bg-slate-100 border border-slate-200 text-slate-500 italic rounded-xl px-4 py-3 text-sm cursor-not-allowed outline-none font-bold" value="Otomatis dibuat saat disimpan (Format: 600.4.5/...)" disabled />
                     </div>
                     
                     <div>
-                      <label className="block mb-2 text-sm font-black text-slate-900 uppercase">2. Nomor Registrasi Amdalnet <span className="text-rose-500">*</span></label>
+                      <label className="block mb-2 text-sm font-black text-slate-900 uppercase">Nomor Registrasi Amdalnet <span className="text-rose-500">*</span></label>
                       <input type="text" name="nomor_registrasi_amdalnet" required placeholder="Contoh: AMDALNET/2026/..." className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:bg-white focus:shadow-sm outline-none transition-all" />
                     </div>
                     <div>
-                      <label className="block mb-2 text-sm font-black text-slate-900 uppercase">3. Tanggal Masuk Dokumen <span className="text-rose-500">*</span></label>
+                      <label className="block mb-2 text-sm font-black text-slate-900 uppercase">Tanggal Masuk Dokumen <span className="text-rose-500">*</span></label>
                       <input type="date" name="tanggal_masuk_dokumen" required defaultValue={new Date().toISOString().split('T')[0]} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:bg-white focus:shadow-sm outline-none transition-all cursor-pointer" />
                     </div>
 
                     {/* JENIS DOKUMEN AMDALNET: Kartu Pilihan (Bisa langsung diklik 1) */}
                     <div className="md:col-span-2 pt-2 border-t border-slate-200">
                       <label className="block mb-3 text-sm font-black text-slate-900 uppercase flex items-center justify-between">
-                        <span>4. Pilih Jenis Dokumen <span className="text-rose-500">*</span></span>
+                        <span>Pilih Jenis Dokumen <span className="text-rose-500">*</span></span>
                         <span className="text-xs font-bold text-emerald-600 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-lg">Klik untuk memilih</span>
                       </label>
                       
@@ -721,15 +721,15 @@ export default function RegistrasiPage() {
                     </div>
       
                     <div className="md:col-span-2">
-                      <label className="block mb-2 text-sm font-black text-slate-900 uppercase">5. Nomor Surat Permohonan <span className="text-rose-500">*</span></label>
+                      <label className="block mb-2 text-sm font-black text-slate-900 uppercase">Nomor Surat Permohonan <span className="text-rose-500">*</span></label>
                       <input type="text" name="nomor_surat_permohonan" required placeholder="Contoh: 660.1/123/2026..." className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:bg-white focus:shadow-sm outline-none transition-all" />
                     </div>
                     <div>
-                      <label className="block mb-2 text-sm font-black text-slate-900 uppercase">6. Tanggal Surat Permohonan <span className="text-rose-500">*</span></label>
+                      <label className="block mb-2 text-sm font-black text-slate-900 uppercase">Tanggal Surat Permohonan <span className="text-rose-500">*</span></label>
                       <input type="date" name="tanggal_surat_permohonan" required className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:bg-white focus:shadow-sm outline-none transition-all cursor-pointer" />
                     </div>
                     <div>
-                      <label className="block mb-2 text-sm font-black text-slate-900 uppercase">7. Perihal Surat Permohonan <span className="text-rose-500">*</span></label>
+                      <label className="block mb-2 text-sm font-black text-slate-900 uppercase">Perihal Surat Permohonan <span className="text-rose-500">*</span></label>
                       <input type="text" name="perihal_surat_permohonan" required placeholder="Permohonan Arahan..." className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:bg-white focus:shadow-sm outline-none transition-all" />
                     </div>
                   </div>
@@ -743,15 +743,15 @@ export default function RegistrasiPage() {
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
                     <div className="md:col-span-2">
-                       <label className="block mb-2 text-sm font-black text-slate-900 uppercase">8. Nama Kegiatan <span className="text-rose-500">*</span></label>
+                       <label className="block mb-2 text-sm font-black text-slate-900 uppercase">Nama Kegiatan <span className="text-rose-500">*</span></label>
                        <input type="text" name="nama_kegiatan" required className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:bg-white focus:shadow-sm outline-none transition-all" />
                     </div>
                     <div>
-                      <label className="block mb-2 text-sm font-black text-slate-900 uppercase">9. Jenis Kegiatan (Bidang) <span className="text-rose-500">*</span></label>
+                      <label className="block mb-2 text-sm font-black text-slate-900 uppercase">Jenis Kegiatan (Bidang) <span className="text-rose-500">*</span></label>
                       <input type="text" name="jenis_kegiatan" required placeholder="Kesehatan / Industri..." className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:bg-white focus:shadow-sm outline-none transition-all" />
                     </div>
                     <div>
-                      <label className="block mb-2 text-sm font-black text-slate-900 uppercase">10. Besaran Luasan <span className="text-rose-500">*</span></label>
+                      <label className="block mb-2 text-sm font-black text-slate-900 uppercase">Besaran Luasan <span className="text-rose-500">*</span></label>
                       <div className="flex">
                         <input type="text" inputMode="decimal" pattern="[0-9]+([.,][0-9]+)?" title="Masukkan angka luasan, boleh memakai koma (,) atau titik (.) untuk desimal" name="besaran_luasan" required placeholder="Contoh: 3071,5" className="w-2/3 bg-slate-50 border border-slate-200 rounded-l-xl px-4 py-3 text-sm font-bold text-slate-900 focus:bg-white focus:shadow-sm outline-none transition-all border-r-0" />
                         <select name="satuan_luasan" className="w-1/3 bg-slate-100 border border-slate-200 rounded-r-xl px-4 py-3 text-sm font-black text-slate-900 outline-none cursor-pointer">
@@ -761,7 +761,7 @@ export default function RegistrasiPage() {
                       </div>
                     </div>
                     <div className="md:col-span-2">
-                      <label className="block mb-2 text-sm font-black text-slate-900 uppercase">11. Lokasi Kegiatan (Alamat) <span className="text-rose-500">*</span></label>
+                      <label className="block mb-2 text-sm font-black text-slate-900 uppercase">Lokasi Kegiatan (Alamat) <span className="text-rose-500">*</span></label>
                       <textarea name="lokasi_kegiatan" required rows={2} placeholder="Alamat lengkap..." className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:bg-white focus:shadow-sm outline-none transition-all"></textarea>
                     </div>
                   </div>
@@ -775,19 +775,19 @@ export default function RegistrasiPage() {
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
                     <div>
-                      <label className="block mb-2 text-sm font-black text-slate-900 uppercase">12. Pemrakarsa / Penanggungjawab <span className="text-rose-500">*</span></label>
+                      <label className="block mb-2 text-sm font-black text-slate-900 uppercase">Pemrakarsa / Penanggungjawab <span className="text-rose-500">*</span></label>
                       <input type="text" name="nama_pemrakarsa" required placeholder="Nama Instansi / Pribadi..." className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:bg-white focus:shadow-sm outline-none transition-all" />
                     </div>
                     <div>
-                      <label className="block mb-2 text-sm font-black text-slate-900 uppercase">13. No. Telp Pemrakarsa <span className="text-rose-500">*</span></label>
+                      <label className="block mb-2 text-sm font-black text-slate-900 uppercase">No. Telp Pemrakarsa <span className="text-rose-500">*</span></label>
                       <input type="text" name="telepon_pemrakarsa" required onBlur={handlePhoneBlur} placeholder="0812xxxx" className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:bg-white focus:shadow-sm outline-none transition-all" />
                     </div>
                     <div className="md:col-span-2">
-                      <label className="block mb-2 text-sm font-black text-slate-900 uppercase">14. Alamat Penanggungjawab <span className="text-rose-500">*</span></label>
+                      <label className="block mb-2 text-sm font-black text-slate-900 uppercase">Alamat Penanggungjawab <span className="text-rose-500">*</span></label>
                       <textarea name="alamat_pemrakarsa" required rows={2} placeholder="Alamat domisili/kantor..." className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:bg-white focus:shadow-sm outline-none transition-all"></textarea>
                     </div>
                     <div className="md:col-span-2">
-                      <label className="block mb-2 text-sm font-black text-slate-900 uppercase">15. Nama Konsultan Penyusun (Opsional)</label>
+                      <label className="block mb-2 text-sm font-black text-slate-900 uppercase">Nama Konsultan Penyusun (Opsional)</label>
                       <input type="text" name="nama_konsultan" placeholder="Nama PT / CV Konsultan..." className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:bg-white focus:shadow-sm outline-none transition-all" />
                     </div>
                   </div>

@@ -463,7 +463,7 @@ export default function PenerimaanPerbaikanPage({ params }: { params: Promise<{ 
           <div className="p-5 rounded-2xl border border-emerald-200 bg-emerald-50/70 shadow-sm space-y-5">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-bold text-emerald-950 mb-2 uppercase">1. Penerimaan Revisi Ke-</label>
+                <label className="block text-sm font-bold text-emerald-950 mb-2 uppercase">Penerimaan Revisi Ke-</label>
                 <select 
                   name="nomor_revisi" 
                   value={revisiKe}
@@ -477,7 +477,7 @@ export default function PenerimaanPerbaikanPage({ params }: { params: Promise<{ 
               </div>
 
               <div>
-                <label className="block text-sm font-bold text-emerald-950 mb-2 uppercase">2. Tanggal Penyerahan Berkas <span className="text-error">*</span></label>
+                <label className="block text-sm font-bold text-emerald-950 mb-2 uppercase">Tanggal Penyerahan Berkas <span className="text-error">*</span></label>
                 <input type="date" name="tanggal_penyerahan_perbaikan" required key={revisiKe} defaultValue={currentTanggalPhp || new Date().toISOString().split('T')[0]}
                   className="w-full bg-white border border-emerald-300 text-on-surface font-bold text-sm rounded-xl p-3 focus:bg-surface focus:shadow-sm transition-all outline-none cursor-pointer" />
               </div>
@@ -485,7 +485,7 @@ export default function PenerimaanPerbaikanPage({ params }: { params: Promise<{ 
 
             <div className="pt-4 border-t border-emerald-200/80">
               <label className="block text-sm font-bold text-emerald-950 mb-2 uppercase">
-                3. Nomor Tanda Terima Perbaikan (PHP {revisiKe})
+                Nomor Tanda Terima Perbaikan (PHP {revisiKe})
               </label>
               {currentNomorPhp ? (
                 <div className="space-y-2.5">
