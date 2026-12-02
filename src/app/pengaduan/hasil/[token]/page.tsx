@@ -52,8 +52,8 @@ export default function HasilVerlapPublikPage({ params }: { params: Promise<{ to
   if (errorMsg) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen bg-white p-4">
-        <div className="bg-red-50 text-red-600 p-6 rounded-2xl shadow-sm border border-red-100 flex flex-col items-center text-center max-w-md w-full">
-          <AlertCircle className="w-12 h-12 mb-4 text-red-500" />
+        <div role="alert" className="bg-rose-50 text-rose-800 p-6 rounded-2xl shadow-sm border border-rose-200 flex flex-col items-center text-center max-w-md w-full">
+          <AlertCircle className="w-12 h-12 mb-4 text-rose-600" />
           <h2 className="text-xl font-bold mb-2">Terjadi Kesalahan</h2>
           <p>{errorMsg}</p>
         </div>
@@ -80,14 +80,16 @@ export default function HasilVerlapPublikPage({ params }: { params: Promise<{ to
       <div className="max-w-3xl mx-auto space-y-6">
         
         {/* Header / Kop */}
-        <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
-          <div className="bg-gradient-to-r from-emerald-600 to-teal-500 p-6 text-white text-center">
-            <h1 className="text-2xl font-bold mb-2">Laporan Hasil Tindak Lanjut</h1>
-            <p className="text-emerald-50 text-sm opacity-90 uppercase tracking-wider font-semibold">Dinas Lingkungan Hidup Kabupaten Sragen</p>
+        <div className="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+          <div className="bg-orange-600 p-6 text-white text-center">
+            <h1 className="text-2xl font-bold mb-1">Laporan Hasil Tindak Lanjut</h1>
+            <p className="text-orange-100 text-sm font-medium">Dinas Lingkungan Hidup Kabupaten Sragen</p>
           </div>
           
           {/* Status Banner */}
-          <div className="px-6 py-4 bg-emerald-50 border-b border-emerald-100 flex items-center justify-center gap-2">
+          <div className={`px-6 py-4 border-b flex items-center justify-center gap-2 ${
+            hasVerlap ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200'
+          }`}>
             {hasVerlap ? (
               <>
                 <CheckCircle2 className="w-5 h-5 text-emerald-600" />
@@ -105,50 +107,50 @@ export default function HasilVerlapPublikPage({ params }: { params: Promise<{ to
             
             {/* Informasi Aduan Asli */}
             <div>
-              <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2 pb-2 border-b border-gray-100">
-                <FileText className="w-5 h-5 text-teal-600" />
+              <h3 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2 pb-2 border-b border-slate-200">
+                <FileText className="w-5 h-5 text-orange-600" />
                 Informasi Aduan Masuk
               </h3>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="bg-white p-4 rounded-xl border border-gray-100">
+                <div className="bg-white p-4 rounded-xl border border-slate-200">
                   <div className="flex items-start gap-3">
-                    <User className="w-5 h-5 text-gray-400 mt-0.5" />
+                    <User className="w-5 h-5 text-slate-400 mt-0.5" />
                     <div>
-                      <p className="text-xs text-gray-500 font-medium uppercase mb-1">Pihak Terlapor</p>
-                      <p className="text-sm font-semibold text-gray-900">{data.nama_terlapor || '-'}</p>
+                      <p className="text-xs text-slate-500 font-medium uppercase mb-1">Pihak Terlapor</p>
+                      <p className="text-sm font-semibold text-slate-900">{data.nama_terlapor || '-'}</p>
                     </div>
                   </div>
                 </div>
                 
-                <div className="bg-white p-4 rounded-xl border border-gray-100">
+                <div className="bg-white p-4 rounded-xl border border-slate-200">
                   <div className="flex items-start gap-3">
-                    <Calendar className="w-5 h-5 text-gray-400 mt-0.5" />
+                    <Calendar className="w-5 h-5 text-slate-400 mt-0.5" />
                     <div>
-                      <p className="text-xs text-gray-500 font-medium uppercase mb-1">Tanggal Aduan</p>
-                      <p className="text-sm font-semibold text-gray-900">{tglAduan}</p>
+                      <p className="text-xs text-slate-500 font-medium uppercase mb-1">Tanggal Aduan</p>
+                      <p className="text-sm font-semibold text-slate-900 tabular-nums">{tglAduan}</p>
                     </div>
                   </div>
                 </div>
 
-                <div className="bg-white p-4 rounded-xl border border-gray-100 md:col-span-2">
+                <div className="bg-white p-4 rounded-xl border border-slate-200 md:col-span-2">
                   <div className="flex items-start gap-3">
-                    <MapPin className="w-5 h-5 text-gray-400 mt-0.5" />
+                    <MapPin className="w-5 h-5 text-slate-400 mt-0.5" />
                     <div>
-                      <p className="text-xs text-gray-500 font-medium uppercase mb-1">Lokasi Aduan</p>
-                      <p className="text-sm font-semibold text-gray-900">{data.lokasi_aduan || '-'}</p>
+                      <p className="text-xs text-slate-500 font-medium uppercase mb-1">Lokasi Aduan</p>
+                      <p className="text-sm font-semibold text-slate-900">{data.lokasi_aduan || '-'}</p>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-4 bg-white p-4 rounded-xl border border-gray-100">
-                <p className="text-xs text-gray-500 font-medium uppercase mb-2">Deskripsi Aduan (Perihal)</p>
-                <div className="text-sm text-gray-800 font-medium mb-3 pb-3 border-b border-gray-200">
+              <div className="mt-4 bg-white p-4 rounded-xl border border-slate-200">
+                <p className="text-xs text-slate-500 font-medium uppercase mb-2">Deskripsi Aduan (Perihal)</p>
+                <div className="text-sm text-slate-900 font-semibold mb-3 pb-3 border-b border-slate-200">
                   {data.perihal || '-'}
                 </div>
-                <p className="text-xs text-gray-500 font-medium uppercase mb-2">Detail Kronologi dari Pelapor</p>
-                <div className="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">
+                <p className="text-xs text-slate-500 font-medium uppercase mb-2">Detail Kronologi dari Pelapor</p>
+                <div className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">
                   {data.deskripsi || '-'}
                 </div>
               </div>
@@ -157,23 +159,23 @@ export default function HasilVerlapPublikPage({ params }: { params: Promise<{ to
             {/* Hasil Verlap */}
             {hasVerlap && (
               <div className="pt-2">
-                <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2 pb-2 border-b border-gray-100">
+                <h3 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2 pb-2 border-b border-slate-200">
                   <CheckCircle2 className="w-5 h-5 text-emerald-600" />
                   Catatan Verifikasi Lapangan
                 </h3>
                 
                 <div className="space-y-4">
-                  <div className="bg-emerald-50/50 p-5 rounded-2xl border border-emerald-100">
-                    <p className="text-xs text-emerald-700 font-semibold uppercase mb-3">Tindak Lanjut & Kronologi</p>
-                    <div className="text-sm text-gray-800 whitespace-pre-wrap leading-relaxed">
-                      {data.catatan_verlap || <span className="text-gray-400 italic">Tidak ada catatan kronologi.</span>}
+                  <div className="bg-emerald-50/60 p-5 rounded-2xl border border-emerald-200">
+                    <p className="text-xs text-emerald-800 font-semibold uppercase mb-3">Tindak Lanjut &amp; Kronologi</p>
+                    <div className="text-sm text-slate-800 whitespace-pre-wrap leading-relaxed">
+                      {data.catatan_verlap || <span className="text-slate-400 italic">Tidak ada catatan kronologi.</span>}
                     </div>
                   </div>
 
-                  <div className="bg-teal-50/50 p-5 rounded-2xl border border-teal-100">
-                    <p className="text-xs text-teal-700 font-semibold uppercase mb-3">Hasil / Kesimpulan Verifikasi</p>
-                    <div className="text-sm text-gray-800 whitespace-pre-wrap leading-relaxed">
-                      {data.hasil_verlap || <span className="text-gray-400 italic">Tidak ada hasil/kesimpulan.</span>}
+                  <div className="bg-sky-50/60 p-5 rounded-2xl border border-sky-200">
+                    <p className="text-xs text-sky-800 font-semibold uppercase mb-3">Hasil / Kesimpulan Verifikasi</p>
+                    <div className="text-sm text-slate-800 whitespace-pre-wrap leading-relaxed">
+                      {data.hasil_verlap || <span className="text-slate-400 italic">Tidak ada hasil/kesimpulan.</span>}
                     </div>
                   </div>
                 </div>
@@ -183,8 +185,8 @@ export default function HasilVerlapPublikPage({ params }: { params: Promise<{ to
             {/* Dokumentasi */}
             {fotosToPass.length > 0 && (
               <div className="pt-2">
-                <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2 pb-2 border-b border-gray-100">
-                  <Camera className="w-5 h-5 text-teal-600" />
+                <h3 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2 pb-2 border-b border-slate-200">
+                  <Camera className="w-5 h-5 text-orange-600" />
                   Lampiran Dokumentasi
                 </h3>
                 
@@ -193,8 +195,8 @@ export default function HasilVerlapPublikPage({ params }: { params: Promise<{ to
                     const directImg = getDriveImageUrl(foto.url);
                     const driveWeb = getDriveWebLink(foto.url);
                     return (
-                      <div key={idx} className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm group">
-                        <div className="aspect-w-4 aspect-h-3 bg-gray-100 relative">
+                      <div key={idx} className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm group">
+                        <div className="aspect-w-4 aspect-h-3 bg-slate-100 relative">
                           <img 
                             src={directImg} 
                             alt={foto.keterangan || `Dokumentasi ${idx+1}`} 
@@ -202,12 +204,12 @@ export default function HasilVerlapPublikPage({ params }: { params: Promise<{ to
                             loading="lazy"
                           />
                         </div>
-                        <div className="p-3 bg-white border-t border-gray-100 flex items-center justify-between">
-                          <p className="text-xs text-gray-700 font-medium truncate">
+                        <div className="p-3 bg-white border-t border-slate-200 flex items-center justify-between gap-2">
+                          <p className="text-xs text-slate-700 font-medium truncate">
                             {foto.keterangan || `Foto Dokumentasi ${idx+1}`}
                           </p>
                           {driveWeb && (
-                            <a href={driveWeb} target="_blank" rel="noreferrer" className="text-[10px] font-bold text-teal-700 hover:text-teal-900 bg-teal-50 px-2 py-1 rounded border border-teal-200 shrink-0">
+                            <a href={driveWeb} target="_blank" rel="noreferrer" className="text-xs font-bold text-orange-700 hover:text-orange-900 bg-orange-50 px-2.5 py-1.5 rounded-lg border border-orange-200 shrink-0 inline-flex items-center">
                               Drive ↗
                             </a>
                           )}
@@ -221,7 +223,7 @@ export default function HasilVerlapPublikPage({ params }: { params: Promise<{ to
 
           </div>
           
-          <div className="bg-white p-4 border-t border-gray-100 text-center text-xs text-gray-400">
+          <div className="bg-slate-50 p-4 border-t border-slate-200 text-center text-xs text-slate-500">
             Dihasilkan secara otomatis oleh Sistem BIDI DLH Sragen
           </div>
         </div>

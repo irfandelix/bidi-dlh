@@ -4,7 +4,7 @@ import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 const supabase = createClient();
-import { ShieldCheck, ArrowRight, AlertTriangle, Loader2 } from 'lucide-react';
+import { ShieldCheck, ArrowRight, AlertTriangle } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
 
 function TokenForm() {
@@ -66,20 +66,20 @@ function TokenForm() {
   };
 
   return (
-    <div className="w-full max-w-sm bg-surface p-8 rounded-3xl shadow-sm hover:shadow-md transition-shadow border border-outline-variant text-center relative overflow-hidden">
+    <div className="w-full max-w-sm bg-white p-8 rounded-3xl shadow-sm border border-slate-200 text-center relative overflow-hidden">
       
-      <div className="w-20 h-20 bg-teal-100 text-teal-800 border border-teal-300 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-sm hover:shadow-md transition-shadow">
+      <div className="w-20 h-20 bg-orange-50 text-orange-600 border border-orange-200 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-xs">
         <ShieldCheck size={40} />
       </div>
 
-      <h2 className="text-3xl font-bold text-on-surface mb-2 uppercase tracking-tight">Verifikasi Token Pengaduan</h2>
-      <p className="text-sm font-bold text-on-surface-variant mb-8 px-4 leading-relaxed">
+      <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2 tracking-tight">Verifikasi Token Pengaduan</h2>
+      <p className="text-sm font-medium text-slate-600 mb-8 px-2 leading-relaxed">
         Masukkan kode unik aduan (ADN-XXXXXX) untuk mengisi laporan atau memantau hasil verifikasi lapangan.
       </p>
 
       {error && (
-        <div role="alert" className="bg-rose-200 text-rose-900 text-xs font-bold p-4 rounded-xl border border-rose-200 mb-6 flex items-center justify-center gap-2 shadow-sm uppercase tracking-widest">
-          <AlertTriangle size={16} /> {error}
+        <div role="alert" className="bg-rose-50 text-rose-900 text-xs font-semibold p-4 rounded-xl border border-rose-200 mb-6 flex items-center justify-center gap-2 shadow-xs">
+          <AlertTriangle size={16} className="text-rose-600 shrink-0" /> <span>{error}</span>
         </div>
       )}
 
@@ -88,17 +88,18 @@ function TokenForm() {
           <input 
             type="text" 
             required 
+            aria-label="Kode token pengaduan"
             placeholder="CONTOH: ADN-A8B9C2" 
             value={token}
             onChange={(e) => setToken(e.target.value.toUpperCase())}
-            className="w-full text-center px-6 py-6 rounded-2xl border border-outline-variant bg-teal-50 font-mono font-bold text-xl md:text-2xl uppercase tracking-widest text-on-surface focus:outline-none focus:ring-4 focus:ring-teal-500 focus:bg-surface transition-all shadow-inner"
+            className="w-full text-center px-6 py-5 rounded-2xl border border-orange-200 bg-orange-50/70 font-mono font-bold tabular-nums text-xl md:text-2xl uppercase tracking-widest text-slate-900 focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200 focus:bg-white transition-all shadow-inner"
           />
         </div>
         
         <button 
           type="submit" 
           disabled={loading || !token}
-          className="w-full bg-teal-600 hover:bg-teal-700 disabled:bg-slate-300 disabled:translate-y-0 disabled:shadow-sm hover:shadow-md text-white font-bold py-4 rounded-2xl border border-teal-700 shadow-sm hover:translate-y-0.5 transition-all flex items-center justify-center gap-2 uppercase tracking-widest"
+          className="w-full min-h-[44px] bg-orange-600 hover:bg-orange-700 disabled:bg-slate-300 disabled:border-slate-300 text-white font-bold py-4 rounded-2xl border border-orange-700 shadow-sm transition-colors flex items-center justify-center gap-2 uppercase tracking-wider text-sm"
         >
           {loading ? (
             <><LottieLoader size={24} /> Memverifikasi...</>

@@ -21,7 +21,8 @@ import {
   FileSpreadsheet,
   FileText,
   Layers,
-  Smartphone
+  Smartphone,
+  AlertCircle
 } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
 import { appAlert } from '@/components/AppDialogProvider';
@@ -29,6 +30,7 @@ import { appAlert } from '@/components/AppDialogProvider';
 export default function PengaduanListPage() {
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
   
   // Search & Filter States
   const [searchQuery, setSearchQuery] = useState('');
@@ -41,11 +43,18 @@ export default function PengaduanListPage() {
 
   useEffect(() => {
     fetch('/api/pengaduan')
-      .then(res => res.json())
-      .then(res => {
-        setData(res.data || []);
+      .then(async (res) => {
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(json.error || `Gagal memuat data pengaduan (HTTP ${res.status})`);
+        }
+        setData(json.data || []);
+        setFetchError(null);
       })
-      .catch(err => console.error('Gagal mengambil data pengaduan:', err))
+      .catch(err => {
+        console.error('Gagal mengambil data pengaduan:', err);
+        setFetchError(err instanceof Error ? err.message : 'Gagal mengambil data pengaduan.');
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -174,107 +183,119 @@ export default function PengaduanListPage() {
       {/* Tombol Kembali ke Beranda */}
       <Link 
         href="/" 
-        className="inline-flex items-center gap-2 text-sm text-slate-800 font-bold transition-all bg-white border border-slate-200 px-4 py-2 rounded-xl shadow-sm hover:shadow-md hover:-translate-y-0.5 uppercase tracking-wide"
+        className="inline-flex items-center gap-2 text-sm text-slate-700 font-bold transition-colors bg-white border border-slate-200 px-4 py-2.5 min-h-[42px] rounded-xl shadow-xs hover:bg-slate-50 hover:text-slate-900"
       >
         <ArrowLeft size={16} /> Kembali ke Beranda
       </Link>
 
       {/* Header Halaman */}
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div className="flex items-center gap-4 bg-white p-6 rounded-3xl border border-slate-200 shadow-md flex-1 w-full">
-          <div className="w-14 h-14 rounded-xl bg-purple-400 border border-slate-200 flex items-center justify-center shadow-sm shrink-0">
-            <AlertTriangle size={28} className="text-slate-900" />
+        <div className="flex items-center gap-4 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex-1 w-full">
+          <div className="w-14 h-14 rounded-2xl bg-orange-600 text-white flex items-center justify-center shadow-xs shrink-0">
+            <AlertTriangle size={28} />
           </div>
           <div>
-            <h2 className="text-2xl md:text-3xl font-black tracking-tight text-slate-900 leading-tight uppercase">
+            <h1 className="text-2xl md:text-3xl font-black tracking-tight text-slate-900 leading-tight">
               Daftar Pengaduan
-            </h2>
-            <p className="text-sm font-bold text-slate-600 mt-1 uppercase">
-              Rekap Data, Tiket Integrasi BIDIDLH.apk & Dokumentasi Aduan Lingkungan Hidup
+            </h1>
+            <p className="text-sm font-medium text-slate-600 mt-1">
+              Rekap data, tiket integrasi BIDIDLH.apk, dan dokumentasi aduan lingkungan hidup
             </p>
           </div>
         </div>
 
         <Link 
           href="/pengaduan/tambah" 
-          className="w-full md:w-auto px-7 py-5 bg-slate-900 hover:bg-slate-800 text-white font-black rounded-3xl border border-slate-200 shadow-md hover:-translate-y-1 transition-all flex items-center justify-center gap-3 uppercase tracking-wider text-xs sm:text-sm shrink-0 whitespace-nowrap group"
+          className="w-full md:w-auto px-6 py-3.5 min-h-[44px] bg-orange-600 hover:bg-orange-700 text-white font-bold rounded-2xl shadow-sm transition-colors flex items-center justify-center gap-2.5 text-sm shrink-0 whitespace-nowrap"
         >
-          <div className="w-9 h-9 bg-white/20 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
-            <Plus size={18} className="text-white" />
-          </div>
-          Catat Pengaduan
+          <Plus size={18} />
+          <span>Catat Pengaduan</span>
         </Link>
       </div>
+
+      {fetchError && (
+        <div
+          role="alert"
+          className="flex items-center gap-3 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm font-semibold"
+        >
+          <AlertCircle size={18} className="text-rose-600 shrink-0" />
+          <span>{fetchError}</span>
+        </div>
+      )}
 
       {/* Kartu Ringkasan Metrik */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {/* Total Aduan */}
-        <div 
+        <button
+          type="button"
           onClick={() => setStatusFilter('semua')}
-          className={`bg-white p-5 rounded-2xl border-2 transition-all cursor-pointer shadow-sm hover:shadow-md ${
-            statusFilter === 'semua' ? 'border-purple-500 ring-2 ring-purple-100 bg-purple-50/20' : 'border-slate-200 hover:border-slate-300'
+          className={`text-left bg-white p-5 rounded-2xl border-2 border-t-4 border-t-orange-500 transition-all cursor-pointer shadow-xs hover:shadow-sm ${
+            statusFilter === 'semua' ? 'border-orange-500 ring-2 ring-orange-100 bg-orange-50/30' : 'border-slate-200 hover:border-slate-300'
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-black uppercase tracking-wider text-slate-500">Total Aduan</span>
-            <div className="w-8 h-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-600">Total Aduan</span>
+            <div className="w-8 h-8 rounded-lg bg-orange-100 text-orange-700 flex items-center justify-center">
               <Layers size={16} />
             </div>
           </div>
-          <p className="text-2xl sm:text-3xl font-black text-slate-900 mt-2 font-mono">{metrics.total}</p>
-          <p className="text-[11px] font-bold text-slate-500 mt-1">Semua laporan terdaftar</p>
-        </div>
+          <p className="text-2xl sm:text-3xl font-black text-slate-900 mt-2 tabular-nums">{metrics.total}</p>
+          <p className="text-xs font-medium text-slate-500 mt-1">Semua laporan terdaftar</p>
+        </button>
 
         {/* Menunggu Isian */}
-        <div 
+        <button
+          type="button"
           onClick={() => setStatusFilter('menunggu')}
-          className={`bg-white p-5 rounded-2xl border-2 transition-all cursor-pointer shadow-sm hover:shadow-md ${
-            statusFilter === 'menunggu' ? 'border-amber-500 ring-2 ring-amber-100 bg-amber-50/20' : 'border-slate-200 hover:border-slate-300'
+          className={`text-left bg-white p-5 rounded-2xl border-2 border-t-4 border-t-amber-500 transition-all cursor-pointer shadow-xs hover:shadow-sm ${
+            statusFilter === 'menunggu' ? 'border-amber-500 ring-2 ring-amber-100 bg-amber-50/30' : 'border-slate-200 hover:border-slate-300'
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-black uppercase tracking-wider text-slate-500">Menunggu Isian</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-600">Menunggu Isian</span>
             <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
               <Smartphone size={16} />
             </div>
           </div>
-          <p className="text-2xl sm:text-3xl font-black text-amber-600 mt-2 font-mono">{metrics.menunggu}</p>
-          <p className="text-[11px] font-bold text-slate-500 mt-1">Token terbit / BIDIDLH.apk</p>
-        </div>
+          <p className="text-2xl sm:text-3xl font-black text-amber-600 mt-2 tabular-nums">{metrics.menunggu}</p>
+          <p className="text-xs font-medium text-slate-500 mt-1">Token terbit / BIDIDLH.apk</p>
+        </button>
 
         {/* Form Terisi */}
-        <div 
+        <button
+          type="button"
           onClick={() => setStatusFilter('terisi')}
-          className={`bg-white p-5 rounded-2xl border-2 transition-all cursor-pointer shadow-sm hover:shadow-md ${
-            statusFilter === 'terisi' ? 'border-indigo-500 ring-2 ring-indigo-100 bg-indigo-50/20' : 'border-slate-200 hover:border-slate-300'
+          className={`text-left bg-white p-5 rounded-2xl border-2 border-t-4 border-t-sky-500 transition-all cursor-pointer shadow-xs hover:shadow-sm ${
+            statusFilter === 'terisi' ? 'border-sky-500 ring-2 ring-sky-100 bg-sky-50/30' : 'border-slate-200 hover:border-slate-300'
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-black uppercase tracking-wider text-slate-500">Form Terisi</span>
-            <div className="w-8 h-8 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-600">Form Terisi</span>
+            <div className="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center">
               <FileCheck size={16} />
             </div>
           </div>
-          <p className="text-2xl sm:text-3xl font-black text-teal-700 mt-2 font-mono">{metrics.terisi}</p>
-          <p className="text-[11px] font-bold text-slate-500 mt-1">Siap verlap / tindak lanjut</p>
-        </div>
+          <p className="text-2xl sm:text-3xl font-black text-sky-700 mt-2 tabular-nums">{metrics.terisi}</p>
+          <p className="text-xs font-medium text-slate-500 mt-1">Siap verlap / tindak lanjut</p>
+        </button>
 
         {/* Selesai / Ada BA */}
-        <div 
+        <button
+          type="button"
           onClick={() => setStatusFilter('selesai')}
-          className={`bg-white p-5 rounded-2xl border-2 transition-all cursor-pointer shadow-sm hover:shadow-md ${
-            statusFilter === 'selesai' ? 'border-emerald-500 ring-2 ring-emerald-100 bg-emerald-50/20' : 'border-slate-200 hover:border-slate-300'
+          className={`text-left bg-white p-5 rounded-2xl border-2 border-t-4 border-t-emerald-500 transition-all cursor-pointer shadow-xs hover:shadow-sm ${
+            statusFilter === 'selesai' ? 'border-emerald-500 ring-2 ring-emerald-100 bg-emerald-50/30' : 'border-slate-200 hover:border-slate-300'
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-black uppercase tracking-wider text-slate-500">Selesai / Ada BA</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-600">Selesai / Ada BA</span>
             <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
               <CheckCircle2 size={16} />
             </div>
           </div>
-          <p className="text-2xl sm:text-3xl font-black text-emerald-600 mt-2 font-mono">{metrics.selesai}</p>
-          <p className="text-[11px] font-bold text-slate-500 mt-1">BA penanganan tersedia</p>
-        </div>
+          <p className="text-2xl sm:text-3xl font-black text-emerald-600 mt-2 tabular-nums">{metrics.selesai}</p>
+          <p className="text-xs font-medium text-slate-500 mt-1">BA penanganan tersedia</p>
+        </button>
       </div>
 
       {/* Filter Tabs & Search Bar & Export */}
@@ -286,10 +307,10 @@ export default function PengaduanListPage() {
             <button
               type="button"
               onClick={() => setStatusFilter('semua')}
-              className={`px-4 py-2 rounded-xl text-xs font-black uppercase transition-all border ${
+              className={`px-4 py-2 min-h-[42px] rounded-xl text-xs font-bold transition-colors border tabular-nums ${
                 statusFilter === 'semua' 
-                  ? 'bg-slate-900 text-white border-slate-900 shadow-sm' 
-                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-white'
+                  ? 'bg-slate-900 text-white border-slate-900 shadow-xs' 
+                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
               }`}
             >
               Semua ({metrics.total})
@@ -297,10 +318,10 @@ export default function PengaduanListPage() {
             <button
               type="button"
               onClick={() => setStatusFilter('menunggu')}
-              className={`px-4 py-2 rounded-xl text-xs font-black uppercase transition-all border ${
+              className={`px-4 py-2 min-h-[42px] rounded-xl text-xs font-bold transition-colors border tabular-nums ${
                 statusFilter === 'menunggu' 
-                  ? 'bg-amber-400 text-slate-900 border-amber-500 shadow-sm' 
-                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-white'
+                  ? 'bg-amber-500 text-white border-amber-600 shadow-xs' 
+                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
               }`}
             >
               Menunggu Isian ({metrics.menunggu})
@@ -308,10 +329,10 @@ export default function PengaduanListPage() {
             <button
               type="button"
               onClick={() => setStatusFilter('terisi')}
-              className={`px-4 py-2 rounded-xl text-xs font-black uppercase transition-all border ${
+              className={`px-4 py-2 min-h-[42px] rounded-xl text-xs font-bold transition-colors border tabular-nums ${
                 statusFilter === 'terisi' 
-                  ? 'bg-indigo-400 text-slate-900 border-indigo-500 shadow-sm' 
-                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-white'
+                  ? 'bg-sky-600 text-white border-sky-700 shadow-xs' 
+                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
               }`}
             >
               Form Terisi ({metrics.terisi})
@@ -319,10 +340,10 @@ export default function PengaduanListPage() {
             <button
               type="button"
               onClick={() => setStatusFilter('selesai')}
-              className={`px-4 py-2 rounded-xl text-xs font-black uppercase transition-all border ${
+              className={`px-4 py-2 min-h-[42px] rounded-xl text-xs font-bold transition-colors border tabular-nums ${
                 statusFilter === 'selesai' 
-                  ? 'bg-emerald-400 text-slate-900 border-emerald-500 shadow-sm' 
-                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-white'
+                  ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs' 
+                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
               }`}
             >
               Selesai ({metrics.selesai})
@@ -334,7 +355,7 @@ export default function PengaduanListPage() {
             <button
               type="button"
               onClick={handleExportExcel}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-black uppercase transition-all bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm hover:shadow hover:-translate-y-0.5 active:translate-y-0"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[42px] rounded-xl text-xs font-bold transition-colors bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
               title="Unduh Rekapitulasi Pengaduan Resmi (.xlsx) dengan Kop DLH"
             >
               <FileSpreadsheet size={15} />
@@ -343,7 +364,7 @@ export default function PengaduanListPage() {
             <button
               type="button"
               onClick={handleExportCSV}
-              className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold uppercase transition-all bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[42px] rounded-xl text-xs font-bold transition-colors bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200"
               title="Unduh format CSV sederhana"
             >
               <span>CSV</span>
@@ -359,13 +380,15 @@ export default function PengaduanListPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Cari perihal, nama pelapor, nama terlapor, lokasi kejadian, atau token aduan..."
-            className="w-full bg-slate-50 border-2 border-slate-200 rounded-xl pl-11 pr-10 py-3 text-sm font-bold text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-purple-500 focus:ring-2 focus:ring-purple-200 outline-none transition-all"
+            aria-label="Cari pengaduan"
+            className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-11 pr-12 py-3 min-h-[44px] text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-100 outline-none transition-all"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 rounded-full"
+              aria-label="Hapus pencarian"
+              className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 rounded-lg transition-colors"
             >
               <X size={16} />
             </button>
@@ -417,7 +440,7 @@ export default function PengaduanListPage() {
                   return (
                     <tr key={item.id} className="hover:bg-slate-50/80 transition-colors">
                       {/* Nomor */}
-                      <td className="p-4 text-sm font-mono font-black text-slate-900 border-r border-slate-100 text-center">
+                      <td className="p-4 text-sm font-mono font-bold text-slate-900 border-r border-slate-100 text-center tabular-nums">
                         {itemIndex}
                       </td>
 
@@ -425,23 +448,24 @@ export default function PengaduanListPage() {
                       <td className="p-4 border-r border-slate-100 space-y-1.5">
                         {item.token ? (
                           <div className="flex items-center gap-1.5">
-                            <span className="font-mono font-black text-xs bg-purple-100 text-purple-900 px-2 py-0.5 rounded-lg border border-purple-200">
+                            <span className="font-mono font-bold text-xs bg-orange-50 text-orange-800 px-2 py-0.5 rounded-lg border border-orange-200 tabular-nums">
                               {item.token}
                             </span>
                             <button
                               type="button"
                               onClick={() => handleCopyLink(item.token)}
-                              className="p-1 text-slate-400 hover:text-purple-600 rounded transition-colors"
+                              aria-label={`Salin tautan token ${item.token}`}
+                              className="w-9 h-9 flex items-center justify-center text-slate-500 hover:text-orange-600 hover:bg-orange-50 rounded-lg transition-colors"
                               title="Salin token / tautan form"
                             >
-                              {isCopied ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
+                              {isCopied ? <Check size={15} className="text-emerald-600" /> : <Copy size={15} />}
                             </button>
                           </div>
                         ) : (
                           <span className="text-xs text-slate-400 italic font-mono">-</span>
                         )}
 
-                        <div className="flex items-center gap-1 text-[11px] font-bold text-slate-500 whitespace-nowrap">
+                        <div className="flex items-center gap-1 text-xs font-medium text-slate-500 whitespace-nowrap tabular-nums">
                           <Clock size={12} className="text-slate-400 shrink-0" />
                           <span>
                             {item.tanggal ? new Date(item.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'}
@@ -449,26 +473,26 @@ export default function PengaduanListPage() {
                         </div>
 
                         {item.nomor_nota_dinas && (
-                          <div className="flex items-center gap-1 font-mono text-[10px] font-bold text-sky-800 bg-sky-50 border border-sky-200 px-1.5 py-0.5 rounded-md" title={`Nomor Nota Dinas: ${item.nomor_nota_dinas}`}>
-                            <FileText size={11} className="text-sky-600 shrink-0" />
-                            <span className="truncate max-w-[130px]">{item.nomor_nota_dinas}</span>
+                          <div className="flex items-center gap-1 font-mono text-xs font-semibold text-sky-800 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-md tabular-nums" title={`Nomor Nota Dinas: ${item.nomor_nota_dinas}`}>
+                            <FileText size={12} className="text-sky-600 shrink-0" />
+                            <span className="truncate max-w-[140px]">{item.nomor_nota_dinas}</span>
                           </div>
                         )}
                       </td>
 
                       {/* Perihal & Rincian */}
                       <td className="p-4 border-r border-slate-100 space-y-2">
-                        <p className="text-sm font-black text-slate-900 leading-snug">
+                        <p className="text-sm font-bold text-slate-900 leading-snug">
                           {item.perihal || 'Pengaduan Tanpa Judul'}
                         </p>
 
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-slate-600">
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-slate-600">
                           {item.nama_pelapor && (
                             <span className="inline-flex items-center gap-1">
-                              <User size={13} className="text-purple-600" />
+                              <User size={13} className="text-orange-600" />
                               <span className="font-bold text-slate-800">{item.nama_pelapor}</span>
                               {(item.no_hp || item.telepon || item.telp_pelapor) && (
-                                <span className="text-slate-400 font-mono">({item.no_hp || item.telepon || item.telp_pelapor})</span>
+                                <span className="text-slate-500 font-mono tabular-nums">({item.no_hp || item.telepon || item.telp_pelapor})</span>
                               )}
                             </span>
                           )}
@@ -491,30 +515,30 @@ export default function PengaduanListPage() {
 
                       {/* Status */}
                       <td className="p-4 border-r border-slate-100 text-center whitespace-nowrap">
-                        <div className="space-y-1">
+                        <div className="space-y-1.5">
                           {isSelesai ? (
-                            <span className="inline-block bg-emerald-100 text-emerald-800 font-black text-xs px-3 py-1 rounded-full border border-emerald-300">
+                            <span className="inline-block bg-emerald-100 text-emerald-800 font-bold text-xs px-3 py-1 rounded-full border border-emerald-300">
                               Selesai (Ada BA)
                             </span>
                           ) : isMenunggu ? (
-                            <span className="inline-block bg-amber-100 text-amber-800 font-black text-xs px-3 py-1 rounded-full border border-amber-300">
+                            <span className="inline-block bg-amber-100 text-amber-800 font-bold text-xs px-3 py-1 rounded-full border border-amber-300">
                               Menunggu Isian
                             </span>
                           ) : (
-                            <span className="inline-block bg-indigo-100 text-indigo-800 font-black text-xs px-3 py-1 rounded-full border border-indigo-300">
+                            <span className="inline-block bg-sky-100 text-sky-800 font-bold text-xs px-3 py-1 rounded-full border border-sky-300">
                               Form Terisi
                             </span>
                           )}
 
                           {/* Lampiran Flags */}
-                          <div className="flex items-center justify-center gap-1 text-[10px] font-bold">
+                          <div className="flex items-center justify-center gap-1 text-xs font-semibold">
                             {item.dokumentasi_url && (
-                              <span className="text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded border border-purple-200">
+                              <span className="text-orange-700 bg-orange-50 px-2 py-0.5 rounded border border-orange-200">
                                 Foto ✓
                               </span>
                             )}
                             {item.ba_url && (
-                              <span className="text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+                              <span className="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                                 BA ✓
                               </span>
                             )}
@@ -526,9 +550,9 @@ export default function PengaduanListPage() {
                       <td className="p-4 text-center whitespace-nowrap">
                         <Link 
                           href={`/pengaduan/detail/${item.id}`} 
-                          className="inline-flex items-center justify-center gap-1.5 text-xs font-black text-slate-900 bg-white hover:bg-slate-100 border border-slate-300 px-3.5 py-2 rounded-xl transition-all shadow-sm hover:shadow hover:-translate-y-0.5"
+                          className="inline-flex items-center justify-center gap-1.5 text-xs font-bold text-slate-900 bg-white hover:bg-slate-100 border border-slate-300 px-3.5 py-2 min-h-[42px] rounded-xl transition-colors shadow-xs"
                         >
-                          <ExternalLink size={13} />
+                          <ExternalLink size={14} />
                           <span>Detail</span>
                         </Link>
                       </td>
@@ -542,32 +566,35 @@ export default function PengaduanListPage() {
 
         {/* Paginasi */}
         {!loading && filteredData.length > 0 && (
-          <div className="p-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-bold text-slate-600">
-            <div>
-              Menampilkan <span className="font-black text-slate-900 font-mono">{(currentPage - 1) * pageSize + 1}</span> - <span className="font-black text-slate-900 font-mono">{Math.min(currentPage * pageSize, filteredData.length)}</span> dari <span className="font-black text-slate-900 font-mono">{filteredData.length}</span> pengaduan
-              {searchQuery && <span className="text-slate-400 ml-1">(difilter dari total {data.length})</span>}
+          <div className="p-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-semibold text-slate-600">
+            <div className="tabular-nums">
+              Menampilkan <span className="font-bold text-slate-900">{(currentPage - 1) * pageSize + 1}</span> - <span className="font-bold text-slate-900">{Math.min(currentPage * pageSize, filteredData.length)}</span> dari <span className="font-bold text-slate-900">{filteredData.length}</span> pengaduan
+              {searchQuery && <span className="text-slate-500 ml-1">(difilter dari total {data.length})</span>}
             </div>
 
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => setCurrentPage(p => Math.max(p - 1, 1))}
                 disabled={currentPage === 1}
-                className="p-2 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:hover:bg-white shadow-sm"
+                aria-label="Halaman sebelumnya"
+                className="min-w-[42px] min-h-[42px] flex items-center justify-center rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:hover:bg-white shadow-xs transition-colors"
                 title="Halaman Sebelumnya"
               >
                 <ChevronLeft size={16} />
               </button>
 
-              <div className="flex items-center gap-1 px-2 font-mono">
+              <div className="flex items-center gap-1 px-1 flex-wrap justify-center">
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
                   <button
                     key={page}
                     type="button"
                     onClick={() => setCurrentPage(page)}
-                    className={`w-7 h-7 rounded-lg text-xs font-black transition-colors ${
+                    aria-label={`Halaman ${page}`}
+                    aria-current={currentPage === page ? 'page' : undefined}
+                    className={`min-w-[42px] min-h-[42px] px-2 rounded-xl text-xs font-bold tabular-nums transition-colors ${
                       currentPage === page 
-                        ? 'bg-purple-500 text-white shadow-sm' 
+                        ? 'bg-orange-600 text-white shadow-xs' 
                         : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
                     }`}
                   >
@@ -580,7 +607,8 @@ export default function PengaduanListPage() {
                 type="button"
                 onClick={() => setCurrentPage(p => Math.min(p + 1, totalPages))}
                 disabled={currentPage >= totalPages}
-                className="p-2 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:hover:bg-white shadow-sm"
+                aria-label="Halaman selanjutnya"
+                className="min-w-[42px] min-h-[42px] flex items-center justify-center rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:hover:bg-white shadow-xs transition-colors"
                 title="Halaman Selanjutnya"
               >
                 <ChevronRight size={16} />

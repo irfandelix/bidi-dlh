@@ -18,7 +18,6 @@ import {
   Phone, 
   Calendar,
   FileText,
-  Sparkles,
   Smartphone,
   Send
 } from 'lucide-react';
@@ -164,29 +163,29 @@ export default function BuatAgendaPengaduanPage() {
       {/* Tombol Kembali ke Daftar Pengaduan */}
       <Link 
         href="/pengaduan" 
-        className="inline-flex items-center gap-2 text-sm text-slate-800 font-bold transition-all bg-white border border-slate-200 px-4 py-2 rounded-xl shadow-sm hover:shadow-md hover:-translate-y-0.5 uppercase tracking-wide"
+        className="inline-flex items-center gap-2 min-h-[42px] text-sm text-slate-800 font-bold transition-all bg-white border border-slate-200 px-4 py-2 rounded-xl shadow-sm hover:bg-slate-50"
       >
         <ArrowLeft size={16} /> Kembali ke Daftar Pengaduan
       </Link>
 
-      {/* Header Halaman (NeoBrutalism Konsisten) */}
-      <div className="flex flex-col md:flex-row items-start md:items-center gap-4 bg-white p-6 rounded-3xl border border-slate-200 shadow-md">
-        <div className="w-14 h-14 rounded-2xl bg-purple-400 border border-slate-200 flex items-center justify-center shadow-sm shrink-0">
-          <AlertTriangle size={28} className="text-slate-900" />
+      {/* Header Halaman */}
+      <div className="flex flex-col md:flex-row items-start md:items-center gap-4 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+        <div className="w-14 h-14 rounded-2xl bg-orange-50 border border-orange-200 flex items-center justify-center shrink-0">
+          <AlertTriangle size={28} className="text-orange-600" />
         </div>
         <div>
-          <h2 className="text-2xl md:text-3xl font-black tracking-tight text-slate-900 uppercase">
+          <h2 className="text-2xl md:text-3xl font-black tracking-tight text-slate-900">
             Catat Pengaduan Baru
           </h2>
-          <p className="text-sm font-bold text-slate-600 mt-1 uppercase">
-            Terbitkan Tiket Terintegrasi BIDIDLH.apk atau Rekam Langsung Laporan Masyarakat
+          <p className="text-sm font-medium text-slate-600 mt-1">
+            Terbitkan tiket terintegrasi BIDIDLH.apk atau rekam langsung laporan masyarakat.
           </p>
         </div>
       </div>
 
       {/* Error Message */}
       {errorMsg && (
-        <div className="bg-rose-50 border-2 border-rose-300 text-rose-900 p-5 rounded-2xl text-sm font-bold shadow-sm flex items-center gap-3">
+        <div role="alert" className="bg-rose-50 border-2 border-rose-300 text-rose-900 p-5 rounded-2xl text-sm font-bold shadow-sm flex items-center gap-3">
           <AlertTriangle size={20} className="text-rose-600 shrink-0" />
           <span>{errorMsg}</span>
         </div>
@@ -194,26 +193,26 @@ export default function BuatAgendaPengaduanPage() {
 
       {/* SUCCESS CARD (Boarding Pass / E-Ticket View) */}
       {successData ? (
-        <div className="bg-white border-2 border-slate-300 shadow-xl rounded-3xl overflow-hidden">
+        <div className="bg-white border-2 border-slate-200 shadow-lg rounded-3xl overflow-hidden">
           
           {/* Header Tiket */}
-          <div className="bg-purple-600 text-white p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-orange-600 text-white p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <div className="w-14 h-14 bg-white/20 rounded-2xl flex items-center justify-center border border-white/30 shrink-0">
                 <Smartphone size={30} className="text-white" />
               </div>
               <div>
-                <span className="inline-block bg-white/20 text-white font-mono font-bold text-[11px] px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-1">
+                <span className="inline-block bg-white/20 text-white font-mono font-bold text-xs px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-1">
                   Terintegrasi BIDIDLH.apk ✓
                 </span>
-                <h3 className="text-xl sm:text-2xl font-black uppercase tracking-tight">
+                <h3 className="text-xl sm:text-2xl font-black tracking-tight">
                   Tiket Berhasil Diterbitkan!
                 </h3>
               </div>
             </div>
-            <div className="text-right sm:text-right">
-              <span className="text-[11px] uppercase font-bold text-purple-200 block">Status Tahapan</span>
-              <span className="text-xs font-black uppercase bg-white text-purple-900 px-3 py-1 rounded-full shadow-sm inline-block mt-0.5">
+            <div className="text-left sm:text-right">
+              <span className="text-xs uppercase font-bold text-orange-100 block">Status Tahapan</span>
+              <span className="text-xs font-black uppercase bg-white text-orange-900 px-3 py-1 rounded-full shadow-sm inline-block mt-0.5">
                 {successData.status_tahapan || 'Menunggu Isian'}
               </span>
             </div>
@@ -231,22 +230,22 @@ export default function BuatAgendaPengaduanPage() {
               </div>
               <div className="flex items-center justify-between text-xs font-bold text-slate-600 pt-1">
                 <span>Tanggal Terbit:</span>
-                <span className="font-mono text-slate-900">{successData.tanggal}</span>
+                <span className="font-mono tabular-nums text-slate-900">{successData.tanggal}</span>
               </div>
             </div>
 
             {/* Box Nomor Nota Dinas Terintegrasi Otomatis */}
             {successData.nomor_nota_dinas && (
-              <div className="bg-sky-50 border-2 border-sky-300 rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+              <div className="bg-sky-50 border-2 border-sky-200 rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
                 <div className="flex items-center gap-3.5">
-                  <div className="w-12 h-12 bg-sky-500 text-white rounded-2xl flex items-center justify-center shrink-0 shadow-sm">
+                  <div className="w-12 h-12 bg-sky-600 text-white rounded-2xl flex items-center justify-center shrink-0 shadow-sm">
                     <FileText size={24} />
                   </div>
                   <div>
-                    <span className="text-[11px] font-black uppercase tracking-wider text-sky-700 block">
+                    <span className="text-xs font-black uppercase tracking-wider text-sky-700 block">
                       Nomor Nota Dinas Terintegrasi Otomatis (Arsip)
                     </span>
-                    <span className="text-sm sm:text-lg font-black font-mono text-sky-950">
+                    <span className="text-sm sm:text-lg font-black font-mono tabular-nums text-sky-950">
                       {successData.nomor_nota_dinas}
                     </span>
                   </div>
@@ -264,13 +263,14 @@ export default function BuatAgendaPengaduanPage() {
                 <span>Kode Token Integrasi BIDIDLH.apk</span>
               </div>
               <div className="flex items-center justify-center gap-3">
-                <span className="text-3xl sm:text-4xl font-black font-mono text-emerald-950 tracking-wider bg-white px-6 py-3 rounded-2xl border-2 border-emerald-300 shadow-inner">
+                <span className="text-3xl sm:text-4xl font-black font-mono tabular-nums text-emerald-950 tracking-wider bg-white px-6 py-3 rounded-2xl border-2 border-emerald-300 shadow-inner">
                   {successData.token}
                 </span>
                 <button
                   type="button"
                   onClick={handleCopyToken}
-                  className="p-3.5 bg-white hover:bg-emerald-100 text-emerald-800 border-2 border-emerald-300 rounded-2xl shadow-sm hover:shadow transition-all"
+                  aria-label="Salin kode token"
+                  className="min-w-[44px] min-h-[44px] p-3.5 bg-white hover:bg-emerald-100 text-emerald-800 border-2 border-emerald-300 rounded-2xl shadow-sm hover:shadow transition-all flex items-center justify-center"
                   title="Salin kode token"
                 >
                   {copiedToken ? <Check size={20} className="text-emerald-600" /> : <Copy size={20} />}
@@ -297,7 +297,7 @@ export default function BuatAgendaPengaduanPage() {
                 <button
                   type="button"
                   onClick={handleCopyLink}
-                  className="px-5 py-3 bg-slate-900 hover:bg-slate-800 text-white font-black text-xs uppercase tracking-wider rounded-xl border border-slate-900 shadow-sm hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 shrink-0"
+                  className="min-h-[44px] px-5 py-3 bg-slate-900 hover:bg-slate-800 text-white font-black text-xs uppercase tracking-wider rounded-xl border border-slate-900 shadow-sm transition-all flex items-center justify-center gap-2 shrink-0"
                 >
                   {copiedLink ? (
                     <>
@@ -320,7 +320,7 @@ export default function BuatAgendaPengaduanPage() {
               <button
                 type="button"
                 onClick={handleShareWhatsApp}
-                className="w-full py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl border border-emerald-700 shadow-md hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 text-xs uppercase tracking-wider"
+                className="w-full min-h-[44px] py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl border border-emerald-700 shadow-sm transition-all flex items-center justify-center gap-2 text-xs uppercase tracking-wider"
               >
                 <Send size={16} />
                 <span>Kirim Tugas ke WA Petugas</span>
@@ -330,7 +330,7 @@ export default function BuatAgendaPengaduanPage() {
               {successData.id && (
                 <Link
                   href={`/pengaduan/isi/${successData.id}`}
-                  className="w-full py-3.5 px-4 bg-purple-600 hover:bg-purple-700 text-white font-black rounded-xl border border-purple-700 shadow-md hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 text-xs uppercase tracking-wider text-center"
+                  className="w-full min-h-[44px] py-3.5 px-4 bg-orange-600 hover:bg-orange-700 text-white font-black rounded-xl border border-orange-700 shadow-sm transition-all flex items-center justify-center gap-2 text-xs uppercase tracking-wider text-center"
                 >
                   <ExternalLink size={16} />
                   <span>Isi di Web Sekarang</span>
@@ -343,7 +343,7 @@ export default function BuatAgendaPengaduanPage() {
               <button
                 type="button"
                 onClick={() => { setSuccessData(null); }}
-                className="w-full sm:w-auto px-6 py-3 bg-white hover:bg-slate-100 text-slate-800 font-black rounded-xl border border-slate-300 shadow-sm hover:-translate-y-0.5 transition-all uppercase tracking-wider text-xs text-center flex items-center justify-center gap-2"
+                className="w-full sm:w-auto min-h-[42px] px-6 py-3 bg-white hover:bg-slate-100 text-slate-800 font-black rounded-xl border border-slate-300 shadow-sm transition-all uppercase tracking-wider text-xs text-center flex items-center justify-center gap-2"
               >
                 <PlusCircle size={16} />
                 <span>Buat Tiket Baru</span>
@@ -352,7 +352,7 @@ export default function BuatAgendaPengaduanPage() {
               <button
                 type="button"
                 onClick={() => router.push('/pengaduan')}
-                className="w-full sm:w-auto px-8 py-3 bg-slate-100 hover:bg-slate-200 text-slate-900 font-black rounded-xl border border-slate-300 shadow-sm hover:-translate-y-0.5 transition-all uppercase tracking-wider text-xs text-center"
+                className="w-full sm:w-auto min-h-[42px] px-8 py-3 bg-slate-100 hover:bg-slate-200 text-slate-900 font-black rounded-xl border border-slate-300 shadow-sm transition-all uppercase tracking-wider text-xs text-center"
               >
                 Kembali ke Daftar Pengaduan
               </button>
@@ -362,7 +362,7 @@ export default function BuatAgendaPengaduanPage() {
         </div>
       ) : (
         /* FORM PEMBUATAN TIKET */
-        <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-md space-y-6">
+        <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
           
           {/* Mode Selector Tabs */}
           <div>
@@ -375,15 +375,15 @@ export default function BuatAgendaPengaduanPage() {
               <button
                 type="button"
                 onClick={() => setMode('token_only')}
-                className={`p-4 rounded-2xl border-2 text-left transition-all ${
+                className={`p-4 min-h-[44px] rounded-2xl border-2 text-left transition-all ${
                   mode === 'token_only'
-                    ? 'border-purple-600 bg-purple-50/50 ring-2 ring-purple-100'
+                    ? 'border-orange-600 bg-orange-50/70 ring-2 ring-orange-100'
                     : 'border-slate-200 hover:border-slate-300 bg-slate-50'
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${
-                    mode === 'token_only' ? 'bg-purple-600 text-white' : 'bg-slate-200 text-slate-600'
+                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                    mode === 'token_only' ? 'bg-orange-600 text-white' : 'bg-slate-200 text-slate-600'
                   }`}>
                     <Smartphone size={18} />
                   </div>
@@ -391,7 +391,7 @@ export default function BuatAgendaPengaduanPage() {
                     <h4 className="font-black text-sm text-slate-900 uppercase">
                       Integrasi BIDIDLH.apk
                     </h4>
-                    <p className="text-[11px] font-bold text-slate-500 mt-0.5">
+                    <p className="text-xs font-medium text-slate-600 mt-0.5">
                       Cukup perihal & tanggal, diisi oleh petugas lapangan via aplikasi
                     </p>
                   </div>
@@ -402,15 +402,15 @@ export default function BuatAgendaPengaduanPage() {
               <button
                 type="button"
                 onClick={() => setMode('lengkap')}
-                className={`p-4 rounded-2xl border-2 text-left transition-all ${
+                className={`p-4 min-h-[44px] rounded-2xl border-2 text-left transition-all ${
                   mode === 'lengkap'
-                    ? 'border-purple-600 bg-purple-50/50 ring-2 ring-purple-100'
+                    ? 'border-orange-600 bg-orange-50/70 ring-2 ring-orange-100'
                     : 'border-slate-200 hover:border-slate-300 bg-slate-50'
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${
-                    mode === 'lengkap' ? 'bg-purple-600 text-white' : 'bg-slate-200 text-slate-600'
+                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                    mode === 'lengkap' ? 'bg-orange-600 text-white' : 'bg-slate-200 text-slate-600'
                   }`}>
                     <FileCheck size={18} />
                   </div>
@@ -418,7 +418,7 @@ export default function BuatAgendaPengaduanPage() {
                     <h4 className="font-black text-sm text-slate-900 uppercase">
                       Input Lengkap di Web
                     </h4>
-                    <p className="text-[11px] font-bold text-slate-500 mt-0.5">
+                    <p className="text-xs font-medium text-slate-600 mt-0.5">
                       Rekam langsung data pelapor, terlapor, dan lokasi di kantor
                     </p>
                   </div>
@@ -443,14 +443,14 @@ export default function BuatAgendaPengaduanPage() {
                   name="perihal" 
                   required 
                   placeholder="Contoh: Dugaan Pembuangan Limbah Cair ke Saluran Irigasi PT XYZ..." 
-                  className="w-full bg-slate-50 border-2 border-slate-200 text-slate-900 text-sm font-bold rounded-xl px-4 py-3.5 focus:bg-white focus:border-purple-600 focus:ring-2 focus:ring-purple-200 outline-none transition-all placeholder:text-slate-400" 
+                  className="w-full bg-slate-50 border-2 border-slate-200 text-slate-900 text-sm font-bold rounded-xl px-4 py-3.5 focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-200 outline-none transition-all placeholder:text-slate-400" 
                 />
               </div>
 
               {/* 2. Tanggal */}
               <div>
                 <label className="block text-xs font-black text-slate-900 mb-2 uppercase tracking-wider flex items-center gap-1.5">
-                  <Calendar size={14} className="text-purple-600" />
+                  <Calendar size={14} className="text-orange-600" />
                   <span>2. Tanggal Pembuatan Tiket</span> <span className="text-rose-500">*</span>
                 </label>
                 <input 
@@ -458,7 +458,7 @@ export default function BuatAgendaPengaduanPage() {
                   name="tanggal" 
                   required 
                   defaultValue={new Date().toISOString().split('T')[0]}
-                  className="w-full bg-slate-50 border-2 border-slate-200 text-slate-900 text-sm font-bold rounded-xl px-4 py-3.5 focus:bg-white focus:border-purple-600 focus:ring-2 focus:ring-purple-200 outline-none transition-all cursor-pointer" 
+                  className="w-full bg-slate-50 border-2 border-slate-200 text-slate-900 text-sm font-bold tabular-nums rounded-xl px-4 py-3.5 focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-200 outline-none transition-all cursor-pointer" 
                 />
               </div>
 
@@ -468,8 +468,8 @@ export default function BuatAgendaPengaduanPage() {
             {mode === 'lengkap' && (
               <div className="pt-4 border-t-2 border-slate-100 space-y-5 animate-in fade-in duration-200">
                 
-                <div className="flex items-center gap-2 text-xs font-black text-purple-700 uppercase tracking-wider bg-purple-50 px-3 py-1.5 rounded-lg border border-purple-200">
-                  <Sparkles size={14} />
+                <div className="flex items-center gap-2 text-xs font-black text-orange-700 uppercase tracking-wider bg-orange-50 px-3 py-1.5 rounded-lg border border-orange-200">
+                  <FileText size={14} />
                   <span>Rincian Informasi Tambahan (Opsional)</span>
                 </div>
 
@@ -477,27 +477,27 @@ export default function BuatAgendaPengaduanPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-black text-slate-800 mb-2 uppercase tracking-wider flex items-center gap-1.5">
-                      <User size={13} className="text-purple-600" />
+                      <User size={13} className="text-orange-600" />
                       <span>Nama Pelapor</span>
                     </label>
                     <input 
                       type="text" 
                       name="nama_pelapor" 
                       placeholder="Nama lengkap warga/pelapor..." 
-                      className="w-full bg-slate-50 border-2 border-slate-200 text-slate-900 text-sm font-bold rounded-xl px-4 py-3 focus:bg-white focus:border-purple-600 outline-none transition-all placeholder:text-slate-400" 
+                      className="w-full bg-slate-50 border-2 border-slate-200 text-slate-900 text-sm font-bold rounded-xl px-4 py-3 focus:bg-white focus:border-orange-500 outline-none transition-all placeholder:text-slate-400" 
                     />
                   </div>
 
                   <div>
                     <label className="block text-xs font-black text-slate-800 mb-2 uppercase tracking-wider flex items-center gap-1.5">
-                      <Phone size={13} className="text-purple-600" />
+                      <Phone size={13} className="text-orange-600" />
                       <span>No. WhatsApp / HP Pelapor</span>
                     </label>
                     <input 
                       type="text" 
                       name="telp_pelapor" 
                       placeholder="Contoh: 081234567890" 
-                      className="w-full bg-slate-50 border-2 border-slate-200 text-slate-900 text-sm font-bold rounded-xl px-4 py-3 focus:bg-white focus:border-purple-600 outline-none transition-all placeholder:text-slate-400 font-mono" 
+                      className="w-full bg-slate-50 border-2 border-slate-200 text-slate-900 text-sm font-bold rounded-xl px-4 py-3 focus:bg-white focus:border-orange-500 outline-none transition-all placeholder:text-slate-400 font-mono tabular-nums" 
                     />
                   </div>
                 </div>
@@ -512,7 +512,7 @@ export default function BuatAgendaPengaduanPage() {
                       type="text" 
                       name="nama_terlapor" 
                       placeholder="Nama usaha, pabrik, atau perorangan terlapor..." 
-                      className="w-full bg-slate-50 border-2 border-slate-200 text-slate-900 text-sm font-bold rounded-xl px-4 py-3 focus:bg-white focus:border-purple-600 outline-none transition-all placeholder:text-slate-400" 
+                      className="w-full bg-slate-50 border-2 border-slate-200 text-slate-900 text-sm font-bold rounded-xl px-4 py-3 focus:bg-white focus:border-orange-500 outline-none transition-all placeholder:text-slate-400" 
                     />
                   </div>
 
@@ -525,7 +525,7 @@ export default function BuatAgendaPengaduanPage() {
                       type="text" 
                       name="lokasi_aduan" 
                       placeholder="Contoh: Desa Karanganyar RT 02/03, Kec. Sambungmacan" 
-                      className="w-full bg-slate-50 border-2 border-slate-200 text-slate-900 text-sm font-bold rounded-xl px-4 py-3 focus:bg-white focus:border-purple-600 outline-none transition-all placeholder:text-slate-400" 
+                      className="w-full bg-slate-50 border-2 border-slate-200 text-slate-900 text-sm font-bold rounded-xl px-4 py-3 focus:bg-white focus:border-orange-500 outline-none transition-all placeholder:text-slate-400" 
                     />
                   </div>
                 </div>
@@ -533,14 +533,14 @@ export default function BuatAgendaPengaduanPage() {
                 {/* Deskripsi Kronologi Singkat */}
                 <div>
                   <label className="block text-xs font-black text-slate-800 mb-2 uppercase tracking-wider flex items-center gap-1.5">
-                    <FileText size={13} className="text-purple-600" />
+                    <FileText size={13} className="text-orange-600" />
                     <span>Uraian / Kronologi Kasus Singkat</span>
                   </label>
                   <textarea 
                     name="deskripsi" 
                     rows={3}
                     placeholder="Tuliskan keterangan ringkas mengenai bau, asap, atau pencemaran yang diadukan warga..." 
-                    className="w-full bg-slate-50 border-2 border-slate-200 text-slate-900 text-sm font-bold rounded-xl px-4 py-3 focus:bg-white focus:border-purple-600 outline-none transition-all placeholder:text-slate-400" 
+                    className="w-full bg-slate-50 border-2 border-slate-200 text-slate-900 text-sm font-bold rounded-xl px-4 py-3 focus:bg-white focus:border-orange-500 outline-none transition-all placeholder:text-slate-400" 
                   />
                 </div>
 
@@ -549,7 +549,7 @@ export default function BuatAgendaPengaduanPage() {
 
             {/* Tombol Simpan */}
             <div className="pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
-              <p className="text-xs font-bold text-slate-500">
+              <p className="text-xs font-medium text-slate-600">
                 {mode === 'token_only' 
                   ? 'Tiket akan otomatis menerbitkan kode unik ADN-XXXXXX yang terintegrasi langsung dengan aplikasi mobile BIDIDLH.apk.' 
                   : 'Data laporan akan langsung tersimpan dengan status Form Terisi.'}
@@ -558,7 +558,7 @@ export default function BuatAgendaPengaduanPage() {
               <button 
                 type="submit" 
                 disabled={loading} 
-                className="w-full sm:w-auto px-8 py-4 bg-slate-900 hover:bg-slate-800 text-white font-black rounded-2xl border border-slate-900 shadow-md hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 uppercase tracking-wider text-xs sm:text-sm disabled:opacity-60 disabled:hover:translate-y-0"
+                className="w-full sm:w-auto min-h-[44px] px-8 py-4 bg-orange-600 hover:bg-orange-700 text-white font-black rounded-2xl border border-orange-700 shadow-sm transition-all flex items-center justify-center gap-2 uppercase tracking-wider text-xs sm:text-sm disabled:opacity-60"
               >
                 {loading ? <LottieLoader size={24} /> : <Save size={18} />}
                 <span>{mode === 'token_only' ? 'Terbitkan Token BIDIDLH.apk' : 'Simpan & Terbitkan Tiket'}</span>
