@@ -526,7 +526,7 @@ export default function DatabaseGabungan() {
           <div
             role="tablist"
             aria-label="Filter kategori usaha"
-            className="flex overflow-x-auto border-b border-slate-200 bg-slate-50 p-2.5 gap-1.5"
+            className="flex flex-wrap border-b border-slate-200 bg-slate-50 p-2.5 gap-1.5"
           >
             {tabs.map((tab) => {
               const active = activeTab === tab.id;
@@ -537,7 +537,7 @@ export default function DatabaseGabungan() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => handleSelectTab(tab.id)}
-                  className={`inline-flex items-center gap-2 px-3.5 min-h-[44px] text-xs font-bold rounded-xl border transition-colors whitespace-nowrap shrink-0 ${
+                  className={`inline-flex items-center gap-2 px-3.5 min-h-[44px] text-xs font-bold rounded-xl border transition-colors ${
                     active
                       ? 'bg-white text-slate-900 border-slate-400 shadow-xs'
                       : 'bg-transparent text-slate-700 border-transparent hover:bg-white/70 hover:text-slate-900'

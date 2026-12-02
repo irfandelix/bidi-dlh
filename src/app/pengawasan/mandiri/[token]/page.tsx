@@ -537,12 +537,12 @@ export default function PraPengawasanMandiriPage({
               )}
             </div>
 
-            <nav aria-label="Navigasi bagian formulir" className="flex items-center gap-1.5 overflow-x-auto pb-1">
+            <nav aria-label="Navigasi bagian formulir" className="flex flex-wrap items-center gap-1.5">
               {sectionAnchors.map((sec) => (
                 <a
                   key={sec.href}
                   href={sec.href}
-                  className="px-3 min-h-[44px] inline-flex items-center rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold whitespace-nowrap shrink-0 transition-colors"
+                  className="px-3 min-h-[44px] inline-flex items-center rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-colors"
                 >
                   {sec.label}
                 </a>
@@ -1030,7 +1030,7 @@ export default function PraPengawasanMandiriPage({
                   <div
                     role="tablist"
                     aria-label="Kategori bidang kepatuhan"
-                    className="flex overflow-x-auto gap-1.5 pb-1"
+                    className="flex flex-wrap gap-2"
                   >
                     {bidangOrder.map((b) => {
                       const itemsInBidang = catalog.filter((it) => it.bidang === b.id);
@@ -1043,7 +1043,7 @@ export default function PraPengawasanMandiriPage({
                           role="tab"
                           aria-selected={active}
                           onClick={() => setActiveBidang(b.id)}
-                          className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-bold transition-colors whitespace-nowrap shrink-0 tabular-nums ${
+                          className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-bold text-left transition-colors tabular-nums ${
                             active
                               ? 'bg-slate-900 border-slate-900 text-white'
                               : 'bg-slate-50 border-slate-300 text-slate-800 hover:bg-slate-100'
