@@ -82,7 +82,7 @@ export default function PengaturanNav({
       </div>
 
       {/* Header Banner */}
-      <div className="bg-white border border-slate-200 p-6 sm:p-8 rounded-3xl shadow-sm relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="bg-white border border-slate-200 p-6 sm:p-8 md:min-h-[144px] rounded-3xl shadow-sm relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="flex items-start sm:items-center gap-4 sm:gap-5">
           <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-slate-900 text-white flex items-center justify-center shadow-xs shrink-0">
             <Settings size={28} />
@@ -94,7 +94,7 @@ export default function PengaturanNav({
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
               {title}
             </h1>
-            <p className="text-slate-600 text-xs sm:text-sm font-medium mt-0.5 max-w-2xl">
+            <p className="text-slate-600 text-xs sm:text-sm font-medium mt-0.5 max-w-4xl">
               {description}
             </p>
           </div>
