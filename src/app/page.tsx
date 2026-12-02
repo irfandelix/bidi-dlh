@@ -211,9 +211,6 @@ export default function Home() {
         
         <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-black uppercase tracking-widest rounded-lg mb-3 shadow-xs">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Sistem Aktif • DLH Kab. Sragen
-            </div>
             <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900">
               BIDI <span className="text-emerald-600">DLH</span>
             </h1>
