@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Plus, Edit2, Trash2, MessageSquareWarning, Search, X, Check } from 'lucide-react';
+import { Plus, Edit2, Trash2, MessageSquareWarning, Search, X, Check, AlertCircle } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
 import PengaturanNav from '@/components/PengaturanNav';
 import { appAlert, appConfirm } from '@/components/AppDialogProvider';
@@ -20,6 +20,7 @@ export default function TimPengaduanPage() {
   const [personil, setPersonil] = useState<TimPengaduan[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [fetchError, setFetchError] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   
   const [showModal, setShowModal] = useState(false);
@@ -36,12 +37,15 @@ export default function TimPengaduanPage() {
 
   const fetchData = async () => {
     setLoading(true);
+    setFetchError('');
     try {
       const res = await fetch('/api/pengaturan/tim-pengaduan', { cache: 'no-store' });
+      if (!res.ok) throw new Error('Gagal memuat data tim pengaduan');
       const json = await res.json();
       setPersonil(json.data || []);
     } catch (err) {
       console.error(err);
+      setFetchError('Gagal memuat data tim pengaduan. Silakan coba lagi.');
     } finally {
       setLoading(false);
     }
@@ -50,6 +54,15 @@ export default function TimPengaduanPage() {
   useEffect(() => {
     fetchData();
   }, []);
+
+  useEffect(() => {
+    if (!showModal) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowModal(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [showModal]);
 
   const handleOpenModal = (item?: TimPengaduan) => {
     if (item) {
@@ -135,22 +148,40 @@ export default function TimPengaduanPage() {
 
       {/* Main Content Card */}
       <div className="bg-white border border-slate-200 rounded-3xl shadow-sm p-6 sm:p-8 space-y-6">
+        {fetchError && (
+          <div role="alert" className="p-4 bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-semibold rounded-xl flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <AlertCircle size={18} className="text-rose-600 shrink-0" />
+              <span>{fetchError}</span>
+            </div>
+            <button
+              type="button"
+              onClick={fetchData}
+              className="px-3 py-1.5 min-h-[36px] bg-white hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold rounded-lg transition-colors shrink-0"
+            >
+              Coba Lagi
+            </button>
+          </div>
+        )}
+
         {/* Header Aksi: Cari & Tambah */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
           <div className="relative flex-1 max-w-md">
-            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari nama, NIP, atau jabatan dinas..."
-              className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-400 text-slate-800 placeholder-slate-400 transition-all"
+              aria-label="Cari nama, NIP, atau jabatan dinas"
+              className="w-full min-h-[42px] pl-10 pr-10 py-2.5 text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 text-slate-800 placeholder-slate-400 transition-all"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                aria-label="Bersihkan pencarian"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center text-slate-400 hover:text-slate-700 rounded-lg transition-colors"
               >
                 <X size={14} />
               </button>
@@ -158,13 +189,13 @@ export default function TimPengaduanPage() {
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="text-xs font-bold text-slate-400 hidden md:inline">
-              Total: <strong className="text-slate-700">{filteredPersonil.length}</strong> Personil
+            <span className="text-xs font-bold text-slate-500 hidden md:inline tabular-nums">
+              Total: <strong className="text-slate-800">{filteredPersonil.length}</strong> Personil
             </span>
             <button
               type="button"
               onClick={() => handleOpenModal()}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-black uppercase tracking-wider rounded-xl shadow-md shadow-rose-200 transition-all"
+              className="inline-flex items-center justify-center gap-2 min-h-[42px] px-5 py-2.5 bg-orange-600 hover:bg-orange-700 text-white text-xs font-black uppercase tracking-wider rounded-xl shadow-sm transition-colors"
             >
               <Plus size={16} />
               <span>Tambah Personil</span>
@@ -205,13 +236,13 @@ export default function TimPengaduanPage() {
                   </tr>
                 ) : (
                   filteredPersonil.map((p, index) => (
-                    <tr key={p.id} className="hover:bg-rose-50/30 transition-colors">
-                      <td className="px-5 py-4 text-center font-bold text-slate-400 text-xs">
+                    <tr key={p.id} className="hover:bg-orange-50/30 transition-colors">
+                      <td className="px-5 py-4 text-center font-bold text-slate-500 text-xs tabular-nums">
                         {index + 1}
                       </td>
                       <td className="px-5 py-4">
                         <p className="font-bold text-slate-900 text-sm">{p.nama}</p>
-                        <p className="text-xs font-bold text-slate-500 mt-0.5 font-mono">
+                        <p className="text-xs font-semibold text-slate-500 mt-0.5 font-mono tabular-nums">
                           {p.nip ? `NIP. ${p.nip}` : 'NIP. -'}
                         </p>
                       </td>
@@ -221,7 +252,7 @@ export default function TimPengaduanPage() {
                         </span>
                       </td>
                       <td className="px-5 py-4 text-center">
-                        <span className="inline-flex items-center justify-center px-2 py-0.5 bg-slate-100 text-slate-700 font-mono text-xs font-bold rounded-md">
+                        <span className="inline-flex items-center justify-center px-2.5 py-0.5 bg-slate-100 text-slate-700 border border-slate-200 font-mono text-xs font-bold rounded-md tabular-nums">
                           #{p.urutan_hierarki ?? index + 1}
                         </span>
                       </td>
@@ -230,16 +261,18 @@ export default function TimPengaduanPage() {
                           <button
                             type="button"
                             onClick={() => handleOpenModal(p)}
-                            className="p-2 text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition-colors"
+                            className="w-9 h-9 inline-flex items-center justify-center text-orange-700 bg-orange-50 hover:bg-orange-100 border border-orange-200 rounded-lg transition-colors"
                             title="Edit Personil"
+                            aria-label={`Edit personil ${p.nama}`}
                           >
                             <Edit2 size={14} />
                           </button>
                           <button
                             type="button"
                             onClick={() => handleDelete(p.id, p.nama)}
-                            className="p-2 text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition-colors"
+                            className="w-9 h-9 inline-flex items-center justify-center text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition-colors"
                             title="Hapus Personil"
+                            aria-label={`Hapus personil ${p.nama}`}
                           >
                             <Trash2 size={14} />
                           </button>
@@ -256,21 +289,32 @@ export default function TimPengaduanPage() {
 
       {/* Modal Popup: Tambah / Edit */}
       {showModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-          <div className="bg-white border border-slate-200 rounded-3xl shadow-xl w-full max-w-lg overflow-hidden animate-in fade-in zoom-in duration-200">
-            <div className="p-6 border-b border-slate-100 bg-rose-50/70 flex items-center justify-between">
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowModal(false);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-pengaduan-title"
+            className="bg-white border border-slate-200 rounded-3xl shadow-xl w-full max-w-lg overflow-hidden animate-in fade-in zoom-in duration-200"
+          >
+            <div className="p-6 border-b border-slate-100 bg-orange-50/70 flex items-center justify-between">
               <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-rose-700 bg-rose-100 px-2 py-0.5 rounded-md">
+                <span className="text-xs font-black uppercase tracking-wider text-orange-700 bg-orange-100 border border-orange-200 px-2.5 py-0.5 rounded-md">
                   {editId ? 'Edit Personil' : 'Tambah Baru'}
                 </span>
-                <h2 className="text-xl font-black text-slate-900 tracking-tight mt-1">
+                <h2 id="modal-pengaduan-title" className="text-xl font-black text-slate-900 tracking-tight mt-1.5">
                   {editId ? 'Ubah Data Tim Pengaduan' : 'Tambah Personil Tim Pengaduan'}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                className="w-8 h-8 rounded-full bg-white hover:bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 hover:text-slate-600 transition-colors"
+                aria-label="Tutup dialog"
+                className="w-9 h-9 rounded-full bg-white hover:bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-700 transition-colors"
               >
                 <X size={16} />
               </button>
@@ -287,7 +331,7 @@ export default function TimPengaduanPage() {
                   value={formData.nama}
                   onChange={(e) => setFormData({ ...formData, nama: e.target.value })}
                   placeholder="Cth: Ratna Sari, S.H."
-                  className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-400 text-slate-900"
+                  className="w-full min-h-[42px] px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold focus:bg-white focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 text-slate-900"
                 />
               </div>
 
@@ -300,7 +344,7 @@ export default function TimPengaduanPage() {
                   value={formData.nip}
                   onChange={(e) => setFormData({ ...formData, nip: e.target.value })}
                   placeholder="Cth: 198904202012022003"
-                  className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-400 text-slate-900"
+                  className="w-full min-h-[42px] px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold focus:bg-white focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 text-slate-900 tabular-nums"
                 />
               </div>
 
@@ -313,7 +357,7 @@ export default function TimPengaduanPage() {
                   value={formData.jabatan_dinas}
                   onChange={(e) => setFormData({ ...formData, jabatan_dinas: e.target.value })}
                   placeholder="Cth: Anggota Tim Penanganan Aduan / Analis Hukum"
-                  className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-400 text-slate-900"
+                  className="w-full min-h-[42px] px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold focus:bg-white focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 text-slate-900"
                 />
               </div>
 
@@ -326,7 +370,7 @@ export default function TimPengaduanPage() {
                   value={formData.urutan_hierarki}
                   onChange={(e) => setFormData({ ...formData, urutan_hierarki: Number(e.target.value) || 99 })}
                   placeholder="1, 2, 3..."
-                  className="w-32 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-400 text-slate-900"
+                  className="w-32 min-h-[42px] px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold focus:bg-white focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 text-slate-900 tabular-nums"
                 />
               </div>
 
@@ -334,14 +378,14 @@ export default function TimPengaduanPage() {
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="flex-1 py-3 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold uppercase tracking-wider text-xs rounded-xl transition-colors"
+                  className="flex-1 min-h-[42px] py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold uppercase tracking-wider text-xs rounded-xl transition-colors"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex-1 py-3 px-4 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white font-black uppercase tracking-wider text-xs rounded-xl shadow-md shadow-rose-200 transition-all flex items-center justify-center gap-2"
+                  className="flex-1 min-h-[42px] py-2.5 px-4 bg-orange-600 hover:bg-orange-700 disabled:opacity-50 text-white font-black uppercase tracking-wider text-xs rounded-xl shadow-sm transition-colors flex items-center justify-center gap-2"
                 >
                   {submitting ? <LottieLoader size={20} /> : <Check size={16} />}
                   <span>{editId ? 'Simpan Perubahan' : 'Tambah Personil'}</span>
