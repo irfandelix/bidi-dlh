@@ -9,6 +9,7 @@ import {
   getSectorType,
   mergePraIntoMatriks,
   sanitizePraForPublic,
+  validatePraCompleteness,
   validatePraPengawasanSubmission,
 } from '@/lib/pra-pengawasan';
 
@@ -19,6 +20,17 @@ function getSupabaseAdmin() {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!
   );
+}
+
+interface AgendaLocationRow {
+  id: number;
+  token: string;
+  nama_kegiatan?: string | null;
+  nama_pemrakarsa?: string | null;
+  kategori?: string | null;
+  alamat_lokasi?: string | null;
+  file_bap?: string | null;
+  bap_pengawasans?: Array<{ id: number; data_matriks_c?: unknown; ttd_tim?: unknown }> | { id: number; data_matriks_c?: unknown; ttd_tim?: unknown } | null;
 }
 
 export async function GET(
@@ -52,7 +64,7 @@ export async function GET(
       );
     }
 
-    const locations = data.map((row: any) => {
+    const locations = (data as AgendaLocationRow[]).map((row) => {
       const meta = extractPraPengawasanMeta(row);
       const sector = getSectorType(row.kategori);
       const template = getTemplate(row.kategori || '');
@@ -78,10 +90,10 @@ export async function GET(
       { token: cleanToken, locations },
       { headers: { 'Cache-Control': 'no-store, max-age=0' } }
     );
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('GET /api/pengawasan/mandiri/[token] error:', err);
     return NextResponse.json(
-      { error: err?.message || 'Gagal memuat data agenda pengawasan.' },
+      { error: err instanceof Error ? err.message : 'Gagal memuat data agenda pengawasan.' },
       { status: 500 }
     );
   }
@@ -107,7 +119,7 @@ export async function POST(
     const supabase = getSupabaseAdmin();
     const { data: agendaRow, error: agendaErr } = await supabase
       .from('pengawasan_lapangans')
-      .select('id, token, file_bap, bap_pengawasans(id, data_matriks_c, ttd_tim)')
+      .select('id, token, kategori, file_bap, bap_pengawasans(id, data_matriks_c, ttd_tim)')
       .eq('id', validation.pengawasan_id)
       .eq('token', cleanToken)
       .maybeSingle();
@@ -130,9 +142,17 @@ export async function POST(
       );
     }
 
+    const typedAgenda = agendaRow as AgendaLocationRow;
+    const sector = getSectorType(typedAgenda.kategori);
+    const template = getTemplate(typedAgenda.kategori || '');
+    const completenessCheck = validatePraCompleteness(validation.data, sector, template);
+    if (!completenessCheck.ok) {
+      return NextResponse.json({ error: completenessCheck.error }, { status: 400 });
+    }
+
     const mergedMatriks = mergePraIntoMatriks(meta.matriks, validation.data);
-    const existingBapList = Array.isArray((agendaRow as any).bap_pengawasans)
-      ? (agendaRow as any).bap_pengawasans
+    const existingBapList = Array.isArray(typedAgenda.bap_pengawasans)
+      ? typedAgenda.bap_pengawasans
       : [];
     const existingBap = existingBapList.length > 0 ? existingBapList[0] : null;
 
@@ -170,10 +190,10 @@ export async function POST(
       },
       { status: 200 }
     );
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('POST /api/pengawasan/mandiri/[token] error:', err);
     return NextResponse.json(
-      { error: err?.message || 'Gagal menyimpan data Pra-Pengawasan.' },
+      { error: err instanceof Error ? err.message : 'Gagal menyimpan data Pra-Pengawasan.' },
       { status: 500 }
     );
   }

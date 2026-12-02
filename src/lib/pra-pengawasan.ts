@@ -1,4 +1,4 @@
-import { PUBLIC_KEPATUHAN_MAP, type BidangKepatuhan } from './kepatuhan-public.ts';
+import { PUBLIC_KEPATUHAN_ITEMS, PUBLIC_KEPATUHAN_MAP, type BidangKepatuhan } from './kepatuhan-public.ts';
 
 export type SectorType = 'industri' | 'fasyankes' | 'perumahan' | 'toko_modern' | 'sppg' | 'umum';
 
@@ -481,6 +481,57 @@ export function validatePraPengawasanSubmission(
       status: 'menunggu_validasi',
     },
   };
+}
+
+export function validatePraCompleteness(
+  data: PraPengawasanData,
+  sector: SectorType,
+  checklistTemplate: Array<{ bab: string; items: Array<{ key: string }> }>
+): { ok: true } | { ok: false; error: string } {
+  const missingIdentity = getIdentityFieldsForSector(sector).filter(
+    (f) => !(data.identitas[f.key] || '').trim()
+  ).length;
+
+  const missingOperational = getOperationalFieldsForSector(sector).filter(
+    (f) => !(data.identitas[f.key] || '').trim()
+  ).length;
+
+  const filledChecklistKeys = new Set<string>();
+  for (const bab of data.checklist) {
+    for (const item of bab.items) {
+      if (item.status_mandiri === 'Ada' || item.status_mandiri === 'Tidak Ada' || item.status_mandiri === 'N/A') {
+        filledChecklistKeys.add(item.key);
+      }
+    }
+  }
+  const missingChecklist = checklistTemplate
+    .flatMap((b) => b.items)
+    .filter((it) => !filledChecklistKeys.has(it.key)).length;
+
+  const filledKepatuhanKeys = new Set<string>();
+  for (const entry of data.kepatuhan_bukti || []) {
+    if (entry.status === 'Ada' || entry.status === 'Tidak Ada' || entry.status === 'N/A') {
+      filledKepatuhanKeys.add(entry.key);
+    }
+  }
+  const missingKepatuhan = PUBLIC_KEPATUHAN_ITEMS.filter(
+    (it) => !filledKepatuhanKeys.has(it.key)
+  ).length;
+
+  const parts: string[] = [];
+  if (missingIdentity > 0) parts.push(`${missingIdentity} kolom Identitas & Lokasi`);
+  if (missingOperational > 0) parts.push(`${missingOperational} kolom Operasional`);
+  if (missingChecklist > 0) parts.push(`${missingChecklist} butir Pemeriksaan Lapangan`);
+  if (missingKepatuhan > 0) parts.push(`${missingKepatuhan} butir Checklist Kewajiban`);
+
+  if (parts.length > 0) {
+    return {
+      ok: false,
+      error: `Semua isian wajib dilengkapi sebelum mengirim (${parts.join(', ')} belum diisi).`,
+    };
+  }
+
+  return { ok: true };
 }
 
 export function mergePraIntoMatriks(

@@ -2,12 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   extractPraPengawasanMeta,
+  getIdentityFieldsForSector,
+  getOperationalFieldsForSector,
   getPraPublicUrl,
   mergePraIntoMatriks,
   mergeValidasiIntoMatriks,
   sanitizePraForPublic,
+  validatePraCompleteness,
   validatePraPengawasanSubmission,
 } from '../pra-pengawasan.ts';
+import { PUBLIC_KEPATUHAN_ITEMS } from '../kepatuhan-public.ts';
 
 test('getPraPublicUrl builds uppercase encoded token path', () => {
   assert.equal(
@@ -148,4 +152,74 @@ test('validatePraPengawasanSubmission and sanitizePraForPublic strip internal di
     assert.equal(sanitized?.identitas.nomor_nota_dinas, undefined);
     assert.equal(sanitized?.identitas.tim_tugas, undefined);
   }
+});
+
+test('validatePraCompleteness blocks incomplete fields/checklist and passes when all filled', () => {
+  const identityFields = getIdentityFieldsForSector('fasyankes');
+  const operationalFields = getOperationalFieldsForSector('fasyankes');
+  const fullIdentitas = Object.fromEntries(
+    [...identityFields, ...operationalFields].map((f) => [f.key, '-'])
+  );
+  const template = [
+    {
+      bab: '2. Pemeriksaan Pengelolaan Air Limbah',
+      items: [{ key: 'air_sumber', no: 'a', point: 'Sumber limbah' }],
+    },
+  ];
+
+  const partial = validatePraPengawasanSubmission({
+    pengawasan_id: 42,
+    pengisi_nama: 'Sari',
+    pengisi_jabatan: 'HSE',
+    pengisi_telepon: '08123456789',
+    identitas: fullIdentitas,
+    dokumen_izin: [],
+    checklist: [],
+    kepatuhan_bukti: [],
+  });
+  assert.equal(partial.ok, true);
+  if (!partial.ok) return;
+
+  const failRes = validatePraCompleteness(partial.data, 'fasyankes', template);
+  assert.equal(failRes.ok, false);
+  if (!failRes.ok) {
+    assert.match(failRes.error, /Pemeriksaan Lapangan/);
+    assert.match(failRes.error, /Checklist Kewajiban/);
+  }
+
+  const complete = validatePraPengawasanSubmission({
+    pengawasan_id: 42,
+    pengisi_nama: 'Sari',
+    pengisi_jabatan: 'HSE',
+    pengisi_telepon: '08123456789',
+    identitas: fullIdentitas,
+    dokumen_izin: [],
+    checklist: [
+      {
+        bab: '2. Pemeriksaan Pengelolaan Air Limbah',
+        items: [
+          {
+            key: 'air_sumber',
+            no: 'a',
+            point: 'Sumber limbah',
+            status_mandiri: 'Ada',
+            kondisi: '',
+            keterangan: 'Berfungsi',
+          },
+        ],
+      },
+    ],
+    kepatuhan_bukti: PUBLIC_KEPATUHAN_ITEMS.map((item) => ({
+      key: item.key,
+      status: 'N/A',
+      catatan: '',
+      bukti_url: '',
+      bukti_nama: '',
+    })),
+  });
+  assert.equal(complete.ok, true);
+  if (!complete.ok) return;
+
+  const okRes = validatePraCompleteness(complete.data, 'fasyankes', template);
+  assert.equal(okRes.ok, true);
 });
