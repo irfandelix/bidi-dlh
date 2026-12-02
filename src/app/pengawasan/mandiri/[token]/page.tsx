@@ -951,7 +951,9 @@ export default function PraPengawasanMandiriPage({
                   <div className="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between gap-2 flex-wrap">
                     <div className="flex items-center gap-2 min-w-0">
                       <ClipboardCheck size={17} className="shrink-0" aria-hidden="true" />
-                      <h2 className="text-sm font-bold tracking-tight break-words">{bab.bab}</h2>
+                      <h2 className="text-sm font-bold tracking-tight break-words">
+                        {bab.bab.replace(/^\d+\.\s*/, '')}
+                      </h2>
                     </div>
                     <span className="text-xs font-semibold text-slate-200 tabular-nums shrink-0">
                       {babFilled}/{bab.items.length} terisi
@@ -995,47 +997,25 @@ export default function PraPengawasanMandiriPage({
                           })}
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          <div>
-                            <label
-                              htmlFor={`cond-${item.key}`}
-                              className="block text-xs font-bold text-slate-700 mb-1"
-                            >
-                              Uraian Kondisi Lapangan
-                            </label>
-                            <textarea
-                              id={`cond-${item.key}`}
-                              rows={2}
-                              disabled={currentLoc.is_final_bap}
-                              value={item.kondisi}
-                              onChange={(e) => {
-                                const itemIdx = bab.items.findIndex((x) => x.key === item.key);
-                                updateChecklistItem(babIdx, itemIdx, { kondisi: e.target.value });
-                              }}
-                              placeholder="Jelaskan kondisi aktual saat ini..."
-                              className="w-full px-3 py-2 text-xs font-medium text-slate-900 placeholder:text-slate-600 bg-white border border-slate-500 rounded-xl focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15 disabled:bg-slate-100"
-                            />
-                          </div>
-                          <div>
-                            <label
-                              htmlFor={`ket-${item.key}`}
-                              className="block text-xs font-bold text-slate-700 mb-1"
-                            >
-                              Keterangan Tambahan / Nomor Dokumen
-                            </label>
-                            <textarea
-                              id={`ket-${item.key}`}
-                              rows={2}
-                              disabled={currentLoc.is_final_bap}
-                              value={item.keterangan}
-                              onChange={(e) => {
-                                const itemIdx = bab.items.findIndex((x) => x.key === item.key);
-                                updateChecklistItem(babIdx, itemIdx, { keterangan: e.target.value });
-                              }}
-                              placeholder="Catatan pendukung (opsional)..."
-                              className="w-full px-3 py-2 text-xs font-medium text-slate-900 placeholder:text-slate-600 bg-white border border-slate-500 rounded-xl focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15 disabled:bg-slate-100"
-                            />
-                          </div>
+                        <div>
+                          <label
+                            htmlFor={`ket-${item.key}`}
+                            className="block text-xs font-bold text-slate-700 mb-1"
+                          >
+                            Keterangan
+                          </label>
+                          <textarea
+                            id={`ket-${item.key}`}
+                            rows={2}
+                            disabled={currentLoc.is_final_bap}
+                            value={item.keterangan}
+                            onChange={(e) => {
+                              const itemIdx = bab.items.findIndex((x) => x.key === item.key);
+                              updateChecklistItem(babIdx, itemIdx, { keterangan: e.target.value });
+                            }}
+                            placeholder="Tambahkan keterangan pendukung (opsional)..."
+                            className="w-full px-3 py-2 text-xs font-medium text-slate-900 placeholder:text-slate-600 bg-white border border-slate-500 rounded-xl focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15 disabled:bg-slate-100"
+                          />
                         </div>
                       </div>
                     ))}
