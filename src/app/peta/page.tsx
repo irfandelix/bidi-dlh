@@ -688,11 +688,11 @@ export default function PetaSebaranPage() {
               <span className="text-xs font-bold text-slate-500 block mb-1">
                 Sumber Modul
               </span>
-              <div className="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl">
+              <div className="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
                 <button
                   type="button"
                   onClick={() => setKategoriFilter('semua')}
-                  className={`py-2 px-1.5 min-h-[38px] rounded-lg text-xs font-bold tabular-nums transition-colors ${
+                  className={`py-2 px-2 min-h-[38px] rounded-lg text-xs font-bold tabular-nums transition-colors ${
                     kategoriFilter === 'semua' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -701,29 +701,29 @@ export default function PetaSebaranPage() {
                 <button
                   type="button"
                   onClick={() => setKategoriFilter('pengawasan')}
-                  className={`py-2 px-1.5 min-h-[38px] rounded-lg text-xs font-bold tabular-nums transition-colors ${
+                  className={`py-2 px-2 min-h-[38px] rounded-lg text-xs font-bold tabular-nums transition-colors ${
                     kategoriFilter === 'pengawasan' ? 'bg-sky-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  Was ({metrics.pengawasan})
+                  Pengawasan ({metrics.pengawasan})
                 </button>
                 <button
                   type="button"
                   onClick={() => setKategoriFilter('perizinan')}
-                  className={`py-2 px-1.5 min-h-[38px] rounded-lg text-xs font-bold tabular-nums transition-colors ${
+                  className={`py-2 px-2 min-h-[38px] rounded-lg text-xs font-bold tabular-nums transition-colors ${
                     kategoriFilter === 'perizinan' ? 'bg-teal-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  Izin ({metrics.perizinan})
+                  Perizinan ({metrics.perizinan})
                 </button>
                 <button
                   type="button"
                   onClick={() => setKategoriFilter('pengaduan')}
-                  className={`py-2 px-1.5 min-h-[38px] rounded-lg text-xs font-bold tabular-nums transition-colors ${
+                  className={`py-2 px-2 min-h-[38px] rounded-lg text-xs font-bold tabular-nums transition-colors ${
                     kategoriFilter === 'pengaduan' ? 'bg-orange-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  Aduan ({metrics.pengaduan})
+                  Pengaduan ({metrics.pengaduan})
                 </button>
               </div>
             </div>
