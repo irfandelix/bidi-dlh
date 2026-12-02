@@ -837,7 +837,7 @@ export default function DaftarPerizinanPage() {
                         </span>
                       </td>
                       <td className="px-5 py-4">
-                        <p className="font-semibold text-slate-900 text-sm leading-snug">{d.nama_kegiatan}</p>
+                        <p className="font-semibold text-slate-900 text-sm leading-snug uppercase">{d.nama_kegiatan}</p>
                         <p className="text-xs font-medium text-slate-500 mt-0.5">{d.jenis_dokumen}</p>
                       </td>
                       <td className="px-5 py-4 font-medium text-slate-700 text-sm">
