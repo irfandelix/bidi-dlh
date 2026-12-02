@@ -6,13 +6,16 @@ import {
   Building2,
   CheckCircle2,
   ClipboardCheck,
+  ExternalLink,
   FileCheck2,
   Loader2,
   Lock,
   MapPin,
   Plus,
   Send,
+  ShieldCheck,
   Trash2,
+  Upload,
   Wrench,
 } from 'lucide-react';
 import { DEFAULT_PERMIT_OPTIONS } from '@/lib/checklist-perizinan';
@@ -49,6 +52,22 @@ interface ChecklistFormBab {
   items: ChecklistFormItem[];
 }
 
+interface KepatuhanCatalogItem {
+  key: string;
+  bidang: string;
+  bidang_label: string;
+  pertanyaan: string;
+  bukti_diminta: string;
+}
+
+interface KepatuhanValue {
+  key: string;
+  status: 'Ada' | 'Tidak Ada' | 'N/A' | '';
+  catatan: string;
+  bukti_url: string;
+  bukti_nama: string;
+}
+
 interface LocationPayload {
   id: number;
   token: string;
@@ -63,6 +82,7 @@ interface LocationPayload {
   identity_fields: FieldDef[];
   operational_fields: FieldDef[];
   checklist_template: ChecklistTemplateBab[];
+  kepatuhan_catalog?: KepatuhanCatalogItem[];
 }
 
 export default function PraPengawasanMandiriPage({
@@ -88,6 +108,9 @@ export default function PraPengawasanMandiriPage({
   const [dokumenList, setDokumenList] = useState<string[]>([]);
   const [customDokumen, setCustomDokumen] = useState('');
   const [checklistState, setChecklistState] = useState<ChecklistFormBab[]>([]);
+  const [kepatuhanState, setKepatuhanState] = useState<Record<string, KepatuhanValue>>({});
+  const [activeBidang, setActiveBidang] = useState<string>('dokumen');
+  const [uploadingKey, setUploadingKey] = useState<string | null>(null);
 
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
@@ -143,6 +166,21 @@ export default function PraPengawasanMandiriPage({
       };
     });
     setChecklistState(mappedChecklist);
+
+    const savedKepatuhan = Array.isArray(pra?.kepatuhan_bukti) ? pra.kepatuhan_bukti : [];
+    const nextKepatuhan: Record<string, KepatuhanValue> = {};
+    (loc.kepatuhan_catalog || []).forEach((item) => {
+      const found = savedKepatuhan.find((s: any) => s.key === item.key);
+      nextKepatuhan[item.key] = {
+        key: item.key,
+        status: found?.status || '',
+        catatan: found?.catatan || '',
+        bukti_url: found?.bukti_url || '',
+        bukti_nama: found?.bukti_nama || '',
+      };
+    });
+    setKepatuhanState(nextKepatuhan);
+    setActiveBidang('dokumen');
   };
 
   useEffect(() => {
@@ -261,6 +299,9 @@ export default function PraPengawasanMandiriPage({
           identitas: identitasValues,
           dokumen_izin: dokumenList,
           checklist: checklistState,
+          kepatuhan_bukti: Object.values(kepatuhanState).filter(
+            (v) => v.status || v.bukti_url || v.catatan
+          ),
         }),
       });
       const json = await res.json().catch(() => ({}));
@@ -779,7 +820,243 @@ export default function PraPengawasanMandiriPage({
             ))}
           </section>
 
-          {/* 6. CATATAN TAMBAHAN & KIRIM */}
+          {/* 6. KELENGKAPAN DOKUMEN & KEWAJIBAN LINGKUNGAN + UNGGAH BUKTI */}
+          {(currentLoc.kepatuhan_catalog || []).length > 0 && (() => {
+            const catalog = currentLoc.kepatuhan_catalog || [];
+            const bidangOrder: Array<{ id: string; label: string }> = [];
+            catalog.forEach((item) => {
+              if (!bidangOrder.some((b) => b.id === item.bidang)) {
+                bidangOrder.push({ id: item.bidang, label: item.bidang_label });
+              }
+            });
+            const visibleItems = catalog.filter((item) => item.bidang === activeBidang);
+
+            const handleUploadEvidence = async (itemKey: string, file: File) => {
+              setUploadingKey(itemKey);
+              setSubmitError('');
+              try {
+                const fd = new FormData();
+                fd.append('file', file);
+                fd.append('itemKey', itemKey);
+                const res = await fetch(`/api/pengawasan/mandiri/${encodeURIComponent(cleanToken)}/upload`, {
+                  method: 'POST',
+                  body: fd,
+                });
+                const json = await res.json().catch(() => ({}));
+                if (!res.ok || !json.url) {
+                  throw new Error(json.error || 'Gagal mengunggah bukti.');
+                }
+                setKepatuhanState((prev) => ({
+                  ...prev,
+                  [itemKey]: {
+                    ...(prev[itemKey] || { key: itemKey, status: 'Ada', catatan: '', bukti_url: '', bukti_nama: '' }),
+                    status: prev[itemKey]?.status === 'Tidak Ada' ? 'Ada' : (prev[itemKey]?.status || 'Ada'),
+                    bukti_url: json.url,
+                    bukti_nama: json.name || file.name,
+                  },
+                }));
+              } catch (err: any) {
+                setSubmitError(err?.message || 'Gagal mengunggah file bukti.');
+              } finally {
+                setUploadingKey(null);
+              }
+            };
+
+            const markAllBidangNA = () => {
+              setKepatuhanState((prev) => {
+                const next = { ...prev };
+                visibleItems.forEach((item) => {
+                  const cur = next[item.key] || { key: item.key, status: '', catatan: '', bukti_url: '', bukti_nama: '' };
+                  next[item.key] = { ...cur, status: 'N/A' };
+                });
+                return next;
+              });
+            };
+
+            return (
+              <section className="bg-white border-2 border-slate-300 rounded-2xl p-5 shadow-sm space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck size={18} className="text-teal-800 shrink-0" aria-hidden="true" />
+                    <div>
+                      <h2 className="text-base font-black text-slate-900">
+                        6. Checklist Pemenuhan Kewajiban &amp; Unggah Bukti
+                      </h2>
+                      <p className="text-xs text-slate-600">
+                        Pilih status ketersediaan setiap butir dan unggah file/foto bukti pendukung (PDF/JPG/PNG, maks 10 MB).
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Tab Bidang */}
+                <div className="flex flex-wrap gap-2">
+                  {bidangOrder.map((b) => {
+                    const itemsInBidang = catalog.filter((it) => it.bidang === b.id);
+                    const filledCount = itemsInBidang.filter((it) => kepatuhanState[it.key]?.status).length;
+                    const active = activeBidang === b.id;
+                    return (
+                      <button
+                        key={b.id}
+                        type="button"
+                        onClick={() => setActiveBidang(b.id)}
+                        className={`px-3 py-2 rounded-xl border-2 text-xs font-bold transition-colors ${
+                          active
+                            ? 'bg-slate-900 border-slate-900 text-white'
+                            : 'bg-slate-50 border-slate-300 text-slate-800 hover:bg-slate-100'
+                        }`}
+                      >
+                        {b.label} ({filledCount}/{itemsInBidang.length})
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {!currentLoc.is_final_bap && (
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={markAllBidangNA}
+                      className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-bold text-slate-700"
+                    >
+                      Tandai Semua di Bidang Ini N/A (Tidak Wajib)
+                    </button>
+                  </div>
+                )}
+
+                <div className="divide-y divide-slate-200 space-y-4">
+                  {visibleItems.map((item, idx) => {
+                    const val = kepatuhanState[item.key] || {
+                      key: item.key,
+                      status: '',
+                      catatan: '',
+                      bukti_url: '',
+                      bukti_nama: '',
+                    };
+                    const isUploading = uploadingKey === item.key;
+
+                    return (
+                      <div key={item.key} className={idx > 0 ? 'pt-4' : ''}>
+                        <p className="text-sm font-black text-slate-900 leading-snug">
+                          {idx + 1}. {item.pertanyaan}
+                        </p>
+                        <p className="text-xs font-semibold text-teal-800 mt-1">
+                          Bukti diminta: {item.bukti_diminta}
+                        </p>
+
+                        <div className="flex flex-wrap items-center gap-2 mt-2.5">
+                          {(['Ada', 'Tidak Ada', 'N/A'] as const).map((opt) => {
+                            const selected = val.status === opt;
+                            return (
+                              <button
+                                key={opt}
+                                type="button"
+                                disabled={currentLoc.is_final_bap}
+                                onClick={() =>
+                                  setKepatuhanState((prev) => ({
+                                    ...prev,
+                                    [item.key]: { ...val, status: opt },
+                                  }))
+                                }
+                                className={`min-h-10 px-3.5 py-1.5 rounded-xl border-2 text-xs font-bold transition-colors ${
+                                  selected
+                                    ? opt === 'Ada'
+                                      ? 'bg-emerald-50 border-emerald-700 text-emerald-950'
+                                      : opt === 'Tidak Ada'
+                                        ? 'bg-red-50 border-red-700 text-red-950'
+                                        : 'bg-amber-50 border-amber-700 text-amber-950'
+                                    : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+                                }`}
+                              >
+                                {opt}
+                              </button>
+                            );
+                          })}
+
+                          {!currentLoc.is_final_bap && val.status !== 'N/A' && (
+                            <label className="min-h-10 px-3.5 py-1.5 rounded-xl border-2 border-dashed border-sky-600 bg-sky-50 hover:bg-sky-100 text-sky-900 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+                              {isUploading ? (
+                                <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+                              ) : (
+                                <Upload size={14} aria-hidden="true" />
+                              )}
+                              <span>
+                                {isUploading
+                                  ? 'Mengunggah...'
+                                  : val.bukti_url
+                                    ? 'Ganti File Bukti'
+                                    : 'Upload Bukti (PDF/Foto)'}
+                              </span>
+                              <input
+                                type="file"
+                                accept="image/*,application/pdf"
+                                className="sr-only"
+                                disabled={isUploading}
+                                onChange={(e) => {
+                                  const f = e.target.files?.[0];
+                                  if (f) handleUploadEvidence(item.key, f);
+                                  e.target.value = '';
+                                }}
+                              />
+                            </label>
+                          )}
+                        </div>
+
+                        {val.bukti_url && (
+                          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-300 text-xs">
+                            <span className="font-bold text-emerald-950 truncate">
+                              File terunggah: {val.bukti_nama || 'Bukti Pendukung'}
+                            </span>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <a
+                                href={val.bukti_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-black text-emerald-800 hover:underline inline-flex items-center gap-1"
+                              >
+                                <span>Lihat</span>
+                                <ExternalLink size={12} aria-hidden="true" />
+                              </a>
+                              {!currentLoc.is_final_bap && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setKepatuhanState((prev) => ({
+                                      ...prev,
+                                      [item.key]: { ...val, bukti_url: '', bukti_nama: '' },
+                                    }))
+                                  }
+                                  className="text-red-700 font-bold hover:underline"
+                                >
+                                  Hapus
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        )}
+
+                        <input
+                          type="text"
+                          disabled={currentLoc.is_final_bap}
+                          value={val.catatan}
+                          onChange={(e) =>
+                            setKepatuhanState((prev) => ({
+                              ...prev,
+                              [item.key]: { ...val, catatan: e.target.value },
+                            }))
+                          }
+                          placeholder="Catatan singkat pemenuhan butir ini (opsional)..."
+                          className="mt-2 w-full px-3 py-2 text-xs font-semibold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl focus:border-teal-700 disabled:bg-slate-100"
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })()}
+
+          {/* 7. CATATAN TAMBAHAN & KIRIM */}
           <section className="bg-white border-2 border-slate-300 rounded-2xl p-5 shadow-sm space-y-3.5">
             <label htmlFor="pra-catatan" className="block text-sm font-black text-slate-900">
               Catatan Tambahan dari Perusahaan / Fasyankes (Opsional)

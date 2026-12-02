@@ -1,4 +1,16 @@
+import { PUBLIC_KEPATUHAN_MAP, type BidangKepatuhan } from './kepatuhan-public.ts';
+
 export type SectorType = 'industri' | 'fasyankes' | 'perumahan' | 'toko_modern' | 'sppg' | 'umum';
+
+export interface PraKepatuhanEntry {
+  key: string;
+  bidang: BidangKepatuhan;
+  label: string;
+  status: 'Ada' | 'Tidak Ada' | 'N/A' | '';
+  catatan: string;
+  bukti_url: string;
+  bukti_nama: string;
+}
 
 export interface PraFieldDef {
   key: string;
@@ -33,6 +45,7 @@ export interface PraPengawasanData {
   identitas: Record<string, string>;
   dokumen_izin: string[];
   checklist: PraChecklistBabInput[];
+  kepatuhan_bukti: PraKepatuhanEntry[];
   status: 'menunggu_validasi' | 'sudah_divalidasi';
 }
 
@@ -332,6 +345,9 @@ export function sanitizePraForPublic(pra: PraPengawasanData | null): PraPengawas
     identitas: cleanStringRecord(pra.identitas),
     dokumen_izin: Array.isArray(pra.dokumen_izin) ? pra.dokumen_izin : [],
     checklist: Array.isArray(pra.checklist) ? pra.checklist : [],
+    kepatuhan_bukti: Array.isArray(pra.kepatuhan_bukti)
+      ? pra.kepatuhan_bukti.filter((item) => item && PUBLIC_KEPATUHAN_MAP.has(item.key))
+      : [],
     status: pra.status === 'sudah_divalidasi' ? 'sudah_divalidasi' : 'menunggu_validasi',
   };
 }
@@ -417,6 +433,36 @@ export function validatePraPengawasanSubmission(
     }
   }
 
+  const kepatuhanBukti: PraKepatuhanEntry[] = [];
+  if (Array.isArray(body.kepatuhan_bukti)) {
+    for (const rawItem of body.kepatuhan_bukti) {
+      if (!rawItem || typeof rawItem !== 'object') continue;
+      const obj = rawItem as Record<string, unknown>;
+      const key = typeof obj.key === 'string' ? obj.key.trim() : '';
+      const def = PUBLIC_KEPATUHAN_MAP.get(key);
+      if (!def) continue;
+      const rawStatus = typeof obj.status === 'string' ? obj.status.trim() : '';
+      const status: PraKepatuhanEntry['status'] =
+        rawStatus === 'Ada' || rawStatus === 'Tidak Ada' || rawStatus === 'N/A' ? rawStatus : '';
+      const rawUrl = typeof obj.bukti_url === 'string' ? obj.bukti_url.trim() : '';
+      const safeUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl.slice(0, 1000) : '';
+      const buktiNama = typeof obj.bukti_nama === 'string' ? obj.bukti_nama.trim().slice(0, 200) : '';
+      const catatan = typeof obj.catatan === 'string' ? obj.catatan.trim().slice(0, 1000) : '';
+
+      if (status || safeUrl || catatan) {
+        kepatuhanBukti.push({
+          key,
+          bidang: def.bidang,
+          label: def.pertanyaan,
+          status,
+          catatan,
+          bukti_url: safeUrl,
+          bukti_nama: buktiNama,
+        });
+      }
+    }
+  }
+
   return {
     ok: true,
     pengawasan_id: pengawasanId,
@@ -431,6 +477,7 @@ export function validatePraPengawasanSubmission(
       identitas,
       dokumen_izin: dokumenIzin,
       checklist,
+      kepatuhan_bukti: kepatuhanBukti,
       status: 'menunggu_validasi',
     },
   };

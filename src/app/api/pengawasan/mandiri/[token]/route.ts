@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { getTemplate } from '@/app/pengawasan/ba/isi/[id]/templates';
+import { PUBLIC_KEPATUHAN_ITEMS } from '@/lib/kepatuhan-public';
 import {
   extractPraPengawasanMeta,
   getIdentityFieldsForSector,
@@ -69,6 +70,7 @@ export async function GET(
         identity_fields: getIdentityFieldsForSector(sector),
         operational_fields: getOperationalFieldsForSector(sector),
         checklist_template: template,
+        kepatuhan_catalog: PUBLIC_KEPATUHAN_ITEMS,
       };
     });
 

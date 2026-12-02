@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
 import PengawasanSubNav from '@/components/PengawasanSubNav';
+import DendaCalculatorModal from '@/components/DendaCalculatorModal';
 import { appAlert } from '@/components/AppDialogProvider';
 
 export default function DaftarAgenda() {
@@ -24,6 +25,7 @@ export default function DaftarAgenda() {
   
   // Modals state
   const [selectedAgenda, setSelectedAgenda] = useState<any | null>(null);
+  const [dendaTarget, setDendaTarget] = useState<{ id: number; title: string } | null>(null);
   const [agendaToDelete, setAgendaToDelete] = useState<any | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -805,7 +807,20 @@ export default function DaftarAgenda() {
             </div>
 
             {/* Modal Actions */}
-            <div className="flex flex-col sm:flex-row items-center justify-end gap-2 pt-4 border-t border-slate-100">
+            <div className="flex flex-wrap items-center justify-end gap-2 pt-4 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() =>
+                  setDendaTarget({
+                    id: selectedAgenda.id,
+                    title: selectedAgenda.nama_kegiatan || selectedAgenda.nama_pemrakarsa || '',
+                  })
+                }
+                className="w-full sm:w-auto px-4 py-2.5 min-h-[42px] bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <span>Hitung Denda (Passcode)</span>
+              </button>
+
               <Link
                 href={`/pengawasan/token?token=${selectedAgenda.token}`}
                 target="_blank"
@@ -877,6 +892,12 @@ export default function DaftarAgenda() {
           </div>
         </div>
       )}
+
+      <DendaCalculatorModal
+        pengawasanId={dendaTarget?.id ?? null}
+        title={dendaTarget?.title}
+        onClose={() => setDendaTarget(null)}
+      />
 
     </div>
   );

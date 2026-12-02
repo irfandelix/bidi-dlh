@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
 import PengawasanSubNav from '@/components/PengawasanSubNav';
+import DendaCalculatorModal from '@/components/DendaCalculatorModal';
 import { appAlert } from '@/components/AppDialogProvider';
 
 export default function PengawasanHubPage() {
@@ -39,8 +40,9 @@ export default function PengawasanHubPage() {
   const [copiedToken, setCopiedToken] = useState<string | null>(null);
   const [copiedMandiri, setCopiedMandiri] = useState<string | null>(null);
 
-  // Detail Modal State
+  // Detail & Denda Modal States
   const [selectedDetail, setSelectedDetail] = useState<any | null>(null);
+  const [dendaTarget, setDendaTarget] = useState<{ id: number; title: string } | null>(null);
 
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
@@ -856,13 +858,26 @@ export default function PengawasanHubPage() {
               )}
             </div>
 
-            <div className="p-4 border-t border-slate-200 flex items-center justify-end gap-2 bg-slate-50">
+            <div className="p-4 border-t border-slate-200 flex flex-wrap items-center justify-end gap-2 bg-slate-50">
               <button
                 type="button"
                 onClick={() => setSelectedDetail(null)}
-                className="px-5 min-h-[42px] bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold rounded-xl text-xs transition-colors"
+                className="px-4 min-h-[42px] bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold rounded-xl text-xs transition-colors"
               >
                 Tutup
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setDendaTarget({
+                    id: selectedDetail.id,
+                    title: selectedDetail.nama_kegiatan || selectedDetail.nama_pemrakarsa || '',
+                  });
+                }}
+                className="px-4 min-h-[42px] bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-xs transition-colors inline-flex items-center gap-1.5"
+              >
+                <span>Hitung Denda (Passcode)</span>
               </button>
 
               {isBapDone(selectedDetail) ? (
@@ -886,6 +901,12 @@ export default function PengawasanHubPage() {
           </div>
         </div>
       )}
+
+      <DendaCalculatorModal
+        pengawasanId={dendaTarget?.id ?? null}
+        title={dendaTarget?.title}
+        onClose={() => setDendaTarget(null)}
+      />
 
     </div>
   );
