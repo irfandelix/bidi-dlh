@@ -37,6 +37,7 @@ export default function PengawasanHubPage() {
   const [statusFilter, setStatusFilter] = useState<'semua' | 'agenda' | 'hari_ini' | 'selesai'>('semua');
   const [categoryFilter, setCategoryFilter] = useState('Semua');
   const [copiedToken, setCopiedToken] = useState<string | null>(null);
+  const [copiedMandiri, setCopiedMandiri] = useState<string | null>(null);
 
   // Detail Modal State
   const [selectedDetail, setSelectedDetail] = useState<any | null>(null);
@@ -73,6 +74,12 @@ export default function PengawasanHubPage() {
     return () => window.removeEventListener('keydown', onKey);
   }, [selectedDetail]);
 
+  const isBapDone = (item: any) => {
+    const hasRow = Array.isArray(item.bap_pengawasans) && item.bap_pengawasans.length > 0;
+    if (!hasRow) return false;
+    return item.pra_pengawasan_status !== 'menunggu_validasi';
+  };
+
   // Summary Metrics
   const metrics = useMemo(() => {
     const today = new Date().toISOString().split('T')[0];
@@ -83,7 +90,7 @@ export default function PengawasanHubPage() {
     let selesai = 0;
 
     data.forEach(item => {
-      const hasBap = Array.isArray(item.bap_pengawasans) && item.bap_pengawasans.length > 0;
+      const hasBap = isBapDone(item);
       const visitDate = (item.tanggal_kunjungan || '').split('T')[0];
 
       if (hasBap) {
@@ -121,7 +128,7 @@ export default function PengawasanHubPage() {
     const today = new Date().toISOString().split('T')[0];
 
     return data.filter(item => {
-      const hasBap = Array.isArray(item.bap_pengawasans) && item.bap_pengawasans.length > 0;
+      const hasBap = isBapDone(item);
       const visitDate = (item.tanggal_kunjungan || '').split('T')[0];
 
       // 1. Status Filter
@@ -178,14 +185,21 @@ export default function PengawasanHubPage() {
 
   const totalPages = Math.ceil(filteredData.length / pageSize) || 1;
 
-  // Copy Token or Form Link
+  // Copy Token
   const handleCopyLink = (token: string) => {
     if (!token) return;
-    const origin = typeof window !== 'undefined' ? window.location.origin : '';
-    const link = `${origin}/pengawasan/token?token=${token}`;
-    navigator.clipboard.writeText(link);
+    navigator.clipboard.writeText(token);
     setCopiedToken(token);
     setTimeout(() => setCopiedToken(null), 2500);
+  };
+
+  // Copy Link Pengisian Mandiri Perusahaan
+  const handleCopyMandiriLink = (token: string) => {
+    if (!token) return;
+    const url = `${window.location.origin}/pengawasan/mandiri/${token}`;
+    navigator.clipboard.writeText(url);
+    setCopiedMandiri(token);
+    setTimeout(() => setCopiedMandiri(null), 2500);
   };
 
   // Export to Excel (.xlsx) dengan Kop DLH Resmi
@@ -218,7 +232,7 @@ export default function PengawasanHubPage() {
     ];
 
     const rows = filteredData.map((item, index) => {
-      const hasBap = Array.isArray(item.bap_pengawasans) && item.bap_pengawasans.length > 0;
+      const hasBap = isBapDone(item);
       return [
         index + 1,
         `"${item.token || '-'}"`,
@@ -510,9 +524,11 @@ export default function PengawasanHubPage() {
                 </tr>
               ) : (
                 paginatedData.map((item, index) => {
-                  const hasBap = Array.isArray(item.bap_pengawasans) && item.bap_pengawasans.length > 0;
+                  const hasBap = isBapDone(item);
+                  const praTerisi = item.pra_pengawasan_status === 'menunggu_validasi';
                   const urgency = getUrgency(item.tanggal_kunjungan);
                   const isCopied = copiedToken === item.token;
+                  const isMandiriCopied = copiedMandiri === item.token;
 
                   return (
                     <tr key={item.id} className="hover:bg-slate-50/50 transition-colors">
@@ -561,21 +577,32 @@ export default function PengawasanHubPage() {
                         </p>
                       </td>
 
-                      {/* Token BIDIDLH.apk */}
+                      {/* Token & Link Mandiri */}
                       <td className="px-5 py-4 text-center">
                         {item.token ? (
-                          <div className="inline-flex items-center gap-1 px-2.5 py-1 bg-slate-100 border border-slate-200 rounded-lg">
-                            <span className="font-mono text-xs font-black text-slate-800">
-                              {item.token}
-                            </span>
+                          <div className="inline-flex flex-col items-center gap-1.5">
+                            <div className="inline-flex items-center gap-1 px-2.5 py-1 bg-slate-100 border border-slate-200 rounded-lg">
+                              <span className="font-mono text-xs font-black text-slate-800">
+                                {item.token}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => handleCopyLink(item.token)}
+                                className="w-8 h-8 inline-flex items-center justify-center hover:bg-white rounded-md transition-colors text-slate-500 hover:text-sky-700"
+                                title="Salin Kode Token"
+                                aria-label="Salin kode token"
+                              >
+                                {isCopied ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
+                              </button>
+                            </div>
                             <button
                               type="button"
-                              onClick={() => handleCopyLink(item.token)}
-                              className="w-9 h-9 inline-flex items-center justify-center hover:bg-white rounded-md transition-colors text-slate-500 hover:text-sky-700"
-                              title="Salin Tautan Token Form"
-                              aria-label="Salin tautan token"
+                              onClick={() => handleCopyMandiriLink(item.token)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-lg text-[11px] font-black transition-colors whitespace-nowrap"
+                              title={`Salin link form perusahaan: /pengawasan/mandiri/${item.token}`}
                             >
-                              {isCopied ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
+                              {isMandiriCopied ? <Check size={12} /> : <Copy size={12} />}
+                              <span>{isMandiriCopied ? 'Link Tersalin!' : 'Copy Link Mandiri'}</span>
                             </button>
                           </div>
                         ) : (
@@ -589,6 +616,11 @@ export default function PengawasanHubPage() {
                           <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-black rounded-lg">
                             <CheckCircle2 size={13} className="text-emerald-600" />
                             <span>BAP Selesai</span>
+                          </span>
+                        ) : praTerisi ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 text-amber-900 border border-amber-300 text-xs font-black rounded-lg">
+                            <Clock size={13} className="text-amber-600" />
+                            <span>Pra Terisi · Validasi</span>
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-50 text-blue-800 border border-blue-200 text-xs font-black rounded-lg">
@@ -775,23 +807,54 @@ export default function PengawasanHubPage() {
               </div>
 
               {selectedDetail.token && (
-                <div className="bg-emerald-50/70 p-4 rounded-xl border border-emerald-200 flex items-center justify-between gap-3">
-                  <div>
-                    <span className="text-xs font-bold text-emerald-900 block">
-                      Token Akses BIDIDLH.apk / Form Mobile
-                    </span>
-                    <span className="font-mono text-base font-black text-slate-900 mt-0.5 block">
-                      {selectedDetail.token}
-                    </span>
+                <div className="space-y-3">
+                  <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
+                    <div>
+                      <span className="text-xs font-bold text-slate-700 block">
+                        Token Akses BIDIDLH.apk
+                      </span>
+                      <span className="font-mono text-base font-black text-slate-900 mt-0.5 block">
+                        {selectedDetail.token}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyLink(selectedDetail.token)}
+                      className="px-3.5 min-h-[42px] bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold transition-colors inline-flex items-center gap-1.5 shrink-0"
+                    >
+                      {copiedToken === selectedDetail.token ? <Check size={14} /> : <Copy size={14} />}
+                      <span>{copiedToken === selectedDetail.token ? 'Token Disalin' : 'Salin Token'}</span>
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleCopyLink(selectedDetail.token)}
-                    className="px-3.5 min-h-[42px] bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-colors inline-flex items-center gap-1.5 shrink-0"
-                  >
-                    {copiedToken === selectedDetail.token ? <Check size={14} /> : <Copy size={14} />}
-                    <span>{copiedToken === selectedDetail.token ? 'Tersalin' : 'Salin Tautan'}</span>
-                  </button>
+
+                  <div className="bg-emerald-50/80 p-4 rounded-xl border border-emerald-300 space-y-2.5">
+                    <div>
+                      <span className="text-xs font-black text-emerald-950 block">
+                        Link Pengisian Mandiri Perusahaan / Fasyankes (Tanpa Data Dinas)
+                      </span>
+                      <span className="font-mono text-xs font-bold text-emerald-900 break-all block mt-1 bg-white px-2.5 py-2 rounded-lg border border-emerald-200">
+                        {`${typeof window !== 'undefined' ? window.location.origin : 'https://bididlh.vercel.app'}/pengawasan/mandiri/${selectedDetail.token}`}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleCopyMandiriLink(selectedDetail.token)}
+                        className="px-4 min-h-[40px] bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold transition-colors inline-flex items-center gap-1.5"
+                      >
+                        {copiedMandiri === selectedDetail.token ? <Check size={14} /> : <Copy size={14} />}
+                        <span>{copiedMandiri === selectedDetail.token ? 'Link Mandiri Disalin!' : 'Copy Link Mandiri'}</span>
+                      </button>
+                      <Link
+                        href={`/pengawasan/mandiri/${selectedDetail.token}`}
+                        target="_blank"
+                        className="px-4 min-h-[40px] bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-400 rounded-xl text-xs font-bold transition-colors inline-flex items-center gap-1.5"
+                      >
+                        <span>Buka Form Mandiri</span>
+                        <ExternalLink size={13} />
+                      </Link>
+                    </div>
+                  </div>
                 </div>
               )}
             </div>
@@ -805,7 +868,7 @@ export default function PengawasanHubPage() {
                 Tutup
               </button>
 
-              {Array.isArray(selectedDetail.bap_pengawasans) && selectedDetail.bap_pengawasans.length > 0 ? (
+              {isBapDone(selectedDetail) ? (
                 <Link
                   href="/pengawasan/arsip"
                   className="px-5 min-h-[42px] bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition-colors inline-flex items-center gap-1.5"

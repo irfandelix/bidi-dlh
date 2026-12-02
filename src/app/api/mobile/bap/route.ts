@@ -1,5 +1,10 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import {
+  extractPraPengawasanMeta,
+  mergeValidasiIntoMatriks,
+  safeParseJson,
+} from '@/lib/pra-pengawasan';
 
 const getSupabaseAdmin = () => {
   return createClient(
@@ -23,17 +28,37 @@ export async function GET(request: Request) {
     }
 
     const supabase = getSupabaseAdmin();
-    const { data, error } = await supabase
-      .from('bap_pengawasans')
-      .select('data_matriks_c, id')
-      .eq('pengawasan_id', id)
+    const { data: agendaRow, error } = await supabase
+      .from('pengawasan_lapangans')
+      .select('*, bap_pengawasans(*)')
+      .eq('id', id)
       .maybeSingle();
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
+    if (!agendaRow) {
+      return NextResponse.json({ error: 'Agenda tidak ditemukan' }, { status: 404 });
+    }
 
-    return NextResponse.json({ data }, { status: 200 });
+    const meta = extractPraPengawasanMeta(agendaRow);
+    const bapList = Array.isArray((agendaRow as any).bap_pengawasans)
+      ? (agendaRow as any).bap_pengawasans
+      : [];
+    const bapRow = bapList.length > 0 ? bapList[0] : null;
+
+    return NextResponse.json(
+      {
+        data: bapRow,
+        pra_pengawasan_status: meta.pra_pengawasan_status,
+        pra_pengawasan: meta.pra_pengawasan,
+        validasi_dlh: meta.validasi_dlh,
+        identitas: meta.matriks?.identitas || meta.matriks?.formData || null,
+        dokumen_izin: meta.matriks?.dokumen_izin || [],
+        checklist: meta.matriks?.checklist || [],
+      },
+      { status: 200 }
+    );
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
@@ -48,30 +73,67 @@ export async function POST(request: Request) {
 
     const body = await request.json();
     const { agendaDataId, dbBapPayload } = body;
+    if (!agendaDataId || !dbBapPayload || typeof dbBapPayload !== 'object') {
+      return NextResponse.json({ error: 'agendaDataId dan dbBapPayload wajib diisi' }, { status: 400 });
+    }
     const supabase = getSupabaseAdmin();
 
-    // 1. Update pengawasan_lapangans to status 'Tindak Lanjut'
-    const { error: dbError } = await supabase
-      .from('pengawasan_lapangans')
-      .update({ status_tahapan: 'Tindak Lanjut' })
-      .eq('id', agendaDataId);
-    
-    if (dbError) throw dbError;
-
-    // 2. Insert or Update bap_pengawasans
+    // 1. Check existing bap_pengawasans so we preserve pra_pengawasan snapshot & merge cleanly
     const { data: existingBap, error: checkError } = await supabase
       .from('bap_pengawasans')
-      .select('id')
+      .select('id, data_matriks_c')
       .eq('pengawasan_id', agendaDataId)
       .maybeSingle();
-    
+
     if (checkError) throw checkError;
 
+    const existingMatriks = safeParseJson(existingBap?.data_matriks_c);
+    const mergedMatriks = mergeValidasiIntoMatriks(
+      existingMatriks,
+      safeParseJson(dbBapPayload.data_matriks_c) || dbBapPayload.data_matriks_c
+    );
+
+    const statusKetaatan =
+      body.status_ketaatan ||
+      mergedMatriks?.validasi_dlh?.status_ketaatan ||
+      null;
+
+    const agendaUpdates: Record<string, any> = {
+      status_tahapan: 'Tindak Lanjut',
+    };
+    if (typeof statusKetaatan === 'string' && statusKetaatan.trim() !== '') {
+      agendaUpdates.status_ketaatan = statusKetaatan.trim();
+    }
+    const formDataLat = mergedMatriks?.formData?.latitude;
+    const formDataLng = mergedMatriks?.formData?.longitude;
+    if (typeof formDataLat === 'number' && typeof formDataLng === 'number') {
+      agendaUpdates.latitude = formDataLat;
+      agendaUpdates.longitude = formDataLng;
+    }
+
+    // 2. Update pengawasan_lapangans
+    const { error: dbError } = await supabase
+      .from('pengawasan_lapangans')
+      .update(agendaUpdates)
+      .eq('id', agendaDataId);
+
+    if (dbError) throw dbError;
+
+    const finalBapPayload = {
+      ...dbBapPayload,
+      data_matriks_c: mergedMatriks,
+    };
+
     if (existingBap) {
-      const { error: updateBapError } = await supabase.from('bap_pengawasans').update(dbBapPayload).eq('id', existingBap.id);
+      const { error: updateBapError } = await supabase
+        .from('bap_pengawasans')
+        .update(finalBapPayload)
+        .eq('id', existingBap.id);
       if (updateBapError) throw updateBapError;
     } else {
-      const { error: insertBapError } = await supabase.from('bap_pengawasans').insert(dbBapPayload);
+      const { error: insertBapError } = await supabase
+        .from('bap_pengawasans')
+        .insert(finalBapPayload);
       if (insertBapError) throw insertBapError;
     }
 

@@ -1,10 +1,12 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { isApiAuthorized, unauthorizedResponse } from '@/lib/api-auth';
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 export async function GET(request: Request) {
   try {
+    if (!(await isApiAuthorized(request))) return unauthorizedResponse();
     const { searchParams } = new URL(request.url);
     const year = searchParams.get('year') || String(new Date().getFullYear());
 
@@ -79,6 +81,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    if (!(await isApiAuthorized(request))) return unauthorizedResponse();
     const body = await request.json();
     const tanggal = typeof body?.tanggal === 'string' ? body.tanggal.trim() : '';
     const keterangan = typeof body?.keterangan === 'string' ? body.keterangan.trim() : null;
@@ -105,6 +108,7 @@ export async function POST(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
+    if (!(await isApiAuthorized(request))) return unauthorizedResponse();
     const { searchParams } = new URL(request.url);
     let tanggal = searchParams.get('tanggal')?.trim() || '';
 

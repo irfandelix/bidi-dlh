@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { isApiAuthorized, unauthorizedResponse } from '@/lib/api-auth';
 
 export async function GET(request: Request) {
   try {
+    if (!(await isApiAuthorized(request))) return unauthorizedResponse();
     const { searchParams } = new URL(request.url);
     const month = searchParams.get('month');
     const year = searchParams.get('year');
@@ -35,6 +37,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    if (!(await isApiAuthorized(request))) return unauthorizedResponse();
     const supabase = await createClient();
     const body = await request.json();
     

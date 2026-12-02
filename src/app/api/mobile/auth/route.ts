@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { extractPraPengawasanMeta } from '@/lib/pra-pengawasan';
 
 // Create a Supabase client with the Service Role Key to bypass RLS
 const getSupabaseAdmin = () => {
@@ -27,7 +28,7 @@ export async function POST(request: Request) {
     // 1. Check pengawasan_lapangans (mendukung 1 token untuk multi lokasi)
     const { data: pengawasanRows, error: wasErr } = await supabase
       .from('pengawasan_lapangans')
-      .select('*')
+      .select('*, bap_pengawasans(id, data_matriks_c, ttd_tim)')
       .eq('token', formattedToken);
 
     if (wasErr) {
@@ -39,8 +40,17 @@ export async function POST(request: Request) {
     let tipe = 'pengawasan';
 
     if (pengawasanRows && pengawasanRows.length > 0) {
-      data = pengawasanRows[0];
-      items = pengawasanRows;
+      items = pengawasanRows.map((row: any) => {
+        const meta = extractPraPengawasanMeta(row);
+        const { bap_pengawasans: _rawBap, ...rest } = row;
+        return {
+          ...rest,
+          pra_pengawasan_status: meta.pra_pengawasan_status,
+          pra_pengawasan_submitted_at: meta.pra_pengawasan?.submitted_at || null,
+          pra_pengawasan_pengisi: meta.pra_pengawasan?.pengisi_nama || null,
+        };
+      });
+      data = items[0];
     }
 
     // 2. Check pengaduans if not found

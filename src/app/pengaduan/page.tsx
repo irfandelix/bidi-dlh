@@ -112,12 +112,10 @@ export default function PengaduanListPage() {
 
   const totalPages = Math.ceil(filteredData.length / pageSize) || 1;
 
-  // Copy Token or Form Link
+  // Copy Token
   const handleCopyLink = (token: string) => {
     if (!token) return;
-    const origin = typeof window !== 'undefined' ? window.location.origin : '';
-    const link = `${origin}/pengaduan/token?token=${token}`;
-    navigator.clipboard.writeText(link);
+    navigator.clipboard.writeText(token);
     setCopiedToken(token);
     setTimeout(() => setCopiedToken(null), 2500);
   };
@@ -454,9 +452,9 @@ export default function PengaduanListPage() {
                             <button
                               type="button"
                               onClick={() => handleCopyLink(item.token)}
-                              aria-label={`Salin tautan token ${item.token}`}
+                              aria-label={`Salin token ${item.token}`}
                               className="w-9 h-9 flex items-center justify-center text-slate-500 hover:text-orange-600 hover:bg-orange-50 rounded-lg transition-colors"
-                              title="Salin token / tautan form"
+                              title="Salin kode token"
                             >
                               {isCopied ? <Check size={15} className="text-emerald-600" /> : <Copy size={15} />}
                             </button>

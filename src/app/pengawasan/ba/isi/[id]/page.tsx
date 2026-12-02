@@ -137,6 +137,8 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
   const [komponenPenilaian, setKomponenPenilaian] = useState<{ id: any, nama: string, nilai: string }[]>([]);
   
   const [checklist, setChecklist] = useState<any[]>([]);
+  const [praInfo, setPraInfo] = useState<any>(null);
+  const [validasiInfo, setValidasiInfo] = useState<any>(null);
 
   useEffect(() => {
     fetchAgenda();
@@ -388,6 +390,8 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
       const template = getTemplate(agendaData.kategori);
       const existingBap = agendaData.bap_pengawasans && agendaData.bap_pengawasans.length > 0 ? agendaData.bap_pengawasans[0] : null;
       const existingMatriks = existingBap?.data_matriks_c;
+      setPraInfo(existingMatriks?.pra_pengawasan || null);
+      setValidasiInfo(existingMatriks?.validasi_dlh || null);
       const savedChecklist = existingMatriks?.checklist || existingBap?.checklist;
       const savedPoinDokumen = existingMatriks?.poin_dokumen || existingBap?.poin_dokumen || '';
 
@@ -1463,6 +1467,32 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
       </div>
 
       {/* MAIN FORM CONTAINER (LEBAR LEGA & SEJAJAR DENGAN HEADER: w-full space-y-6) */}
+      {(praInfo || validasiInfo) && (
+        <div className="mb-6 bg-emerald-50/90 border border-emerald-300 rounded-2xl p-4 sm:p-5 space-y-2 text-emerald-950">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-black uppercase tracking-wider text-emerald-800">
+              Sumber Data Pra-Pengawasan & Validasi Lapangan
+            </span>
+            {validasiInfo?.status_validasi && (
+              <span className="text-xs font-black px-2.5 py-0.5 rounded-lg bg-white border border-emerald-400 text-emerald-900">
+                Validasi Android: {validasiInfo.status_validasi}
+              </span>
+            )}
+          </div>
+          {praInfo && (
+            <p className="text-xs font-semibold">
+              Diisi mandiri oleh <strong>{praInfo.pengisi_nama || '-'}</strong> ({praInfo.pengisi_jabatan || '-'}, Telp: {praInfo.pengisi_telepon || '-'})
+              {praInfo.catatan_perusahaan ? ` · Catatan usaha: ${praInfo.catatan_perusahaan}` : ''}
+            </p>
+          )}
+          {validasiInfo?.catatan_validasi && (
+            <p className="text-xs bg-white border border-emerald-200 rounded-xl p-2.5 font-semibold">
+              Catatan validasi DLH: {validasiInfo.catatan_validasi}
+            </p>
+          )}
+        </div>
+      )}
+
       <form onSubmit={handleSubmit} className="w-full space-y-6">
         
         {/* ========================================================================= */}

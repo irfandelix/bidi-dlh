@@ -87,6 +87,7 @@ export default function BuatAgenda() {
     nomor_bap?: string;
   } | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [copiedPraLink, setCopiedPraLink] = useState(false);
 
   // Fetch nomor nota dinas preview real-time
   const fetchNextNotaNumber = async (tgl: string) => {
@@ -365,10 +366,17 @@ export default function BuatAgenda() {
 
   const copyTokenLink = () => {
     if (!createdAgenda?.token) return;
-    const url = `${window.location.origin}/pengawasan/token?token=${createdAgenda.token}`;
-    navigator.clipboard.writeText(url);
+    navigator.clipboard.writeText(createdAgenda.token);
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2500);
+  };
+
+  const copyPraMandiriLink = () => {
+    if (!createdAgenda?.token) return;
+    const url = `${window.location.origin}/pengawasan/mandiri/${createdAgenda.token}`;
+    navigator.clipboard.writeText(url);
+    setCopiedPraLink(true);
+    setTimeout(() => setCopiedPraLink(false), 2500);
   };
 
   const resetAll = () => {
@@ -1168,14 +1176,47 @@ export default function BuatAgenda() {
                 1 kode token ini dapat digunakan tim pengawas di lapangan untuk membuka seluruh {createdAgenda.locations.length} lokasi kunjungan.
               </p>
               
-              <button
-                type="button"
-                onClick={copyTokenLink}
-                className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[38px] bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-lg text-xs font-black uppercase tracking-wider transition-colors mt-2"
-              >
-                {copiedLink ? <Check size={14} /> : <Copy size={14} />}
-                <span>{copiedLink ? 'Tautan Disalin!' : 'Salin Tautan Dashboard Lapangan'}</span>
-              </button>
+              <div className="flex flex-wrap items-center justify-center gap-2 mt-2">
+                <button
+                  type="button"
+                  onClick={copyTokenLink}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[38px] bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-lg text-xs font-black uppercase tracking-wider transition-colors"
+                >
+                  {copiedLink ? <Check size={14} /> : <Copy size={14} />}
+                  <span>{copiedLink ? 'Token Disalin!' : 'Salin Kode Token'}</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Link Pengisian Mandiri Perusahaan */}
+            <div className="p-4 bg-emerald-50/80 border-2 border-emerald-300 rounded-2xl text-left space-y-2.5">
+              <span className="text-xs font-black text-emerald-950 uppercase tracking-wider block">
+                Link Pengisian Mandiri Perusahaan / Fasyankes
+              </span>
+              <p className="text-xs text-emerald-900 leading-relaxed">
+                Kirimkan tautan ini ke perusahaan/fasyankes untuk diisi sebelum tindak lanjut (tanpa data internal dinas):
+              </p>
+              <div className="font-mono text-xs font-bold text-emerald-950 bg-white border border-emerald-200 rounded-xl px-3 py-2 break-all">
+                {`${typeof window !== 'undefined' ? window.location.origin : 'https://bididlh.vercel.app'}/pengawasan/mandiri/${createdAgenda.token}`}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={copyPraMandiriLink}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-black uppercase tracking-wider transition-colors"
+                >
+                  {copiedPraLink ? <Check size={14} /> : <Copy size={14} />}
+                  <span>{copiedPraLink ? 'Link Mandiri Disalin!' : 'Copy Link Mandiri'}</span>
+                </button>
+                <Link
+                  href={`/pengawasan/mandiri/${createdAgenda.token}`}
+                  target="_blank"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-400 rounded-xl text-xs font-black uppercase tracking-wider transition-colors"
+                >
+                  <span>Buka Form</span>
+                  <ExternalLink size={13} />
+                </Link>
+              </div>
             </div>
 
             {/* Daftar Lokasi Dalam Token */}

@@ -20,6 +20,7 @@ export default function DaftarAgenda() {
   const [activeCategory, setActiveCategory] = useState('Semua');
   const [timeFilter, setTimeFilter] = useState<'all' | 'today' | 'upcoming' | 'overdue'>('all');
   const [copiedToken, setCopiedToken] = useState<string | null>(null);
+  const [copiedMandiri, setCopiedMandiri] = useState<string | null>(null);
   
   // Modals state
   const [selectedAgenda, setSelectedAgenda] = useState<any | null>(null);
@@ -127,10 +128,18 @@ export default function DaftarAgenda() {
 
   const copyLink = (token: string) => {
     if (!token) return;
-    const url = `${window.location.origin}/pengawasan/token?token=${token}`;
-    navigator.clipboard.writeText(url).then(() => {
+    navigator.clipboard.writeText(token).then(() => {
       setCopiedToken(token);
       setTimeout(() => setCopiedToken(null), 2500);
+    });
+  };
+
+  const copyMandiriLink = (token: string) => {
+    if (!token) return;
+    const url = `${window.location.origin}/pengawasan/mandiri/${token}`;
+    navigator.clipboard.writeText(url).then(() => {
+      setCopiedMandiri(token);
+      setTimeout(() => setCopiedMandiri(null), 2500);
     });
   };
 
@@ -409,9 +418,9 @@ export default function DaftarAgenda() {
                               </span>
                               <button
                                 type="button"
-                                aria-label="Salin Link Token BAP"
+                                aria-label="Salin Kode Token"
                                 onClick={() => copyLink(agenda.token)}
-                                title="Salin Link Token BAP"
+                                title="Salin Kode Token"
                                 className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg hover:bg-sky-50 text-slate-500 hover:text-sky-600 transition-colors"
                               >
                                 {copiedToken === agenda.token ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
@@ -499,26 +508,38 @@ export default function DaftarAgenda() {
                         {/* 5. STATUS KETAATAN / BAP */}
                         <td className="py-4 px-4 text-center whitespace-nowrap">
                           {(() => {
+                            const praStatus = agenda.pra_pengawasan_status;
                             const st = (agenda.status_ketaatan || '').toUpperCase();
-                            if (st === 'TAAT') return (
+                            const statusBadge = st === 'TAAT' ? (
                               <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-black uppercase rounded-lg shadow-sm">
                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> TAAT
                               </span>
-                            );
-                            if (st === 'TAAT BERSYARAT' || st === 'KURANG TAAT') return (
+                            ) : (st === 'TAAT BERSYARAT' || st === 'KURANG TAAT') ? (
                               <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-50 text-amber-800 border border-amber-200 text-xs font-black uppercase rounded-lg shadow-sm">
                                 <span className="w-1.5 h-1.5 rounded-full bg-amber-600"></span> BERSYARAT
                               </span>
-                            );
-                            if (st === 'TIDAK TAAT') return (
+                            ) : st === 'TIDAK TAAT' ? (
                               <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-rose-50 text-rose-800 border border-rose-200 text-xs font-black uppercase rounded-lg shadow-sm">
                                 <span className="w-1.5 h-1.5 rounded-full bg-rose-600"></span> TIDAK TAAT
                               </span>
-                            );
-                            return (
+                            ) : praStatus === 'menunggu_validasi' ? (
+                              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-50 text-amber-900 border border-amber-300 text-xs font-black uppercase rounded-lg">
+                                <span className="w-1.5 h-1.5 rounded-full bg-amber-600"></span> PRA TERISI
+                              </span>
+                            ) : (
                               <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-100 text-slate-600 border border-slate-200 text-xs font-black uppercase rounded-lg">
                                 <span className="w-1.5 h-1.5 rounded-full bg-slate-400"></span> BELUM BAP
                               </span>
+                            );
+                            return (
+                              <div className="flex flex-col items-center gap-1">
+                                {statusBadge}
+                                {praStatus === 'menunggu_validasi' && (
+                                  <span className="text-[11px] font-bold text-emerald-700">
+                                    Siap validasi Android
+                                  </span>
+                                )}
+                              </div>
                             );
                           })()}
                         </td>
@@ -536,14 +557,27 @@ export default function DaftarAgenda() {
                               <span>BAP</span>
                             </Link>
 
-                            {/* Tombol Form Lapangan Langsung via Token */}
+                            {/* Tombol Salin Link Pra-Pengawasan Khusus Perusahaan */}
+                            {agenda.token && (
+                              <button
+                                type="button"
+                                onClick={() => copyMandiriLink(agenda.token)}
+                                className="inline-flex items-center justify-center gap-1 px-2.5 py-2 min-h-[36px] text-xs font-black uppercase tracking-wider text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 rounded-lg shadow-sm transition-all"
+                                title="Salin link Pra-Pengawasan khusus perusahaan (tanpa data internal dinas)"
+                              >
+                                {copiedMandiri === agenda.token ? <Check size={12} /> : <Copy size={12} />}
+                                <span>{copiedMandiri === agenda.token ? 'Disalin!' : 'Copy Link Mandiri'}</span>
+                              </button>
+                            )}
+
+                            {/* Tombol Form Lapangan Internal via Token */}
                             <Link
                               href={`/pengawasan/token?token=${agenda.token}`}
                               target="_blank"
                               className="inline-flex items-center justify-center gap-1 px-2.5 py-2 min-h-[36px] text-xs font-black uppercase tracking-wider text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-lg shadow-sm transition-all"
-                              title="Buka Tautan Form Petugas Lapangan"
+                              title="Buka Form Internal BAP Petugas DLH"
                             >
-                              <span>Token</span>
+                              <span>Token DLH</span>
                               <ExternalLink size={12} />
                             </Link>
 
@@ -637,15 +671,46 @@ export default function DaftarAgenda() {
                     {new Date(selectedAgenda.tanggal_kunjungan).toLocaleDateString('id-ID', { dateStyle: 'full' })}
                   </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => copyLink(selectedAgenda.token)}
-                  className="px-3 py-2 min-h-[36px] bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-lg font-black uppercase text-xs flex items-center gap-1.5"
-                >
-                  {copiedToken === selectedAgenda.token ? <Check size={12} /> : <Copy size={12} />}
-                  <span>{copiedToken === selectedAgenda.token ? 'Disalin' : 'Salin Tautan'}</span>
-                </button>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => copyLink(selectedAgenda.token)}
+                    className="px-3 py-2 min-h-[36px] bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-lg font-black uppercase text-xs flex items-center gap-1.5"
+                  >
+                    {copiedToken === selectedAgenda.token ? <Check size={12} /> : <Copy size={12} />}
+                    <span>{copiedToken === selectedAgenda.token ? 'Disalin' : 'Salin Token'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => copyMandiriLink(selectedAgenda.token)}
+                    className="px-3 py-2 min-h-[36px] bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg font-black uppercase text-xs flex items-center gap-1.5"
+                  >
+                    {copiedMandiri === selectedAgenda.token ? <Check size={12} /> : <Copy size={12} />}
+                    <span>{copiedMandiri === selectedAgenda.token ? 'Link Mandiri Disalin!' : 'Copy Link Mandiri'}</span>
+                  </button>
+                </div>
               </div>
+
+              {selectedAgenda.token && (
+                <div className="p-3 bg-emerald-50/70 border border-emerald-200 rounded-xl space-y-1">
+                  <span className="text-[11px] font-black text-emerald-950 uppercase block">
+                    Tautan Pengisian Mandiri Perusahaan (Tanpa Data Dinas):
+                  </span>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-xs font-bold text-emerald-900 break-all">
+                      {`${typeof window !== 'undefined' ? window.location.origin : 'https://bididlh.vercel.app'}/pengawasan/mandiri/${selectedAgenda.token}`}
+                    </span>
+                    <Link
+                      href={`/pengawasan/mandiri/${selectedAgenda.token}`}
+                      target="_blank"
+                      className="text-xs font-black text-emerald-800 hover:underline shrink-0 inline-flex items-center gap-1"
+                    >
+                      <span>Buka</span>
+                      <ExternalLink size={12} />
+                    </Link>
+                  </div>
+                </div>
+              )}
 
               {/* Integrasi Nota Dinas (Arsip) & Nomor BAP */}
               <div className="p-4 bg-sky-50/70 border border-sky-200 rounded-xl space-y-2">

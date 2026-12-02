@@ -2,9 +2,11 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
 import { parseJsonObject } from '@/lib/json-utils';
+import { isApiAuthorized, unauthorizedResponse } from '@/lib/api-auth';
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    if (!(await isApiAuthorized(request))) return unauthorizedResponse();
     const supabase: any = await createClient();
     const unwrappedParams = await params;
     const { data, error } = await supabase
@@ -24,6 +26,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
 export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    if (!(await isApiAuthorized(request))) return unauthorizedResponse();
     const supabase: any = await createClient();
     const body = await request.json();
     const unwrappedParams = await params;

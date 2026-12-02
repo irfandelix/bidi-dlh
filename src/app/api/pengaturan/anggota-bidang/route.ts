@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { isApiAuthorized, unauthorizedResponse } from '@/lib/api-auth';
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    if (!(await isApiAuthorized(request))) return unauthorizedResponse();
     const supabase: any = await createClient();
     const { data, error } = await supabase.from('anggota_bidang').select('*');
 
@@ -25,6 +27,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
+    if (!(await isApiAuthorized(request))) return unauthorizedResponse();
     const supabase: any = await createClient();
     const body = await request.json();
     const { nama, nip, jabatan, hierarki } = body;

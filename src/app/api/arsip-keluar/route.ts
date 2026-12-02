@@ -1,10 +1,12 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { isApiAuthorized, unauthorizedResponse } from '@/lib/api-auth';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request) {
   try {
+    if (!(await isApiAuthorized(request))) return unauthorizedResponse();
     const supabase: any = await createClient();
     
     const { data, error } = await supabase
@@ -26,6 +28,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    if (!(await isApiAuthorized(request))) return unauthorizedResponse();
     const supabase: any = await createClient();
     const body = await request.json();
     
@@ -65,6 +68,7 @@ export async function POST(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
+    if (!(await isApiAuthorized(request))) return unauthorizedResponse();
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');
     if (!id) {

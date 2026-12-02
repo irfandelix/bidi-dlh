@@ -1,14 +1,25 @@
 import { NextResponse } from 'next/server';
 import { getOrCreateFolder, uploadFileToDrive } from '@/lib/gdrive_pengawasan';
+import { isApiAuthorized, unauthorizedResponse } from '@/lib/api-auth';
+
+const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
+const ALLOWED_MIME_PREFIXES = ['image/', 'application/pdf'];
 
 export async function POST(request: Request) {
   try {
+    if (!(await isApiAuthorized(request))) return unauthorizedResponse();
     const formData = await request.formData();
     const file = formData.get('file') as File;
     const folderName = formData.get('folderName') as string;
 
     if (!file) {
       return NextResponse.json({ error: 'Tidak ada file yang diunggah' }, { status: 400 });
+    }
+    if (file.size > MAX_UPLOAD_BYTES) {
+      return NextResponse.json({ error: 'Ukuran file melebihi batas 15 MB' }, { status: 400 });
+    }
+    if (file.type && !ALLOWED_MIME_PREFIXES.some((p) => file.type.startsWith(p))) {
+      return NextResponse.json({ error: 'Format file tidak diizinkan' }, { status: 400 });
     }
     if (!folderName) {
       return NextResponse.json({ error: 'Nama folder spesifik aduan tidak diberikan' }, { status: 400 });

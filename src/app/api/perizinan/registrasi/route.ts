@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { isApiAuthorized, unauthorizedResponse } from '@/lib/api-auth';
 
 export async function POST(request: Request) {
   try {
+    if (!(await isApiAuthorized(request))) return unauthorizedResponse();
     const supabase: any = await createClient();
     const body = await request.json();
 

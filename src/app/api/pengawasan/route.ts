@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { cookies } from 'next/headers';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
+import { extractPraPengawasanMeta } from '@/lib/pra-pengawasan';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,16 +25,30 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const type = searchParams.get('type'); // 'agenda', 'arsip', 'dashboard'
 
-    // Agenda Hari Ini (atau semua agenda yang belum ada BAP)
+    // Agenda Hari Ini (termasuk yang sudah diisi Pra-Pengawasan Mandiri tetapi belum difinalisasi BAP)
     if (type === 'agenda') {
       const { data: agendaData, error: agendaError } = await supabase
         .from('pengawasan_lapangans')
-        .select('*, bap_pengawasans(id)')
+        .select('*, bap_pengawasans(id, data_matriks_c, ttd_tim)')
         .order('tanggal_kunjungan', { ascending: false });
-        
+
       if (agendaError) throw agendaError;
-      
-      const agendas = agendaData.filter(item => !(item as any).bap_pengawasans || (item as any).bap_pengawasans.length === 0);
+
+      const agendas = (agendaData || [])
+        .map((item: any) => {
+          const meta = extractPraPengawasanMeta(item);
+          const { bap_pengawasans: _rawBap, ...rest } = item;
+          return {
+            ...rest,
+            pra_pengawasan_status: meta.pra_pengawasan_status,
+            pra_pengawasan_submitted_at: meta.pra_pengawasan?.submitted_at || null,
+            pra_pengawasan_pengisi: meta.pra_pengawasan?.pengisi_nama || null,
+            _isFinalBap: meta.is_final_bap,
+          };
+        })
+        .filter((item: any) => !item._isFinalBap)
+        .map(({ _isFinalBap, ...clean }: any) => clean);
+
       return NextResponse.json({ data: agendas }, { headers: { 'Cache-Control': 'no-store, max-age=0' } });
     }
 
@@ -75,14 +90,24 @@ export async function GET(request: Request) {
       });
     }
 
-    // Default: return all with BAP relationship
+    // Default: return all with BAP relationship and Pra-Pengawasan summary
     const { data, error } = await supabase
       .from('pengawasan_lapangans')
       .select('*, bap_pengawasans(*)')
       .order('tanggal_kunjungan', { ascending: false });
     if (error) throw error;
-    
-    return NextResponse.json({ data });
+
+    const enriched = (data || []).map((item: any) => {
+      const meta = extractPraPengawasanMeta(item);
+      return {
+        ...item,
+        pra_pengawasan_status: meta.pra_pengawasan_status,
+        pra_pengawasan_submitted_at: meta.pra_pengawasan?.submitted_at || null,
+        pra_pengawasan_pengisi: meta.pra_pengawasan?.pengisi_nama || null,
+      };
+    });
+
+    return NextResponse.json({ data: enriched });
   } catch (error: any) {
     console.error('Error fetching pengawasan:', error);
     return NextResponse.json({ error: error.message }, { status: 500 });
@@ -192,7 +217,7 @@ export async function POST(request: Request) {
       kategori: it.kategori || 'Lainnya',
       nama_kegiatan: (it.nama_kegiatan || '').trim(),
       nama_pemrakarsa: (it.nama_pemrakarsa || '-').trim(),
-      alamat_lokasi: (it.alamat_lokasi || '').trim(),
+      alamat_lokasi: (it.alamat_lokasi || it.lokasi_kegiatan || '').trim(),
       latitude: it.latitude || null,
       longitude: it.longitude || null,
       saksi: it.saksi || body.saksi || null
