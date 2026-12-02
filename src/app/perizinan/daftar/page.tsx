@@ -532,32 +532,37 @@ export default function DaftarPerizinanPage() {
   return (
     <div className="max-w-7xl mx-auto py-8 space-y-8 pb-20 px-4">
       
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs text-slate-900">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 shrink-0 rounded-xl bg-emerald-600 flex items-center justify-center text-white shadow-xs">
-            <LayoutDashboard size={24} />
+      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs text-slate-900 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="w-12 h-12 shrink-0 rounded-xl bg-emerald-600 flex items-center justify-center text-white shadow-xs">
+              <LayoutDashboard size={24} />
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-xl md:text-2xl font-black tracking-tight text-slate-900 leading-tight">Dashboard Perizinan</h2>
+              <p className="text-xs sm:text-sm text-slate-600 font-medium mt-0.5">Ringkasan aktivitas dan pergerakan dokumen lingkungan hidup.</p>
+            </div>
           </div>
-          <div>
-            <h2 className="text-xl md:text-2xl font-black tracking-tight text-slate-900 leading-tight">Dashboard Perizinan</h2>
-            <p className="text-xs sm:text-sm text-slate-600 font-medium mt-0.5">Ringkasan aktivitas dan pergerakan dokumen lingkungan hidup.</p>
+
+          <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
+            <div className="bg-emerald-50 px-3.5 min-h-[42px] rounded-xl border border-emerald-200 flex items-center text-xs font-bold tabular-nums text-emerald-900 whitespace-nowrap">
+              Total {stats.total} Dokumen
+            </div>
+            <Link href="/perizinan/registrasi" className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 min-h-[42px] rounded-xl text-xs font-bold shadow-xs transition-colors flex items-center gap-1.5 whitespace-nowrap">
+              <Plus size={16} /> Berkas Baru
+            </Link>
           </div>
         </div>
-        
-        <div className="flex items-center flex-wrap gap-2.5">
-          <div className="bg-emerald-50 px-3.5 min-h-[42px] rounded-xl border border-emerald-200 flex items-center text-xs font-bold tabular-nums text-emerald-900">
-            Total {stats.total} Dokumen
-          </div>
-          <Link href="/perizinan/arus" target="_blank" className="bg-white hover:bg-slate-50 text-slate-800 px-3.5 min-h-[42px] rounded-xl text-xs font-bold border border-slate-200 transition-colors flex items-center gap-1.5">
+
+        <div className="pt-4 border-t border-slate-100 flex items-center flex-wrap gap-2.5">
+          <Link href="/perizinan/arus" target="_blank" className="bg-white hover:bg-slate-50 text-slate-800 px-3.5 min-h-[40px] rounded-xl text-xs font-bold border border-slate-200 transition-colors flex items-center gap-1.5 whitespace-nowrap">
             <Search size={15} /> Portal Lacak Arus
           </Link>
-          <Link href="/perizinan/checklist-mandiri" className="bg-white hover:bg-slate-50 text-slate-800 px-3.5 min-h-[42px] rounded-xl text-xs font-bold border border-slate-200 transition-colors flex items-center gap-1.5">
+          <Link href="/perizinan/checklist-mandiri" className="bg-white hover:bg-slate-50 text-slate-800 px-3.5 min-h-[40px] rounded-xl text-xs font-bold border border-slate-200 transition-colors flex items-center gap-1.5 whitespace-nowrap">
             <ClipboardCheck size={15} /> Checklist Mandiri
           </Link>
-          <Link href="/perizinan/nota-dinas" className="bg-white hover:bg-slate-50 text-slate-800 px-3.5 min-h-[42px] rounded-xl text-xs font-bold border border-slate-200 transition-colors flex items-center gap-1.5">
+          <Link href="/perizinan/nota-dinas" className="bg-white hover:bg-slate-50 text-slate-800 px-3.5 min-h-[40px] rounded-xl text-xs font-bold border border-slate-200 transition-colors flex items-center gap-1.5 whitespace-nowrap">
             <FileText size={15} /> Nota Dinas
-          </Link>
-          <Link href="/perizinan/registrasi" className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 min-h-[42px] rounded-xl text-xs font-bold shadow-xs transition-colors flex items-center gap-1.5">
-            <Plus size={16} /> Berkas Baru
           </Link>
         </div>
       </div>
