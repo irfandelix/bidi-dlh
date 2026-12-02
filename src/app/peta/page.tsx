@@ -158,10 +158,10 @@ export default function PetaSebaranPage() {
       // Custom Zoom Control di kanan atas
       L.control.zoom({ position: 'topright' }).addTo(map);
 
-      // Default Basemap (CartoDB Positron - bersih untuk visualisasi titik)
-      const initialTile = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+      // Default Basemap (OpenStreetMap dengan gaya Bersih via CSS filter agar bebas API key)
+      const initialTile = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
-        attribution: '&copy; OpenStreetMap &copy; CARTO'
+        attribution: '&copy; OpenStreetMap'
       }).addTo(map);
       tileLayerRef.current = initialTile;
 
@@ -193,8 +193,8 @@ export default function PetaSebaranPage() {
 
     const tileConfigs: Record<'light' | 'osm' | 'satellite', { url: string; attr: string }> = {
       light: {
-        url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-        attr: '&copy; OpenStreetMap &copy; CARTO',
+        url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+        attr: '&copy; OpenStreetMap',
       },
       osm: {
         url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
@@ -537,6 +537,9 @@ export default function PetaSebaranPage() {
         .leaflet-popup-content {
           margin: 8px 10px;
           line-height: 1.4;
+        }
+        .map-basemap-light .leaflet-tile-pane {
+          filter: grayscale(72%) brightness(1.05) contrast(0.94);
         }
         .custom-scrollbar::-webkit-scrollbar {
           width: 5px;
@@ -899,7 +902,7 @@ export default function PetaSebaranPage() {
           <div 
             ref={mapContainerRef} 
             id="map" 
-            className="w-full h-full flex-1 min-h-[380px] lg:min-h-0 rounded-2xl z-0 overflow-hidden bg-slate-100"
+            className={`w-full h-full flex-1 min-h-[380px] lg:min-h-0 rounded-2xl z-0 overflow-hidden bg-slate-100 ${basemap === 'light' ? 'map-basemap-light' : ''}`}
           ></div>
 
         </div>
