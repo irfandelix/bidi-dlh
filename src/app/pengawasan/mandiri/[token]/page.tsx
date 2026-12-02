@@ -103,6 +103,23 @@ interface LocationPayload {
   kepatuhan_catalog?: KepatuhanCatalogItem[];
 }
 
+function matchesPermitEntry(entry: string, permitName: string): boolean {
+  return entry === permitName || entry.startsWith(`${permitName} (No. `);
+}
+
+function extractPermitNomor(entry: string, permitName: string): string {
+  const prefix = `${permitName} (No. `;
+  if (entry.startsWith(prefix) && entry.endsWith(')')) {
+    return entry.slice(prefix.length, -1);
+  }
+  return '';
+}
+
+function formatPermitEntry(permitName: string, nomor: string): string {
+  const cleaned = nomor.trim().replace(/^no\.?\s*/i, '');
+  return cleaned ? `${permitName} (No. ${cleaned})` : permitName;
+}
+
 export default function PraPengawasanMandiriPage({
   params,
 }: {
@@ -125,6 +142,8 @@ export default function PraPengawasanMandiriPage({
   const [identitasValues, setIdentitasValues] = useState<Record<string, string>>({});
   const [dokumenList, setDokumenList] = useState<string[]>([]);
   const [customDokumen, setCustomDokumen] = useState('');
+  const [customDokumenNomor, setCustomDokumenNomor] = useState('');
+  const permitNomorRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const [checklistState, setChecklistState] = useState<ChecklistFormBab[]>([]);
   const [kepatuhanState, setKepatuhanState] = useState<Record<string, KepatuhanValue>>({});
   const [activeBidang, setActiveBidang] = useState<string>('dokumen');
@@ -284,18 +303,42 @@ export default function PraPengawasanMandiriPage({
   };
 
   const togglePresetDoc = (docName: string) => {
-    setDokumenList((prev) =>
-      prev.includes(docName) ? prev.filter((d) => d !== docName) : [...prev, docName]
-    );
+    setDokumenList((prev) => {
+      const exists = prev.some((d) => matchesPermitEntry(d, docName));
+      if (exists) {
+        return prev.filter((d) => !matchesPermitEntry(d, docName));
+      }
+      setTimeout(() => {
+        permitNomorRefs.current[docName]?.focus();
+      }, 30);
+      return [...prev, docName];
+    });
+  };
+
+  const updatePresetDocNomor = (docName: string, rawNomor: string) => {
+    setDokumenList((prev) => {
+      const nextVal = rawNomor.length > 0 ? `${docName} (No. ${rawNomor})` : docName;
+      let replaced = false;
+      const updated = prev.map((d) => {
+        if (matchesPermitEntry(d, docName)) {
+          replaced = true;
+          return nextVal;
+        }
+        return d;
+      });
+      return replaced ? updated : [...updated, nextVal];
+    });
   };
 
   const handleAddCustomDoc = () => {
-    const trimmed = customDokumen.trim();
-    if (!trimmed) return;
-    if (!dokumenList.includes(trimmed)) {
-      setDokumenList((prev) => [...prev, trimmed]);
+    const trimmedName = customDokumen.trim();
+    if (!trimmedName) return;
+    const formatted = formatPermitEntry(trimmedName, customDokumenNomor);
+    if (!dokumenList.includes(formatted)) {
+      setDokumenList((prev) => [...prev, formatted]);
     }
     setCustomDokumen('');
+    setCustomDokumenNomor('');
   };
 
   const updateChecklistItem = (
@@ -757,53 +800,110 @@ export default function PraPengawasanMandiriPage({
 
           {/* 4. DOKUMEN PERIZINAN YANG DIMILIKI */}
           <section id="bagian-izin" className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
-            <div className="flex items-center gap-2.5 border-b border-slate-200 pb-3">
-              <FileCheck2 size={18} className="text-teal-700 shrink-0" aria-hidden="true" />
-              <h2 className="text-base font-bold text-slate-900">
-                4. Dokumen Perizinan Lingkungan yang Dimiliki
-              </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+              <div className="flex items-center gap-2.5">
+                <FileCheck2 size={18} className="text-teal-700 shrink-0" aria-hidden="true" />
+                <h2 className="text-base font-bold text-slate-900">
+                  4. Dokumen Perizinan Lingkungan yang Dimiliki
+                </h2>
+              </div>
+              <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-teal-50 text-teal-900 border border-teal-200 tabular-nums">
+                {dokumenList.length} dokumen dipilih
+              </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {DEFAULT_PERMIT_OPTIONS.map((permit) => {
-                const checked = dokumenList.includes(permit);
+            <p className="text-xs text-slate-700 leading-relaxed">
+              Pilih dokumen yang dimiliki lalu isi nomor dan tahun suratnya pada kolom yang muncul.
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-start">
+              {DEFAULT_PERMIT_OPTIONS.map((permit, idx) => {
+                const matchedEntry = dokumenList.find((d) => matchesPermitEntry(d, permit));
+                const checked = Boolean(matchedEntry);
+                const nomorVal = matchedEntry ? extractPermitNomor(matchedEntry, permit) : '';
+                const inputId = `permit-nomor-${idx}`;
+
                 return (
-                  <button
+                  <div
                     key={permit}
-                    type="button"
-                    aria-pressed={checked}
-                    disabled={currentLoc.is_final_bap}
-                    onClick={() => togglePresetDoc(permit)}
-                    className={`min-h-[44px] px-3.5 py-2.5 rounded-xl border text-left text-xs font-bold inline-flex items-center gap-2 transition-colors ${
+                    className={`rounded-xl border transition-colors ${
                       checked
-                        ? 'bg-teal-50 border-teal-700 text-teal-950'
-                        : 'bg-white border-slate-400 text-slate-800 hover:bg-slate-50'
+                        ? 'bg-teal-50/70 border-teal-700'
+                        : 'bg-white border-slate-400 hover:bg-slate-50'
                     }`}
                   >
-                    {checked ? (
-                      <Check size={15} className="text-teal-700 shrink-0" aria-hidden="true" />
-                    ) : (
-                      <Plus size={15} className="text-slate-600 shrink-0" aria-hidden="true" />
+                    <button
+                      type="button"
+                      aria-pressed={checked}
+                      disabled={currentLoc.is_final_bap}
+                      onClick={() => togglePresetDoc(permit)}
+                      className="w-full min-h-[44px] px-3.5 py-2.5 text-left text-xs font-bold text-slate-900 inline-flex items-center gap-2 rounded-xl"
+                    >
+                      {checked ? (
+                        <Check size={15} className="text-teal-700 shrink-0" aria-hidden="true" />
+                      ) : (
+                        <Plus size={15} className="text-slate-600 shrink-0" aria-hidden="true" />
+                      )}
+                      <span className="break-words">{permit}</span>
+                    </button>
+
+                    {checked && (
+                      <div className="px-3.5 pb-3 pt-2 border-t border-teal-200 space-y-1.5">
+                        <label htmlFor={inputId} className="block text-xs font-bold text-slate-800">
+                          Nomor &amp; Tahun Dokumen<span className="sr-only"> {permit}</span>
+                        </label>
+                        <div className="flex items-center bg-white border border-slate-500 rounded-lg focus-within:border-teal-700 focus-within:ring-2 focus-within:ring-teal-700/15 overflow-hidden">
+                          <span className="px-2.5 py-2 text-xs font-bold text-slate-700 bg-slate-100 border-r border-slate-300 select-none">
+                            No.
+                          </span>
+                          <input
+                            ref={(el) => {
+                              permitNomorRefs.current[permit] = el;
+                            }}
+                            id={inputId}
+                            type="text"
+                            disabled={currentLoc.is_final_bap}
+                            value={nomorVal}
+                            onChange={(e) => updatePresetDocNomor(permit, e.target.value)}
+                            placeholder="Contoh: 660/123/2025 (opsional)"
+                            className="flex-1 min-w-0 min-h-[40px] px-2.5 py-1.5 text-xs font-medium text-slate-900 placeholder:text-slate-600 bg-white focus:outline-none disabled:bg-slate-100"
+                          />
+                        </div>
+                      </div>
                     )}
-                    <span className="break-words">{permit}</span>
-                  </button>
+                  </div>
                 );
               })}
             </div>
 
             {!currentLoc.is_final_bap && (
-              <div className="flex flex-col sm:flex-row gap-2">
-                <label htmlFor="pra-custom-doc" className="sr-only">
-                  Tambah nama dokumen perizinan lainnya
-                </label>
-                <input
-                  id="pra-custom-doc"
-                  type="text"
-                  value={customDokumen}
-                  onChange={(e) => setCustomDokumen(e.target.value)}
-                  placeholder="Tambah dokumen lain + nomor/tahun (opsional)..."
-                  className="flex-1 min-h-[44px] px-3.5 py-2 text-sm font-medium text-slate-900 placeholder:text-slate-600 bg-white border border-slate-500 rounded-xl focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-[1fr_220px_auto] gap-2 pt-1">
+                <div>
+                  <label htmlFor="pra-custom-doc" className="sr-only">
+                    Nama dokumen perizinan lainnya
+                  </label>
+                  <input
+                    id="pra-custom-doc"
+                    type="text"
+                    value={customDokumen}
+                    onChange={(e) => setCustomDokumen(e.target.value)}
+                    placeholder="Nama dokumen perizinan lainnya..."
+                    className="w-full min-h-[44px] px-3.5 py-2 text-sm font-medium text-slate-900 placeholder:text-slate-600 bg-white border border-slate-500 rounded-xl focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="pra-custom-doc-nomor" className="sr-only">
+                    Nomor dan tahun dokumen lainnya
+                  </label>
+                  <input
+                    id="pra-custom-doc-nomor"
+                    type="text"
+                    value={customDokumenNomor}
+                    onChange={(e) => setCustomDokumenNomor(e.target.value)}
+                    placeholder="Nomor / tahun (opsional)"
+                    className="w-full min-h-[44px] px-3.5 py-2 text-sm font-medium text-slate-900 placeholder:text-slate-600 bg-white border border-slate-500 rounded-xl focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
+                  />
+                </div>
                 <button
                   type="button"
                   onClick={handleAddCustomDoc}
@@ -827,7 +927,7 @@ export default function PraPengawasanMandiriPage({
                       <button
                         type="button"
                         aria-label={`Hapus ${doc}`}
-                        onClick={() => togglePresetDoc(doc)}
+                        onClick={() => setDokumenList((prev) => prev.filter((d) => d !== doc))}
                         className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-red-700 hover:bg-red-50 rounded-lg shrink-0 transition-colors"
                       >
                         <Trash2 size={16} aria-hidden="true" />
