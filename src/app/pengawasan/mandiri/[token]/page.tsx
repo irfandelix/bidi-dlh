@@ -1,9 +1,11 @@
 'use client';
 
-import React, { use, useEffect, useState, useRef } from 'react';
+import React, { use, useEffect, useState, useRef, useCallback, useMemo } from 'react';
+import Image from 'next/image';
 import {
   AlertCircle,
   Building2,
+  Check,
   CheckCircle2,
   ClipboardCheck,
   ExternalLink,
@@ -11,12 +13,15 @@ import {
   Loader2,
   Lock,
   MapPin,
+  Minus,
   Plus,
+  RefreshCw,
   Send,
   ShieldCheck,
   Trash2,
   Upload,
   Wrench,
+  X,
 } from 'lucide-react';
 import { DEFAULT_PERMIT_OPTIONS } from '@/lib/checklist-perizinan';
 
@@ -68,6 +73,19 @@ interface KepatuhanValue {
   bukti_nama: string;
 }
 
+interface PraPengawasanRecord {
+  pengisi_nama?: string;
+  pengisi_jabatan?: string;
+  pengisi_telepon?: string;
+  catatan_perusahaan?: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  identitas?: Record<string, string>;
+  dokumen_izin?: string[];
+  checklist?: ChecklistFormBab[];
+  kepatuhan_bukti?: KepatuhanValue[];
+}
+
 interface LocationPayload {
   id: number;
   token: string;
@@ -78,7 +96,7 @@ interface LocationPayload {
   alamat_lokasi: string;
   pra_pengawasan_status: 'belum_diisi' | 'menunggu_validasi' | 'sudah_divalidasi';
   is_final_bap: boolean;
-  pra_pengawasan: any;
+  pra_pengawasan: PraPengawasanRecord | null;
   identity_fields: FieldDef[];
   operational_fields: FieldDef[];
   checklist_template: ChecklistTemplateBab[];
@@ -110,7 +128,9 @@ export default function PraPengawasanMandiriPage({
   const [checklistState, setChecklistState] = useState<ChecklistFormBab[]>([]);
   const [kepatuhanState, setKepatuhanState] = useState<Record<string, KepatuhanValue>>({});
   const [activeBidang, setActiveBidang] = useState<string>('dokumen');
+  const [kepatuhanFilter, setKepatuhanFilter] = useState<'semua' | 'belum' | 'perlu_bukti'>('semua');
   const [uploadingKey, setUploadingKey] = useState<string | null>(null);
+  const [uploadErrors, setUploadErrors] = useState<Record<string, string>>({});
 
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
@@ -118,10 +138,12 @@ export default function PraPengawasanMandiriPage({
 
   const errorRef = useRef<HTMLDivElement>(null);
 
-  const hydrateLocationForm = (loc: LocationPayload) => {
+  const hydrateLocationForm = useCallback((loc: LocationPayload) => {
     const pra = loc.pra_pengawasan;
     setSubmitError('');
     setSubmitSuccess(false);
+    setUploadErrors({});
+    setKepatuhanFilter('semua');
 
     if (pra) {
       setPengisiNama(pra.pengisi_nama || '');
@@ -147,12 +169,12 @@ export default function PraPengawasanMandiriPage({
 
     const praChecklist = Array.isArray(pra?.checklist) ? pra.checklist : [];
     const mappedChecklist: ChecklistFormBab[] = (loc.checklist_template || []).map((bab) => {
-      const savedBab = praChecklist.find((sb: any) => sb.bab === bab.bab);
+      const savedBab = praChecklist.find((sb) => sb.bab === bab.bab);
       return {
         bab: bab.bab,
         items: bab.items.map((item) => {
           const savedItem = savedBab?.items?.find(
-            (si: any) => si.key === item.key || si.point === item.point
+            (si) => si.key === item.key || si.point === item.point
           );
           return {
             key: item.key,
@@ -170,7 +192,7 @@ export default function PraPengawasanMandiriPage({
     const savedKepatuhan = Array.isArray(pra?.kepatuhan_bukti) ? pra.kepatuhan_bukti : [];
     const nextKepatuhan: Record<string, KepatuhanValue> = {};
     (loc.kepatuhan_catalog || []).forEach((item) => {
-      const found = savedKepatuhan.find((s: any) => s.key === item.key);
+      const found = savedKepatuhan.find((s) => s.key === item.key);
       nextKepatuhan[item.key] = {
         key: item.key,
         status: found?.status || '',
@@ -181,42 +203,57 @@ export default function PraPengawasanMandiriPage({
     });
     setKepatuhanState(nextKepatuhan);
     setActiveBidang('dokumen');
-  };
+  }, []);
+
+  const loadLocations = useCallback(async () => {
+    setLoading(true);
+    setLoadError('');
+    try {
+      const res = await fetch(`/api/pengawasan/mandiri/${encodeURIComponent(cleanToken)}`, {
+        cache: 'no-store',
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(json.error || 'Token agenda pengawasan tidak ditemukan.');
+      }
+      const locs: LocationPayload[] = Array.isArray(json.locations) ? json.locations : [];
+      setLocations(locs);
+      if (locs.length > 0) {
+        const firstPending = locs.find((l) => !l.is_final_bap) || locs[0];
+        setSelectedLocId(firstPending.id);
+        hydrateLocationForm(firstPending);
+      }
+    } catch (err: unknown) {
+      setLoadError(err instanceof Error ? err.message : 'Gagal memuat formulir Pra-Pengawasan.');
+    } finally {
+      setLoading(false);
+    }
+  }, [cleanToken, hydrateLocationForm]);
 
   useEffect(() => {
-    let active = true;
-    const load = async () => {
-      setLoading(true);
-      setLoadError('');
-      try {
-        const res = await fetch(`/api/pengawasan/mandiri/${encodeURIComponent(cleanToken)}`, {
-          cache: 'no-store',
-        });
-        const json = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          throw new Error(json.error || 'Token agenda pengawasan tidak ditemukan.');
-        }
-        const locs: LocationPayload[] = Array.isArray(json.locations) ? json.locations : [];
-        if (!active) return;
-        setLocations(locs);
-        if (locs.length > 0) {
-          const firstPending = locs.find((l) => !l.is_final_bap) || locs[0];
-          setSelectedLocId(firstPending.id);
-          hydrateLocationForm(firstPending);
-        }
-      } catch (err: any) {
-        if (active) setLoadError(err?.message || 'Gagal memuat formulir.');
-      } finally {
-        if (active) setLoading(false);
-      }
-    };
-    load();
-    return () => {
-      active = false;
-    };
-  }, [cleanToken]);
+    loadLocations();
+  }, [loadLocations]);
 
   const currentLoc = locations.find((l) => l.id === selectedLocId) || null;
+
+  const progressStats = useMemo(() => {
+    const totalChecklist = checklistState.reduce((acc, bab) => acc + bab.items.length, 0);
+    const filledChecklist = checklistState.reduce(
+      (acc, bab) => acc + bab.items.filter((it) => Boolean(it.status_mandiri)).length,
+      0
+    );
+    const catalog = currentLoc?.kepatuhan_catalog || [];
+    const totalKepatuhan = catalog.length;
+    const filledKepatuhan = catalog.filter((it) => Boolean(kepatuhanState[it.key]?.status)).length;
+    const uploadedFiles = catalog.filter((it) => Boolean(kepatuhanState[it.key]?.bukti_url)).length;
+    return {
+      totalChecklist,
+      filledChecklist,
+      totalKepatuhan,
+      filledKepatuhan,
+      uploadedFiles,
+    };
+  }, [checklistState, currentLoc, kepatuhanState]);
 
   const handleSelectLocation = (loc: LocationPayload) => {
     setSelectedLocId(loc.id);
@@ -333,79 +370,116 @@ export default function PraPengawasanMandiriPage({
 
   if (loading) {
     return (
-      <div className="min-h-dvh flex flex-col items-center justify-center px-4 py-16 gap-3 text-slate-700 bg-slate-50">
-        <Loader2 size={32} className="animate-spin text-teal-700" aria-hidden="true" />
-        <p className="text-sm font-bold">Memuat formulir Pra-Pengawasan Mandiri...</p>
-      </div>
+      <main className="min-h-dvh flex flex-col items-center justify-center px-4 py-16 gap-3 text-slate-800">
+        <div role="status" className="bg-white border border-slate-300 rounded-2xl px-6 py-8 shadow-sm text-center space-y-3 max-w-sm w-full">
+          <Loader2 size={28} className="animate-spin text-teal-700 mx-auto" aria-hidden="true" />
+          <p className="text-sm font-bold text-slate-900">Memuat Formulir Pra-Pengawasan</p>
+          <p className="text-xs text-slate-600">Menyiapkan data lokasi dan daftar periksa untuk token {cleanToken}...</p>
+        </div>
+      </main>
     );
   }
 
   if (loadError || !currentLoc) {
     return (
-      <div className="min-h-dvh flex items-center justify-center px-4 py-12 bg-slate-50">
-        <div className="max-w-md w-full bg-white border-2 border-red-300 rounded-2xl p-6 text-center space-y-3 shadow-sm">
-          <AlertCircle size={32} className="text-red-700 mx-auto" aria-hidden="true" />
-          <h1 className="text-lg font-black text-slate-900">Agenda Tidak Ditemukan</h1>
-          <p className="text-sm text-slate-700">{loadError || 'Token agenda pengawasan tidak valid.'}</p>
+      <main className="min-h-dvh flex items-center justify-center px-4 py-12">
+        <div role="alert" className="max-w-md w-full bg-white border border-red-300 rounded-2xl p-6 text-center space-y-4 shadow-sm">
+          <div className="w-12 h-12 rounded-xl bg-red-50 border border-red-200 text-red-700 flex items-center justify-center mx-auto">
+            <AlertCircle size={24} aria-hidden="true" />
+          </div>
+          <div className="space-y-1">
+            <h1 className="text-lg font-black text-slate-900">Agenda Tidak Ditemukan</h1>
+            <p className="text-sm text-slate-700">{loadError || 'Token agenda pengawasan tidak valid atau sudah tidak aktif.'}</p>
+          </div>
+          <button
+            type="button"
+            onClick={loadLocations}
+            className="inline-flex items-center justify-center gap-2 px-4 min-h-[44px] bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition-colors"
+          >
+            <RefreshCw size={15} aria-hidden="true" />
+            <span>Coba Muat Ulang</span>
+          </button>
         </div>
-      </div>
+      </main>
     );
   }
 
+  const sectionAnchors = [
+    { href: '#bagian-pengisi', label: '1. Pengisi' },
+    { href: '#bagian-lokasi', label: '2. Identitas & GPS' },
+    { href: '#bagian-operasional', label: '3. Operasional' },
+    { href: '#bagian-izin', label: '4. Izin' },
+    { href: '#bagian-pemeriksaan', label: '5. Pemeriksaan' },
+    ...((currentLoc.kepatuhan_catalog || []).length > 0
+      ? [{ href: '#bagian-bukti', label: '6. Bukti Kewajiban' }]
+      : []),
+    { href: '#bagian-kirim', label: 'Kirim' },
+  ];
+
+  const getOptionIcon = (opt: 'Ada' | 'Tidak Ada' | 'N/A') => {
+    if (opt === 'Ada') return <Check size={14} aria-hidden="true" />;
+    if (opt === 'Tidak Ada') return <X size={14} aria-hidden="true" />;
+    return <Minus size={14} aria-hidden="true" />;
+  };
+
   return (
-    <div className="min-h-dvh bg-slate-50 py-6 px-3.5 sm:px-6 pb-20">
-      <div className="max-w-3xl mx-auto space-y-4">
-        <header className="bg-white border-2 border-slate-300 rounded-2xl p-5 shadow-sm space-y-3">
-          <div className="flex items-center gap-3.5">
-            <img
-              src="/BIDIDLH.png"
-              alt="Logo BIDI DLH Kabupaten Sragen"
-              width={48}
-              height={48}
-              className="w-12 h-12 rounded-xl border border-slate-200 object-contain bg-white p-0.5 shrink-0"
-            />
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold text-teal-800">
-                Dinas Lingkungan Hidup Kabupaten Sragen
-              </p>
-              <h1 className="text-lg sm:text-xl font-black text-slate-900 leading-tight">
-                Formulir Pra-Pengawasan Mandiri
-              </h1>
+    <div className="min-h-dvh py-5 sm:py-8 px-3.5 sm:px-6 pb-20">
+      <main className="max-w-3xl mx-auto space-y-5 font-sans">
+        <header className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <Image
+                src="/BIDIDLH.png"
+                alt="Logo BIDI DLH Kabupaten Sragen"
+                width={48}
+                height={48}
+                priority
+                className="w-12 h-12 rounded-xl border border-slate-200 object-contain bg-white p-0.5 shrink-0"
+              />
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-teal-800">
+                  Dinas Lingkungan Hidup Kabupaten Sragen
+                </p>
+                <h1 className="text-xl sm:text-2xl font-black text-slate-900 leading-tight tracking-tight">
+                  Formulir Pra-Pengawasan Mandiri
+                </h1>
+              </div>
             </div>
-            <span className="font-mono text-xs font-black px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-300 text-slate-900 shrink-0">
-              {cleanToken}
+            <span className="font-mono text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-300 text-slate-900 shrink-0 tabular-nums">
+              Token: {cleanToken}
             </span>
           </div>
 
-          <p className="text-sm text-slate-700 border-t border-slate-200 pt-3 leading-relaxed">
-            Diisi oleh perwakilan perusahaan, kegiatan usaha, atau fasyankes sebelum tindak lanjut lapangan. Tim pengawas DLH akan memvalidasi kesesuaian isian ini di lokasi melalui aplikasi lapangan.
+          <p className="text-sm text-slate-700 border-t border-slate-200 pt-3.5 leading-relaxed">
+            Diisi oleh perwakilan perusahaan, kegiatan usaha, atau fasyankes sebelum kunjungan lapangan. Tim pengawas DLH akan memeriksa kesesuaian isian ini di lokasi.
           </p>
 
           {locations.length > 1 && (
-            <div className="border-t border-slate-200 pt-3 space-y-2">
-              <p className="text-xs font-black text-slate-700 uppercase tracking-wider">
-                Pilih Lokasi Usaha ({locations.length} Lokasi):
+            <div className="border-t border-slate-200 pt-3.5 space-y-2.5">
+              <p className="text-xs font-bold text-slate-800">
+                Pilih Lokasi Usaha ({locations.length} Lokasi Terdaftar):
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {locations.map((loc) => {
                   const active = loc.id === currentLoc.id;
                   return (
                     <button
                       key={loc.id}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => handleSelectLocation(loc)}
-                      className={`text-left p-3 rounded-xl border-2 transition-colors ${
+                      className={`text-left p-3.5 min-h-[44px] rounded-xl border transition-colors ${
                         active
-                          ? 'bg-teal-50 border-teal-700'
-                          : 'bg-white border-slate-300 hover:bg-slate-50'
+                          ? 'bg-teal-50 border-teal-700 ring-1 ring-teal-700'
+                          : 'bg-white border-slate-400 hover:bg-slate-50'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-black text-xs text-slate-900 truncate">
+                        <span className="font-bold text-xs text-slate-900 break-words">
                           {loc.nama_kegiatan || loc.nama_pemrakarsa}
                         </span>
                         <span
-                          className={`text-[11px] font-bold px-2 py-0.5 rounded shrink-0 ${
+                          className={`text-xs font-bold px-2 py-0.5 rounded shrink-0 ${
                             loc.is_final_bap
                               ? 'bg-emerald-100 text-emerald-900'
                               : loc.pra_pengawasan_status === 'menunggu_validasi'
@@ -420,7 +494,7 @@ export default function PraPengawasanMandiriPage({
                               : 'Belum Diisi'}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-600 mt-0.5 truncate">{loc.kategori}</p>
+                      <p className="text-xs text-slate-600 mt-1">{loc.kategori}</p>
                     </button>
                   );
                 })}
@@ -428,25 +502,52 @@ export default function PraPengawasanMandiriPage({
             </div>
           )}
 
-          <div className="bg-slate-50 border border-slate-300 rounded-xl p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          {/* Ringkasan Identitas Objek */}
+          <dl className="bg-slate-50 border border-slate-200 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div>
-              <span className="text-slate-500 font-bold block">Nama Kegiatan / Usaha</span>
-              <span className="font-black text-slate-900 text-sm">
+              <dt className="text-slate-600 font-semibold">Nama Kegiatan / Usaha</dt>
+              <dd className="font-bold text-slate-900 text-sm mt-0.5 break-words">
                 {currentLoc.nama_kegiatan || '-'}
-              </span>
+              </dd>
             </div>
             <div>
-              <span className="text-slate-500 font-bold block">Pemrakarsa & Sektor</span>
-              <span className="font-black text-slate-900 text-sm">
+              <dt className="text-slate-600 font-semibold">Pemrakarsa &amp; Sektor</dt>
+              <dd className="font-bold text-slate-900 text-sm mt-0.5 break-words">
                 {currentLoc.nama_pemrakarsa || '-'} ({currentLoc.kategori || 'Umum'})
-              </span>
+              </dd>
             </div>
             <div className="sm:col-span-2">
-              <span className="text-slate-500 font-bold block">Alamat Lokasi</span>
-              <span className="font-semibold text-slate-800">
+              <dt className="text-slate-600 font-semibold">Alamat Lokasi</dt>
+              <dd className="font-semibold text-slate-800 mt-0.5 break-words">
                 {currentLoc.alamat_lokasi || '-'}
-              </span>
+              </dd>
             </div>
+          </dl>
+
+          {/* Ringkasan Kemajuan Nyata & Lompat Bagian */}
+          <div className="border-t border-slate-200 pt-3.5 space-y-3">
+            <div className="flex flex-wrap gap-3 text-xs font-bold text-slate-700 tabular-nums">
+              <span className="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200">
+                Pemeriksaan Lapangan: {progressStats.filledChecklist}/{progressStats.totalChecklist} terisi
+              </span>
+              {progressStats.totalKepatuhan > 0 && (
+                <span className="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-900 border border-teal-200">
+                  Kewajiban &amp; Bukti: {progressStats.filledKepatuhan}/{progressStats.totalKepatuhan} dijawab · {progressStats.uploadedFiles} file terunggah
+                </span>
+              )}
+            </div>
+
+            <nav aria-label="Navigasi bagian formulir" className="flex items-center gap-1.5 overflow-x-auto pb-1">
+              {sectionAnchors.map((sec) => (
+                <a
+                  key={sec.href}
+                  href={sec.href}
+                  className="px-3 min-h-[44px] inline-flex items-center rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold whitespace-nowrap shrink-0 transition-colors"
+                >
+                  {sec.label}
+                </a>
+              ))}
+            </nav>
           </div>
         </header>
 
@@ -454,26 +555,26 @@ export default function PraPengawasanMandiriPage({
           <div
             role="status"
             aria-live="polite"
-            className="bg-emerald-50 border-2 border-emerald-600 rounded-2xl p-5 flex items-start gap-3 text-emerald-950 shadow-sm"
+            className="bg-emerald-50 border border-emerald-700 rounded-2xl p-5 flex items-start gap-3 text-emerald-950 shadow-sm"
           >
-            <CheckCircle2 size={24} className="text-emerald-700 shrink-0 mt-0.5" aria-hidden="true" />
+            <CheckCircle2 size={22} className="text-emerald-700 shrink-0 mt-0.5" aria-hidden="true" />
             <div className="space-y-1">
-              <h2 className="text-base font-black">Data Pra-Pengawasan Berhasil Tersimpan</h2>
-              <p className="text-sm font-medium leading-relaxed">
-                Terima kasih. Isian mandiri dari pihak usaha sudah tercatat di server BIDI DLH dan siap divalidasi oleh tim pengawas melalui aplikasi Android DLH. Anda masih dapat memperbarui isian sebelum validasi tim pengawas selesai.
+              <h2 className="text-base font-bold">Data Pra-Pengawasan Berhasil Tersimpan</h2>
+              <p className="text-sm leading-relaxed">
+                Isian mandiri pihak usaha sudah tercatat di server BIDI DLH untuk diverifikasi tim pengawas. Anda masih dapat memperbarui isian sebelum validasi lapangan selesai.
               </p>
             </div>
           </div>
         )}
 
         {currentLoc.is_final_bap && (
-          <div className="bg-amber-50 border-2 border-amber-500 rounded-2xl p-5 space-y-1.5 text-amber-950">
-            <div className="flex items-center gap-2 font-black text-base">
-              <Lock size={19} aria-hidden="true" />
+          <div className="bg-amber-50 border border-amber-600 rounded-2xl p-5 space-y-1.5 text-amber-950">
+            <div className="flex items-center gap-2 font-bold text-base">
+              <Lock size={18} aria-hidden="true" />
               <span>Isian Terkunci: Sudah Ditindaklanjuti</span>
             </div>
-            <p className="text-sm font-medium">
-              Formulir pengisian mandiri untuk lokasi ini sudah ditutup karena telah diproses lebih lanjut oleh petugas DLH.
+            <p className="text-sm">
+              Formulir pengisian mandiri untuk lokasi ini sudah ditutup karena telah diproses oleh tim pengawas DLH.
             </p>
           </div>
         )}
@@ -482,26 +583,26 @@ export default function PraPengawasanMandiriPage({
           <div
             ref={errorRef}
             role="alert"
-            className="bg-red-50 border-2 border-red-600 rounded-2xl p-4 flex items-start gap-3 text-red-950"
+            className="bg-red-50 border border-red-600 rounded-2xl p-4 flex items-start gap-3 text-red-950"
           >
             <AlertCircle size={20} className="text-red-700 shrink-0 mt-0.5" aria-hidden="true" />
             <span className="text-sm font-bold">{submitError}</span>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-6">
           {/* 1. IDENTITAS PENGISI MANDIRI */}
-          <section className="bg-white border-2 border-slate-300 rounded-2xl p-5 shadow-sm space-y-3.5">
-            <div className="flex items-center gap-2 border-b border-slate-200 pb-2.5">
-              <Building2 size={18} className="text-teal-800 shrink-0" aria-hidden="true" />
-              <h2 className="text-base font-black text-slate-900">
+          <section id="bagian-pengisi" className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+            <div className="flex items-center gap-2.5 border-b border-slate-200 pb-3">
+              <Building2 size={18} className="text-teal-700 shrink-0" aria-hidden="true" />
+              <h2 className="text-base font-bold text-slate-900">
                 1. Identitas Pengisi (Perwakilan Usaha / Fasyankes)
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="pra-pengisi-nama" className="block text-sm font-bold text-slate-900 mb-1">
+                <label htmlFor="pra-pengisi-nama" className="block text-sm font-bold text-slate-900 mb-1.5">
                   Nama Pengisi
                 </label>
                 <input
@@ -511,13 +612,13 @@ export default function PraPengawasanMandiriPage({
                   disabled={currentLoc.is_final_bap}
                   value={pengisiNama}
                   onChange={(e) => setPengisiNama(e.target.value)}
-                  placeholder="Nama lengkap petugas/perwakilan"
-                  className="w-full min-h-11 px-3.5 py-2 text-sm font-semibold text-slate-900 bg-white border-2 border-slate-400 rounded-xl focus:border-teal-700 disabled:bg-slate-100"
+                  placeholder="Nama lengkap petugas atau perwakilan"
+                  className="w-full min-h-[44px] px-3.5 py-2 text-sm font-medium text-slate-900 placeholder:text-slate-600 bg-white border border-slate-500 rounded-xl focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15 disabled:bg-slate-100"
                 />
               </div>
 
               <div>
-                <label htmlFor="pra-pengisi-jabatan" className="block text-sm font-bold text-slate-900 mb-1">
+                <label htmlFor="pra-pengisi-jabatan" className="block text-sm font-bold text-slate-900 mb-1.5">
                   Jabatan
                 </label>
                 <input
@@ -527,13 +628,13 @@ export default function PraPengawasanMandiriPage({
                   disabled={currentLoc.is_final_bap}
                   value={pengisiJabatan}
                   onChange={(e) => setPengisiJabatan(e.target.value)}
-                  placeholder="Contoh: Kepala IPAL / HSE / Direktur"
-                  className="w-full min-h-11 px-3.5 py-2 text-sm font-semibold text-slate-900 bg-white border-2 border-slate-400 rounded-xl focus:border-teal-700 disabled:bg-slate-100"
+                  placeholder="Contoh: Penanggung Jawab IPAL / HSE"
+                  className="w-full min-h-[44px] px-3.5 py-2 text-sm font-medium text-slate-900 placeholder:text-slate-600 bg-white border border-slate-500 rounded-xl focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15 disabled:bg-slate-100"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label htmlFor="pra-pengisi-tel" className="block text-sm font-bold text-slate-900 mb-1">
+                <label htmlFor="pra-pengisi-tel" className="block text-sm font-bold text-slate-900 mb-1.5">
                   Nomor WhatsApp / Telepon
                 </label>
                 <input
@@ -543,38 +644,40 @@ export default function PraPengawasanMandiriPage({
                   disabled={currentLoc.is_final_bap}
                   value={pengisiTelepon}
                   onChange={(e) => setPengisiTelepon(e.target.value)}
-                  placeholder="0812..."
-                  className="w-full min-h-11 px-3.5 py-2 text-sm font-semibold text-slate-900 bg-white border-2 border-slate-400 rounded-xl focus:border-teal-700 disabled:bg-slate-100"
+                  placeholder="0812xxxxxxxx"
+                  className="w-full min-h-[44px] px-3.5 py-2 text-sm font-medium text-slate-900 placeholder:text-slate-600 bg-white border border-slate-500 rounded-xl focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15 disabled:bg-slate-100"
                 />
               </div>
             </div>
           </section>
 
           {/* 2. IDENTITAS & BATAS WILAYAH USAHA */}
-          <section className="bg-white border-2 border-slate-300 rounded-2xl p-5 shadow-sm space-y-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
-              <div className="flex items-center gap-2">
-                <MapPin size={18} className="text-teal-800 shrink-0" aria-hidden="true" />
-                <h2 className="text-base font-black text-slate-900">
-                  2. Data Identitas, Luas & Lokasi Usaha
+          <section id="bagian-lokasi" className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-200 pb-3">
+              <div className="flex items-center gap-2.5">
+                <MapPin size={18} className="text-teal-700 shrink-0" aria-hidden="true" />
+                <h2 className="text-base font-bold text-slate-900">
+                  2. Data Identitas, Luas &amp; Lokasi Usaha
                 </h2>
               </div>
               {!currentLoc.is_final_bap && (
                 <button
                   type="button"
                   onClick={handleGetGps}
-                  className="min-h-10 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-600 text-sky-900 text-xs font-bold flex items-center gap-1.5"
+                  className="min-h-[44px] px-3.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-700 text-teal-900 text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
                 >
                   <MapPin size={14} aria-hidden="true" />
-                  <span>{latitude !== null ? `${latitude}, ${longitude}` : 'Ambil Koordinat GPS'}</span>
+                  <span className="tabular-nums">
+                    {latitude !== null ? `${latitude}, ${longitude}` : 'Ambil Koordinat GPS'}
+                  </span>
                 </button>
               )}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {currentLoc.identity_fields.map((field) => (
                 <div key={field.key} className={field.multiline ? 'sm:col-span-2' : ''}>
-                  <label htmlFor={`id-${field.key}`} className="block text-sm font-bold text-slate-900 mb-1">
+                  <label htmlFor={`id-${field.key}`} className="block text-sm font-bold text-slate-900 mb-1.5">
                     {field.label}
                   </label>
                   {field.multiline ? (
@@ -587,7 +690,7 @@ export default function PraPengawasanMandiriPage({
                         setIdentitasValues((prev) => ({ ...prev, [field.key]: e.target.value }))
                       }
                       placeholder={field.placeholder}
-                      className="w-full px-3.5 py-2 text-sm font-semibold text-slate-900 bg-white border-2 border-slate-400 rounded-xl focus:border-teal-700 disabled:bg-slate-100"
+                      className="w-full px-3.5 py-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-600 bg-white border border-slate-500 rounded-xl focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15 disabled:bg-slate-100"
                     />
                   ) : (
                     <input
@@ -599,7 +702,7 @@ export default function PraPengawasanMandiriPage({
                         setIdentitasValues((prev) => ({ ...prev, [field.key]: e.target.value }))
                       }
                       placeholder={field.placeholder}
-                      className="w-full min-h-11 px-3.5 py-2 text-sm font-semibold text-slate-900 bg-white border-2 border-slate-400 rounded-xl focus:border-teal-700 disabled:bg-slate-100"
+                      className="w-full min-h-[44px] px-3.5 py-2 text-sm font-medium text-slate-900 placeholder:text-slate-600 bg-white border border-slate-500 rounded-xl focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15 disabled:bg-slate-100"
                     />
                   )}
                 </div>
@@ -608,18 +711,18 @@ export default function PraPengawasanMandiriPage({
           </section>
 
           {/* 3. DATA OPERASIONAL & UTILITAS */}
-          <section className="bg-white border-2 border-slate-300 rounded-2xl p-5 shadow-sm space-y-3.5">
-            <div className="flex items-center gap-2 border-b border-slate-200 pb-2.5">
-              <Wrench size={18} className="text-teal-800 shrink-0" aria-hidden="true" />
-              <h2 className="text-base font-black text-slate-900">
-                3. Data Operasional & Utilitas ({currentLoc.kategori || 'Umum'})
+          <section id="bagian-operasional" className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+            <div className="flex items-center gap-2.5 border-b border-slate-200 pb-3">
+              <Wrench size={18} className="text-teal-700 shrink-0" aria-hidden="true" />
+              <h2 className="text-base font-bold text-slate-900">
+                3. Data Operasional &amp; Utilitas ({currentLoc.kategori || 'Umum'})
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {currentLoc.operational_fields.map((field) => (
                 <div key={field.key} className={field.multiline ? 'sm:col-span-2' : ''}>
-                  <label htmlFor={`op-${field.key}`} className="block text-sm font-bold text-slate-900 mb-1">
+                  <label htmlFor={`op-${field.key}`} className="block text-sm font-bold text-slate-900 mb-1.5">
                     {field.label}
                   </label>
                   {field.multiline ? (
@@ -632,7 +735,7 @@ export default function PraPengawasanMandiriPage({
                         setIdentitasValues((prev) => ({ ...prev, [field.key]: e.target.value }))
                       }
                       placeholder={field.placeholder}
-                      className="w-full px-3.5 py-2 text-sm font-semibold text-slate-900 bg-white border-2 border-slate-400 rounded-xl focus:border-teal-700 disabled:bg-slate-100"
+                      className="w-full px-3.5 py-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-600 bg-white border border-slate-500 rounded-xl focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15 disabled:bg-slate-100"
                     />
                   ) : (
                     <input
@@ -644,7 +747,7 @@ export default function PraPengawasanMandiriPage({
                         setIdentitasValues((prev) => ({ ...prev, [field.key]: e.target.value }))
                       }
                       placeholder={field.placeholder}
-                      className="w-full min-h-11 px-3.5 py-2 text-sm font-semibold text-slate-900 bg-white border-2 border-slate-400 rounded-xl focus:border-teal-700 disabled:bg-slate-100"
+                      className="w-full min-h-[44px] px-3.5 py-2 text-sm font-medium text-slate-900 placeholder:text-slate-600 bg-white border border-slate-500 rounded-xl focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15 disabled:bg-slate-100"
                     />
                   )}
                 </div>
@@ -653,72 +756,81 @@ export default function PraPengawasanMandiriPage({
           </section>
 
           {/* 4. DOKUMEN PERIZINAN YANG DIMILIKI */}
-          <section className="bg-white border-2 border-slate-300 rounded-2xl p-5 shadow-sm space-y-3.5">
-            <div className="flex items-center gap-2 border-b border-slate-200 pb-2.5">
-              <FileCheck2 size={18} className="text-teal-800 shrink-0" aria-hidden="true" />
-              <h2 className="text-base font-black text-slate-900">
+          <section id="bagian-izin" className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+            <div className="flex items-center gap-2.5 border-b border-slate-200 pb-3">
+              <FileCheck2 size={18} className="text-teal-700 shrink-0" aria-hidden="true" />
+              <h2 className="text-base font-bold text-slate-900">
                 4. Dokumen Perizinan Lingkungan yang Dimiliki
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {DEFAULT_PERMIT_OPTIONS.map((permit) => {
                 const checked = dokumenList.includes(permit);
                 return (
                   <button
                     key={permit}
                     type="button"
+                    aria-pressed={checked}
                     disabled={currentLoc.is_final_bap}
                     onClick={() => togglePresetDoc(permit)}
-                    className={`min-h-11 px-3.5 py-2 rounded-xl border-2 text-left text-xs font-bold transition-colors ${
+                    className={`min-h-[44px] px-3.5 py-2.5 rounded-xl border text-left text-xs font-bold inline-flex items-center gap-2 transition-colors ${
                       checked
-                        ? 'bg-emerald-50 border-emerald-700 text-emerald-950'
-                        : 'bg-white border-slate-300 text-slate-800 hover:bg-slate-50'
+                        ? 'bg-teal-50 border-teal-700 text-teal-950'
+                        : 'bg-white border-slate-400 text-slate-800 hover:bg-slate-50'
                     }`}
                   >
-                    {checked ? '✓ ' : '+ '}
-                    {permit}
+                    {checked ? (
+                      <Check size={15} className="text-teal-700 shrink-0" aria-hidden="true" />
+                    ) : (
+                      <Plus size={15} className="text-slate-600 shrink-0" aria-hidden="true" />
+                    )}
+                    <span className="break-words">{permit}</span>
                   </button>
                 );
               })}
             </div>
 
             {!currentLoc.is_final_bap && (
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2">
+                <label htmlFor="pra-custom-doc" className="sr-only">
+                  Tambah nama dokumen perizinan lainnya
+                </label>
                 <input
+                  id="pra-custom-doc"
                   type="text"
                   value={customDokumen}
                   onChange={(e) => setCustomDokumen(e.target.value)}
                   placeholder="Tambah dokumen lain + nomor/tahun (opsional)..."
-                  className="flex-1 min-h-11 px-3.5 py-2 text-sm font-semibold text-slate-900 bg-white border-2 border-slate-400 rounded-xl focus:border-teal-700"
+                  className="flex-1 min-h-[44px] px-3.5 py-2 text-sm font-medium text-slate-900 placeholder:text-slate-600 bg-white border border-slate-500 rounded-xl focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
                 />
                 <button
                   type="button"
                   onClick={handleAddCustomDoc}
-                  className="min-h-11 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1"
+                  className="min-h-[44px] px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors"
                 >
                   <Plus size={15} aria-hidden="true" />
-                  <span>Tambah</span>
+                  <span>Tambah Dokumen</span>
                 </button>
               </div>
             )}
 
             {dokumenList.length > 0 && (
-              <ul className="space-y-1.5 pt-1">
+              <ul className="space-y-2 pt-1">
                 {dokumenList.map((doc) => (
                   <li
                     key={doc}
-                    className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold text-slate-900"
+                    className="flex items-center justify-between gap-2 pl-3.5 pr-1.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900"
                   >
-                    <span>{doc}</span>
+                    <span className="break-words">{doc}</span>
                     {!currentLoc.is_final_bap && (
                       <button
                         type="button"
                         aria-label={`Hapus ${doc}`}
                         onClick={() => togglePresetDoc(doc)}
-                        className="text-red-700 hover:text-red-900 p-1"
+                        className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-red-700 hover:bg-red-50 rounded-lg shrink-0 transition-colors"
                       >
-                        <Trash2 size={14} aria-hidden="true" />
+                        <Trash2 size={16} aria-hidden="true" />
                       </button>
                     )}
                   </li>
@@ -728,96 +840,109 @@ export default function PraPengawasanMandiriPage({
           </section>
 
           {/* 5. CHECKLIST PENGELOLAAN LINGKUNGAN MANDIRI */}
-          <section className="space-y-4">
-            {checklistState.map((bab, babIdx) => (
-              <div
-                key={bab.bab}
-                className="bg-white border-2 border-slate-300 rounded-2xl overflow-hidden shadow-sm"
-              >
-                <div className="bg-slate-900 text-white px-5 py-3 flex items-center gap-2">
-                  <ClipboardCheck size={17} aria-hidden="true" />
-                  <h2 className="text-sm font-black uppercase tracking-wide">{bab.bab}</h2>
-                </div>
-
-                <div className="divide-y divide-slate-200 p-4 space-y-4">
-                  {bab.items.map((item, itemIdx) => (
-                    <div key={item.key} className={itemIdx > 0 ? 'pt-4' : ''}>
-                      <p className="text-sm font-black text-slate-900 mb-2">
-                        {item.no}. {item.point}
-                      </p>
-
-                      <div className="flex flex-wrap gap-2 mb-2.5">
-                        {(['Ada', 'Tidak Ada', 'N/A'] as const).map((opt) => {
-                          const selected = item.status_mandiri === opt;
-                          return (
-                            <button
-                              key={opt}
-                              type="button"
-                              disabled={currentLoc.is_final_bap}
-                              onClick={() =>
-                                updateChecklistItem(babIdx, itemIdx, { status_mandiri: opt })
-                              }
-                              className={`min-h-10 px-3.5 py-1.5 rounded-xl border-2 text-xs font-bold transition-colors ${
-                                selected
-                                  ? opt === 'Ada'
-                                    ? 'bg-emerald-50 border-emerald-700 text-emerald-950'
-                                    : opt === 'Tidak Ada'
-                                      ? 'bg-red-50 border-red-700 text-red-950'
-                                      : 'bg-amber-50 border-amber-700 text-amber-950'
-                                  : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
-                              }`}
-                            >
-                              {opt}
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <div>
-                          <label
-                            htmlFor={`cond-${item.key}`}
-                            className="block text-xs font-bold text-slate-600 mb-1"
-                          >
-                            Uraian Kondisi Lapangan
-                          </label>
-                          <textarea
-                            id={`cond-${item.key}`}
-                            rows={2}
-                            disabled={currentLoc.is_final_bap}
-                            value={item.kondisi}
-                            onChange={(e) =>
-                              updateChecklistItem(babIdx, itemIdx, { kondisi: e.target.value })
-                            }
-                            placeholder="Jelaskan kondisi aktual saat ini..."
-                            className="w-full px-3 py-2 text-xs font-semibold text-slate-900 bg-white border border-slate-400 rounded-xl focus:border-teal-700 disabled:bg-slate-100"
-                          />
-                        </div>
-                        <div>
-                          <label
-                            htmlFor={`ket-${item.key}`}
-                            className="block text-xs font-bold text-slate-600 mb-1"
-                          >
-                            Keterangan Tambahan / Nomor Dokumen
-                          </label>
-                          <textarea
-                            id={`ket-${item.key}`}
-                            rows={2}
-                            disabled={currentLoc.is_final_bap}
-                            value={item.keterangan}
-                            onChange={(e) =>
-                              updateChecklistItem(babIdx, itemIdx, { keterangan: e.target.value })
-                            }
-                            placeholder="Catatan pendukung (opsional)..."
-                            className="w-full px-3 py-2 text-xs font-semibold text-slate-900 bg-white border border-slate-400 rounded-xl focus:border-teal-700 disabled:bg-slate-100"
-                          />
-                        </div>
-                      </div>
+          <section id="bagian-pemeriksaan" className="space-y-4">
+            {checklistState.map((bab, babIdx) => {
+              const babFilled = bab.items.filter((it) => Boolean(it.status_mandiri)).length;
+              return (
+                <div
+                  key={bab.bab}
+                  className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm"
+                >
+                  <div className="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <ClipboardCheck size={17} className="shrink-0" aria-hidden="true" />
+                      <h2 className="text-sm font-bold tracking-tight break-words">{bab.bab}</h2>
                     </div>
-                  ))}
+                    <span className="text-xs font-semibold text-slate-200 tabular-nums shrink-0">
+                      {babFilled}/{bab.items.length} terisi
+                    </span>
+                  </div>
+
+                  <div className="divide-y divide-slate-200 px-5 py-2">
+                    {bab.items.map((item) => (
+                      <div key={item.key} className="py-4 space-y-3">
+                        <p className="text-sm font-bold text-slate-900 leading-snug">
+                          {item.no}. {item.point}
+                        </p>
+
+                        <div className="flex flex-wrap gap-2">
+                          {(['Ada', 'Tidak Ada', 'N/A'] as const).map((opt) => {
+                            const selected = item.status_mandiri === opt;
+                            const itemIdx = bab.items.findIndex((x) => x.key === item.key);
+                            return (
+                              <button
+                                key={opt}
+                                type="button"
+                                aria-pressed={selected}
+                                disabled={currentLoc.is_final_bap}
+                                onClick={() =>
+                                  updateChecklistItem(babIdx, itemIdx, { status_mandiri: opt })
+                                }
+                                className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition-colors ${
+                                  selected
+                                    ? opt === 'Ada'
+                                      ? 'bg-emerald-50 border-emerald-700 text-emerald-950'
+                                      : opt === 'Tidak Ada'
+                                        ? 'bg-red-50 border-red-700 text-red-950'
+                                        : 'bg-amber-50 border-amber-700 text-amber-950'
+                                    : 'bg-white border-slate-400 text-slate-800 hover:bg-slate-50'
+                                }`}
+                              >
+                                {selected && getOptionIcon(opt)}
+                                <span>{opt}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label
+                              htmlFor={`cond-${item.key}`}
+                              className="block text-xs font-bold text-slate-700 mb-1"
+                            >
+                              Uraian Kondisi Lapangan
+                            </label>
+                            <textarea
+                              id={`cond-${item.key}`}
+                              rows={2}
+                              disabled={currentLoc.is_final_bap}
+                              value={item.kondisi}
+                              onChange={(e) => {
+                                const itemIdx = bab.items.findIndex((x) => x.key === item.key);
+                                updateChecklistItem(babIdx, itemIdx, { kondisi: e.target.value });
+                              }}
+                              placeholder="Jelaskan kondisi aktual saat ini..."
+                              className="w-full px-3 py-2 text-xs font-medium text-slate-900 placeholder:text-slate-600 bg-white border border-slate-500 rounded-xl focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15 disabled:bg-slate-100"
+                            />
+                          </div>
+                          <div>
+                            <label
+                              htmlFor={`ket-${item.key}`}
+                              className="block text-xs font-bold text-slate-700 mb-1"
+                            >
+                              Keterangan Tambahan / Nomor Dokumen
+                            </label>
+                            <textarea
+                              id={`ket-${item.key}`}
+                              rows={2}
+                              disabled={currentLoc.is_final_bap}
+                              value={item.keterangan}
+                              onChange={(e) => {
+                                const itemIdx = bab.items.findIndex((x) => x.key === item.key);
+                                updateChecklistItem(babIdx, itemIdx, { keterangan: e.target.value });
+                              }}
+                              placeholder="Catatan pendukung (opsional)..."
+                              className="w-full px-3 py-2 text-xs font-medium text-slate-900 placeholder:text-slate-600 bg-white border border-slate-500 rounded-xl focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15 disabled:bg-slate-100"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </section>
 
           {/* 6. KELENGKAPAN DOKUMEN & KEWAJIBAN LINGKUNGAN + UNGGAH BUKTI */}
@@ -829,11 +954,21 @@ export default function PraPengawasanMandiriPage({
                 bidangOrder.push({ id: item.bidang, label: item.bidang_label });
               }
             });
-            const visibleItems = catalog.filter((item) => item.bidang === activeBidang);
+            const bidangItems = catalog.filter((item) => item.bidang === activeBidang);
+            const visibleItems = bidangItems.filter((item) => {
+              const v = kepatuhanState[item.key];
+              if (kepatuhanFilter === 'belum') return !v?.status;
+              if (kepatuhanFilter === 'perlu_bukti') return v?.status === 'Ada' && !v?.bukti_url;
+              return true;
+            });
 
             const handleUploadEvidence = async (itemKey: string, file: File) => {
               setUploadingKey(itemKey);
-              setSubmitError('');
+              setUploadErrors((prev) => {
+                const next = { ...prev };
+                delete next[itemKey];
+                return next;
+              });
               try {
                 const fd = new FormData();
                 fd.append('file', file);
@@ -855,8 +990,11 @@ export default function PraPengawasanMandiriPage({
                     bukti_nama: json.name || file.name,
                   },
                 }));
-              } catch (err: any) {
-                setSubmitError(err?.message || 'Gagal mengunggah file bukti.');
+              } catch (err: unknown) {
+                setUploadErrors((prev) => ({
+                  ...prev,
+                  [itemKey]: err instanceof Error ? err.message : 'Gagal mengunggah file bukti.',
+                }));
               } finally {
                 setUploadingKey(null);
               }
@@ -865,7 +1003,7 @@ export default function PraPengawasanMandiriPage({
             const markAllBidangNA = () => {
               setKepatuhanState((prev) => {
                 const next = { ...prev };
-                visibleItems.forEach((item) => {
+                bidangItems.forEach((item) => {
                   const cur = next[item.key] || { key: item.key, status: '', catatan: '', bukti_url: '', bukti_nama: '' };
                   next[item.key] = { ...cur, status: 'N/A' };
                 });
@@ -874,208 +1012,283 @@ export default function PraPengawasanMandiriPage({
             };
 
             return (
-              <section className="bg-white border-2 border-slate-300 rounded-2xl p-5 shadow-sm space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
-                  <div className="flex items-center gap-2">
-                    <ShieldCheck size={18} className="text-teal-800 shrink-0" aria-hidden="true" />
+              <section id="bagian-bukti" className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                <div className="p-5 sm:p-6 border-b border-slate-200 space-y-4">
+                  <div className="flex items-start gap-2.5">
+                    <ShieldCheck size={20} className="text-teal-700 shrink-0 mt-0.5" aria-hidden="true" />
                     <div>
-                      <h2 className="text-base font-black text-slate-900">
+                      <h2 className="text-base font-bold text-slate-900">
                         6. Checklist Pemenuhan Kewajiban &amp; Unggah Bukti
                       </h2>
-                      <p className="text-xs text-slate-600">
-                        Pilih status ketersediaan setiap butir dan unggah file/foto bukti pendukung (PDF/JPG/PNG, maks 10 MB).
+                      <p className="text-xs text-slate-700 mt-0.5 leading-relaxed">
+                        Pilih status ketersediaan setiap butir dan unggah file atau foto bukti pendukung (PDF, JPG, atau PNG, maksimal 10 MB).
                       </p>
                     </div>
                   </div>
-                </div>
 
-                {/* Tab Bidang */}
-                <div className="flex flex-wrap gap-2">
-                  {bidangOrder.map((b) => {
-                    const itemsInBidang = catalog.filter((it) => it.bidang === b.id);
-                    const filledCount = itemsInBidang.filter((it) => kepatuhanState[it.key]?.status).length;
-                    const active = activeBidang === b.id;
-                    return (
+                  {/* Tab Bidang */}
+                  <div
+                    role="tablist"
+                    aria-label="Kategori bidang kepatuhan"
+                    className="flex overflow-x-auto gap-1.5 pb-1"
+                  >
+                    {bidangOrder.map((b) => {
+                      const itemsInBidang = catalog.filter((it) => it.bidang === b.id);
+                      const filledCount = itemsInBidang.filter((it) => kepatuhanState[it.key]?.status).length;
+                      const active = activeBidang === b.id;
+                      return (
+                        <button
+                          key={b.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => setActiveBidang(b.id)}
+                          className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-bold transition-colors whitespace-nowrap shrink-0 tabular-nums ${
+                            active
+                              ? 'bg-slate-900 border-slate-900 text-white'
+                              : 'bg-slate-50 border-slate-300 text-slate-800 hover:bg-slate-100'
+                          }`}
+                        >
+                          {b.label} ({filledCount}/{itemsInBidang.length})
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Filter Status Cepat & Aksi Massal */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div className="flex flex-wrap gap-1.5" role="group" aria-label="Saring daftar butir">
+                      {([
+                        { id: 'semua', label: `Semua (${bidangItems.length})` },
+                        { id: 'belum', label: 'Belum Diisi' },
+                        { id: 'perlu_bukti', label: 'Belum Unggah File' },
+                      ] as const).map((f) => (
+                        <button
+                          key={f.id}
+                          type="button"
+                          aria-pressed={kepatuhanFilter === f.id}
+                          onClick={() => setKepatuhanFilter(f.id)}
+                          className={`min-h-[44px] px-3 py-1.5 rounded-xl border text-xs font-bold transition-colors tabular-nums ${
+                            kepatuhanFilter === f.id
+                              ? 'bg-teal-50 border-teal-700 text-teal-900'
+                              : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+                          }`}
+                        >
+                          {f.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    {!currentLoc.is_final_bap && (
                       <button
-                        key={b.id}
                         type="button"
-                        onClick={() => setActiveBidang(b.id)}
-                        className={`px-3 py-2 rounded-xl border-2 text-xs font-bold transition-colors ${
-                          active
-                            ? 'bg-slate-900 border-slate-900 text-white'
-                            : 'bg-slate-50 border-slate-300 text-slate-800 hover:bg-slate-100'
-                        }`}
+                        onClick={markAllBidangNA}
+                        className="min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-bold text-slate-800 transition-colors"
                       >
-                        {b.label} ({filledCount}/{itemsInBidang.length})
+                        Tandai Bidang Ini N/A
                       </button>
-                    );
-                  })}
+                    )}
+                  </div>
                 </div>
 
-                {!currentLoc.is_final_bap && (
-                  <div className="flex justify-end">
+                {visibleItems.length === 0 ? (
+                  <div className="p-8 text-center space-y-2.5">
+                    <p className="text-sm font-bold text-slate-900">
+                      Tidak ada butir pada filter ini
+                    </p>
+                    <p className="text-xs text-slate-700">
+                      Semua butir di bidang ini sudah memenuhi kondisi filter yang dipilih.
+                    </p>
                     <button
                       type="button"
-                      onClick={markAllBidangNA}
-                      className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-bold text-slate-700"
+                      onClick={() => setKepatuhanFilter('semua')}
+                      className="inline-flex items-center px-4 min-h-[44px] rounded-xl bg-slate-900 text-white text-xs font-bold"
                     >
-                      Tandai Semua di Bidang Ini N/A (Tidak Wajib)
+                      Tampilkan Semua Butir
                     </button>
                   </div>
-                )}
+                ) : (
+                  <div className="divide-y divide-slate-200 px-5 sm:px-6">
+                    {visibleItems.map((item, idx) => {
+                      const val = kepatuhanState[item.key] || {
+                        key: item.key,
+                        status: '',
+                        catatan: '',
+                        bukti_url: '',
+                        bukti_nama: '',
+                      };
+                      const isUploading = uploadingKey === item.key;
+                      const itemUploadError = uploadErrors[item.key];
+                      const needsProofUpload = val.status === 'Ada' && !val.bukti_url;
 
-                <div className="divide-y divide-slate-200 space-y-4">
-                  {visibleItems.map((item, idx) => {
-                    const val = kepatuhanState[item.key] || {
-                      key: item.key,
-                      status: '',
-                      catatan: '',
-                      bukti_url: '',
-                      bukti_nama: '',
-                    };
-                    const isUploading = uploadingKey === item.key;
+                      return (
+                        <div key={item.key} className="py-5 space-y-3">
+                          <div className="space-y-1.5">
+                            <p className="text-sm font-bold text-slate-900 leading-snug">
+                              {idx + 1}. {item.pertanyaan}
+                            </p>
+                            <p className="inline-block text-xs font-semibold text-teal-900 bg-teal-50 border border-teal-200 rounded-lg px-2.5 py-1">
+                              Bukti yang diminta: {item.bukti_diminta}
+                            </p>
+                          </div>
 
-                    return (
-                      <div key={item.key} className={idx > 0 ? 'pt-4' : ''}>
-                        <p className="text-sm font-black text-slate-900 leading-snug">
-                          {idx + 1}. {item.pertanyaan}
-                        </p>
-                        <p className="text-xs font-semibold text-teal-800 mt-1">
-                          Bukti diminta: {item.bukti_diminta}
-                        </p>
-
-                        <div className="flex flex-wrap items-center gap-2 mt-2.5">
-                          {(['Ada', 'Tidak Ada', 'N/A'] as const).map((opt) => {
-                            const selected = val.status === opt;
-                            return (
-                              <button
-                                key={opt}
-                                type="button"
-                                disabled={currentLoc.is_final_bap}
-                                onClick={() =>
-                                  setKepatuhanState((prev) => ({
-                                    ...prev,
-                                    [item.key]: { ...val, status: opt },
-                                  }))
-                                }
-                                className={`min-h-10 px-3.5 py-1.5 rounded-xl border-2 text-xs font-bold transition-colors ${
-                                  selected
-                                    ? opt === 'Ada'
-                                      ? 'bg-emerald-50 border-emerald-700 text-emerald-950'
-                                      : opt === 'Tidak Ada'
-                                        ? 'bg-red-50 border-red-700 text-red-950'
-                                        : 'bg-amber-50 border-amber-700 text-amber-950'
-                                    : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
-                                }`}
-                              >
-                                {opt}
-                              </button>
-                            );
-                          })}
-
-                          {!currentLoc.is_final_bap && val.status !== 'N/A' && (
-                            <label className="min-h-10 px-3.5 py-1.5 rounded-xl border-2 border-dashed border-sky-600 bg-sky-50 hover:bg-sky-100 text-sky-900 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
-                              {isUploading ? (
-                                <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-                              ) : (
-                                <Upload size={14} aria-hidden="true" />
-                              )}
-                              <span>
-                                {isUploading
-                                  ? 'Mengunggah...'
-                                  : val.bukti_url
-                                    ? 'Ganti File Bukti'
-                                    : 'Upload Bukti (PDF/Foto)'}
-                              </span>
-                              <input
-                                type="file"
-                                accept="image/*,application/pdf"
-                                className="sr-only"
-                                disabled={isUploading}
-                                onChange={(e) => {
-                                  const f = e.target.files?.[0];
-                                  if (f) handleUploadEvidence(item.key, f);
-                                  e.target.value = '';
-                                }}
-                              />
-                            </label>
-                          )}
-                        </div>
-
-                        {val.bukti_url && (
-                          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-300 text-xs">
-                            <span className="font-bold text-emerald-950 truncate">
-                              File terunggah: {val.bukti_nama || 'Bukti Pendukung'}
-                            </span>
-                            <div className="flex items-center gap-2 shrink-0">
-                              <a
-                                href={val.bukti_url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="font-black text-emerald-800 hover:underline inline-flex items-center gap-1"
-                              >
-                                <span>Lihat</span>
-                                <ExternalLink size={12} aria-hidden="true" />
-                              </a>
-                              {!currentLoc.is_final_bap && (
+                          <div className="flex flex-wrap items-center gap-2">
+                            {(['Ada', 'Tidak Ada', 'N/A'] as const).map((opt) => {
+                              const selected = val.status === opt;
+                              return (
                                 <button
+                                  key={opt}
                                   type="button"
+                                  aria-pressed={selected}
+                                  disabled={currentLoc.is_final_bap}
                                   onClick={() =>
                                     setKepatuhanState((prev) => ({
                                       ...prev,
-                                      [item.key]: { ...val, bukti_url: '', bukti_nama: '' },
+                                      [item.key]: { ...val, status: opt },
                                     }))
                                   }
-                                  className="text-red-700 font-bold hover:underline"
+                                  className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition-colors ${
+                                    selected
+                                      ? opt === 'Ada'
+                                        ? 'bg-emerald-50 border-emerald-700 text-emerald-950'
+                                        : opt === 'Tidak Ada'
+                                          ? 'bg-red-50 border-red-700 text-red-950'
+                                          : 'bg-amber-50 border-amber-700 text-amber-950'
+                                      : 'bg-white border-slate-400 text-slate-800 hover:bg-slate-50'
+                                  }`}
                                 >
-                                  Hapus
+                                  {selected && getOptionIcon(opt)}
+                                  <span>{opt}</span>
                                 </button>
-                              )}
-                            </div>
-                          </div>
-                        )}
+                              );
+                            })}
 
-                        <input
-                          type="text"
-                          disabled={currentLoc.is_final_bap}
-                          value={val.catatan}
-                          onChange={(e) =>
-                            setKepatuhanState((prev) => ({
-                              ...prev,
-                              [item.key]: { ...val, catatan: e.target.value },
-                            }))
-                          }
-                          placeholder="Catatan singkat pemenuhan butir ini (opsional)..."
-                          className="mt-2 w-full px-3 py-2 text-xs font-semibold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl focus:border-teal-700 disabled:bg-slate-100"
-                        />
-                      </div>
-                    );
-                  })}
-                </div>
+                            {!currentLoc.is_final_bap && val.status !== 'N/A' && (
+                              <label className="min-h-[44px] px-3.5 py-2 rounded-xl border border-dashed border-teal-700 bg-teal-50 hover:bg-teal-100 text-teal-950 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer focus-within:outline-2 focus-within:outline-teal-700 focus-within:outline-offset-2 transition-colors">
+                                {isUploading ? (
+                                  <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+                                ) : (
+                                  <Upload size={14} aria-hidden="true" />
+                                )}
+                                <span>
+                                  {isUploading
+                                    ? 'Mengunggah...'
+                                    : val.bukti_url
+                                      ? 'Ganti File Bukti'
+                                      : 'Upload Bukti (PDF/Foto)'}
+                                </span>
+                                <input
+                                  type="file"
+                                  accept="image/*,application/pdf"
+                                  className="sr-only"
+                                  disabled={isUploading}
+                                  onChange={(e) => {
+                                    const f = e.target.files?.[0];
+                                    if (f) handleUploadEvidence(item.key, f);
+                                    e.target.value = '';
+                                  }}
+                                />
+                              </label>
+                            )}
+                          </div>
+
+                          {needsProofUpload && (
+                            <p className="text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-300 rounded-lg px-3 py-1.5 inline-flex items-center gap-1.5">
+                              <AlertCircle size={14} className="text-amber-700 shrink-0" aria-hidden="true" />
+                              <span>Status Ada dipilih. Silakan unggah file atau foto bukti pendukung.</span>
+                            </p>
+                          )}
+
+                          {itemUploadError && (
+                            <p role="alert" className="text-xs font-bold text-red-900 bg-red-50 border border-red-300 rounded-lg px-3 py-2 flex items-center gap-1.5">
+                              <AlertCircle size={14} className="text-red-700 shrink-0" aria-hidden="true" />
+                              <span>{itemUploadError}</span>
+                            </p>
+                          )}
+
+                          {val.bukti_url && (
+                            <div className="flex flex-wrap items-center justify-between gap-2 pl-3 pr-1.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-300 text-xs">
+                              <span className="font-bold text-emerald-950 break-words">
+                                Bukti terunggah: {val.bukti_nama || 'Dokumen Pendukung'}
+                              </span>
+                              <div className="flex items-center gap-1 shrink-0">
+                                <a
+                                  href={val.bukti_url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="min-h-[44px] px-2.5 font-bold text-emerald-900 hover:underline inline-flex items-center gap-1"
+                                >
+                                  <span>Lihat File</span>
+                                  <ExternalLink size={13} aria-hidden="true" />
+                                </a>
+                                {!currentLoc.is_final_bap && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setKepatuhanState((prev) => ({
+                                        ...prev,
+                                        [item.key]: { ...val, bukti_url: '', bukti_nama: '' },
+                                      }))
+                                    }
+                                    className="min-h-[44px] px-2.5 text-red-700 font-bold hover:underline"
+                                  >
+                                    Hapus
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          )}
+
+                          <div>
+                            <label htmlFor={`note-${item.key}`} className="sr-only">
+                              Catatan singkat untuk {item.pertanyaan}
+                            </label>
+                            <input
+                              id={`note-${item.key}`}
+                              type="text"
+                              disabled={currentLoc.is_final_bap}
+                              value={val.catatan}
+                              onChange={(e) =>
+                                setKepatuhanState((prev) => ({
+                                  ...prev,
+                                  [item.key]: { ...val, catatan: e.target.value },
+                                }))
+                              }
+                              placeholder="Catatan singkat pemenuhan butir ini (opsional)..."
+                              className="w-full min-h-[44px] px-3.5 py-2 text-xs font-medium text-slate-900 placeholder:text-slate-600 bg-white border border-slate-500 rounded-xl focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15 disabled:bg-slate-100"
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </section>
             );
           })()}
 
           {/* 7. CATATAN TAMBAHAN & KIRIM */}
-          <section className="bg-white border-2 border-slate-300 rounded-2xl p-5 shadow-sm space-y-3.5">
-            <label htmlFor="pra-catatan" className="block text-sm font-black text-slate-900">
-              Catatan Tambahan dari Perusahaan / Fasyankes (Opsional)
-            </label>
-            <textarea
-              id="pra-catatan"
-              rows={3}
-              disabled={currentLoc.is_final_bap}
-              value={catatanPerusahaan}
-              onChange={(e) => setCatatanPerusahaan(e.target.value)}
-              placeholder="Sampaikan kendala, jadwal pemeliharaan, atau catatan lain untuk tim pengawas..."
-              className="w-full px-3.5 py-2.5 text-sm font-semibold text-slate-900 bg-white border-2 border-slate-400 rounded-xl focus:border-teal-700 disabled:bg-slate-100"
-            />
+          <section id="bagian-kirim" className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+            <div>
+              <label htmlFor="pra-catatan" className="block text-base font-bold text-slate-900 mb-1.5">
+                Catatan Tambahan dari Perusahaan / Fasyankes (Opsional)
+              </label>
+              <textarea
+                id="pra-catatan"
+                rows={3}
+                disabled={currentLoc.is_final_bap}
+                value={catatanPerusahaan}
+                onChange={(e) => setCatatanPerusahaan(e.target.value)}
+                placeholder="Sampaikan kendala, jadwal pemeliharaan, atau catatan lain untuk tim pengawas..."
+                className="w-full px-3.5 py-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-600 bg-white border border-slate-500 rounded-xl focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15 disabled:bg-slate-100"
+              />
+            </div>
 
             {!currentLoc.is_final_bap && (
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full min-h-12 px-5 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:bg-slate-400 text-white font-black text-sm flex items-center justify-center gap-2 transition-colors shadow-sm"
+                className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:bg-slate-400 text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors shadow-sm"
               >
                 {submitting ? (
                   <>
@@ -1096,7 +1309,7 @@ export default function PraPengawasanMandiriPage({
             )}
           </section>
         </form>
-      </div>
+      </main>
     </div>
   );
 }
