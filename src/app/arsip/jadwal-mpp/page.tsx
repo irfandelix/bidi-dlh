@@ -13,7 +13,9 @@ import {
   Users, 
   CheckCircle2, 
   CalendarCheck,
-  Wand2
+  Wand2,
+  Plus,
+  X
 } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
 import { appAlert } from '@/components/AppDialogProvider';
@@ -31,6 +33,32 @@ export default function JadwalMPPPage() {
   
   // Holidays state: array of "YYYY-MM-DD"
   const [holidays, setHolidays] = useState<string[]>([]);
+  const [manualHolidays, setManualHolidays] = useState<string[]>([]);
+  const [manualDateInput, setManualDateInput] = useState<string>('');
+
+  // Load manual holidays from localStorage
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('mpp_manual_holidays_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          setManualHolidays(parsed.filter((d): d is string => typeof d === 'string'));
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const persistManualHolidays = (next: string[]) => {
+    setManualHolidays(next);
+    try {
+      localStorage.setItem('mpp_manual_holidays_v1', JSON.stringify(next));
+    } catch {
+      // ignore storage errors
+    }
+  };
   
   useEffect(() => {
     // Fetch officers
@@ -95,7 +123,7 @@ export default function JadwalMPPPage() {
           const keyMonth = parseInt(parts[2]);
           const day = parseInt(parts[3]);
           
-          if (keyYear === selectedYear && keyMonth === selectedMonth) {
+          if (keyYear === selectedYear && keyMonth === selectedMonth && !isHoliday(day)) {
             const dateStr = `${selectedYear}-${monthStr}-${String(day).padStart(2, '0')}`;
             assignments.push({ officer_id: officerId, tanggal: dateStr });
           }
@@ -134,10 +162,58 @@ export default function JadwalMPPPage() {
     return dayOfWeek === 0 || dayOfWeek === 6;
   };
 
-  const isHoliday = (day: number) => {
-    const dateStr = `${selectedYear}-${String(selectedMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-    return holidays.includes(dateStr) || isWeekend(day);
+  const formatDateStr = (day: number) => {
+    return `${selectedYear}-${String(selectedMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
   };
+
+  const isHoliday = (day: number) => {
+    const dateStr = formatDateStr(day);
+    return holidays.includes(dateStr) || manualHolidays.includes(dateStr) || isWeekend(day);
+  };
+
+  const toggleManualHolidayDate = (dateStr: string) => {
+    if (!dateStr) return;
+    const exists = manualHolidays.includes(dateStr);
+    const next = exists
+      ? manualHolidays.filter(d => d !== dateStr)
+      : [...manualHolidays, dateStr].sort();
+    persistManualHolidays(next);
+
+    // Jika tanggal dijadikan libur, bersihkan shift pada tanggal tersebut
+    if (!exists) {
+      const [yStr, mStr, dStr] = dateStr.split('-');
+      const y = parseInt(yStr, 10);
+      const m = parseInt(mStr, 10) - 1;
+      const d = parseInt(dStr, 10);
+      setSchedule(prev => {
+        const updated = { ...prev };
+        officers.forEach(o => {
+          delete updated[`${o.id}_${y}_${m}_${d}`];
+        });
+        return updated;
+      });
+    }
+  };
+
+  const handleAddManualHoliday = () => {
+    if (!manualDateInput) return;
+    if (!manualHolidays.includes(manualDateInput)) {
+      toggleManualHolidayDate(manualDateInput);
+    }
+    const [yStr, mStr] = manualDateInput.split('-');
+    const y = parseInt(yStr, 10);
+    const m = parseInt(mStr, 10) - 1;
+    if (!isNaN(y) && !isNaN(m)) {
+      setSelectedYear(y);
+      setSelectedMonth(m);
+    }
+    setManualDateInput('');
+  };
+
+  const currentMonthManualHolidays = useMemo(() => {
+    const prefix = `${selectedYear}-${String(selectedMonth + 1).padStart(2, '0')}-`;
+    return manualHolidays.filter(d => d.startsWith(prefix)).sort();
+  }, [manualHolidays, selectedYear, selectedMonth]);
 
   const toggleSchedule = (officerId: number, day: number) => {
     if (isHoliday(day)) return; // Libur tidak bisa ditugaskan
@@ -185,7 +261,7 @@ export default function JadwalMPPPage() {
       if (!isHoliday(day)) count++;
     }
     return count;
-  }, [daysInMonth, selectedYear, selectedMonth, holidays]);
+  }, [daysInMonth, selectedYear, selectedMonth, holidays, manualHolidays]);
 
   const assignedCount = useMemo(() => {
     let count = 0;
@@ -336,6 +412,57 @@ export default function JadwalMPPPage() {
           </div>
         </div>
 
+        {/* Manual Holiday Controls */}
+        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="text-xs font-bold text-slate-700">Libur Manual:</span>
+            <input
+              type="date"
+              value={manualDateInput}
+              onChange={(e) => setManualDateInput(e.target.value)}
+              aria-label="Pilih tanggal libur manual"
+              className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 min-h-[40px] text-xs font-semibold text-slate-800 outline-none focus:border-slate-400 tabular-nums"
+            />
+            <button
+              type="button"
+              onClick={handleAddManualHoliday}
+              disabled={!manualDateInput}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors disabled:opacity-40"
+            >
+              <Plus size={14} />
+              <span>Tambah Libur</span>
+            </button>
+            <span className="text-xs text-slate-500 font-medium">
+              Atau klik angka tanggal di tabel untuk menandai libur manual.
+            </span>
+          </div>
+
+          {currentMonthManualHolidays.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {currentMonthManualHolidays.map((dateStr) => {
+                const dayNum = parseInt(dateStr.split('-')[2], 10);
+                return (
+                  <span
+                    key={dateStr}
+                    className="inline-flex items-center gap-1.5 pl-2.5 pr-1 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold tabular-nums"
+                  >
+                    <span>Tgl {dayNum}</span>
+                    <button
+                      type="button"
+                      onClick={() => toggleManualHolidayDate(dateStr)}
+                      aria-label={`Hapus libur tanggal ${dayNum}`}
+                      className="w-6 h-6 rounded-md hover:bg-rose-200/70 flex items-center justify-center transition-colors"
+                      title="Hapus libur manual"
+                    >
+                      <X size={12} />
+                    </button>
+                  </span>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
         {/* Info Legend Notice */}
         <div className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-xs text-slate-600 flex flex-wrap items-center gap-4">
           <span className="font-bold uppercase tracking-wider text-slate-500">Petunjuk:</span>
@@ -349,7 +476,7 @@ export default function JadwalMPPPage() {
           </div>
           <div className="flex items-center gap-1.5">
             <div className="w-3.5 h-3.5 bg-red-600 rounded border border-black"></div>
-            <span>Hari libur / weekend (otomatis)</span>
+            <span>Hari libur / weekend / libur manual</span>
           </div>
         </div>
       </div>
@@ -379,11 +506,39 @@ export default function JadwalMPPPage() {
                 <th className="border-2 border-black py-1 text-center" colSpan={31}>Tanggal</th>
               </tr>
               <tr>
-                {Array.from({length: 31}).map((_, i) => (
-                  <th key={i} className={`border border-black py-1 text-center w-6 text-xs ${i + 1 > daysInMonth ? 'bg-black text-black border-black' : ''}`}>
-                    {i + 1 <= daysInMonth ? i + 1 : ''}
-                  </th>
-                ))}
+                {Array.from({length: 31}).map((_, i) => {
+                  const day = i + 1;
+                  const isValidDay = day <= daysInMonth;
+                  const dateStr = isValidDay ? formatDateStr(day) : '';
+                  const isManual = isValidDay && manualHolidays.includes(dateStr);
+                  const isAutoHol = isValidDay && (holidays.includes(dateStr) || isWeekend(day));
+                  const canToggleManual = isValidDay && !isAutoHol;
+
+                  return (
+                    <th
+                      key={i}
+                      onClick={() => canToggleManual && toggleManualHolidayDate(dateStr)}
+                      title={
+                        canToggleManual
+                          ? isManual
+                            ? `Tanggal ${day} (Libur Manual) - klik untuk batalkan`
+                            : `Tanggal ${day} - klik untuk tandai libur manual`
+                          : undefined
+                      }
+                      className={`border border-black py-1 text-center w-6 text-xs tabular-nums ${
+                        !isValidDay
+                          ? 'bg-black text-black border-black'
+                          : isManual
+                            ? 'bg-rose-100 text-rose-800 cursor-pointer print:bg-transparent print:text-black'
+                            : canToggleManual
+                              ? 'hover:bg-rose-50 cursor-pointer print:cursor-auto'
+                              : ''
+                      }`}
+                    >
+                      {isValidDay ? day : ''}
+                    </th>
+                  );
+                })}
               </tr>
             </thead>
             <tbody>
