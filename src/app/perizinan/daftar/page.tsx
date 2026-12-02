@@ -9,6 +9,7 @@ import {
   Printer, Kanban, CircleDashed, Archive, RotateCcw, Clock, Search, Info, ChevronDown, ChevronUp, Download, Filter, Copy, Check, Loader2, Eye, Calendar, ExternalLink, Layers, X
 } from 'lucide-react';
 import { appAlert } from '@/components/AppDialogProvider';
+import { parseJsonObject } from '@/lib/json-utils';
 
 type Dokumen = any; // Will use proper types later
 
@@ -531,41 +532,38 @@ export default function DaftarPerizinanPage() {
   return (
     <div className="max-w-7xl mx-auto py-8 space-y-8 pb-20 px-4">
       
-      {/* Header Neobrutalism Style (Light Variant) */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 bg-white p-6 rounded-3xl border border-slate-200 shadow-lg text-slate-900 relative overflow-hidden">
-        <div className="absolute -top-10 -right-10 w-32 h-32 bg-teal-200 rounded-full border border-slate-200 opacity-30"></div>
-        <div className="flex items-center gap-4 relative z-10">
-          <div className="w-14 h-14 shrink-0 rounded-2xl bg-teal-600 border border-teal-700 flex items-center justify-center text-white shadow-md">
-            <LayoutDashboard size={28} />
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs text-slate-900">
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 shrink-0 rounded-xl bg-emerald-600 flex items-center justify-center text-white shadow-xs">
+            <LayoutDashboard size={24} />
           </div>
           <div>
-            <h2 className="text-2xl md:text-3xl font-black tracking-tight text-slate-900 leading-tight">Dashboard Perizinan</h2>
-            <p className="text-sm text-slate-600 font-bold mt-1">Ringkasan aktivitas dan pergerakan dokumen lingkungan hidup.</p>
+            <h2 className="text-xl md:text-2xl font-black tracking-tight text-slate-900 leading-tight">Dashboard Perizinan</h2>
+            <p className="text-xs sm:text-sm text-slate-600 font-medium mt-0.5">Ringkasan aktivitas dan pergerakan dokumen lingkungan hidup.</p>
           </div>
         </div>
         
-        <div className="flex items-center flex-wrap gap-3 relative z-10">
-          <div className="bg-emerald-50 px-5 py-3 rounded-xl border border-slate-200 flex items-center gap-3 text-sm font-black text-slate-900 shadow-md">
-            <Zap size={18} className="text-emerald-500 fill-emerald-500" />
+        <div className="flex items-center flex-wrap gap-2.5">
+          <div className="bg-emerald-50 px-3.5 min-h-[42px] rounded-xl border border-emerald-200 flex items-center text-xs font-bold tabular-nums text-emerald-900">
             Total {stats.total} Dokumen
           </div>
-          <Link href="/perizinan/arus" target="_blank" className="bg-sky-400 hover:bg-sky-300 hover:-translate-y-1 text-slate-900 px-5 py-3 rounded-xl text-sm font-black shadow-md hover:shadow-sm border border-slate-200 transition-all flex items-center gap-2">
-            <Search size={18} /> Portal Lacak Arus
+          <Link href="/perizinan/arus" target="_blank" className="bg-white hover:bg-slate-50 text-slate-800 px-3.5 min-h-[42px] rounded-xl text-xs font-bold border border-slate-200 transition-colors flex items-center gap-1.5">
+            <Search size={15} /> Portal Lacak Arus
           </Link>
-          <Link href="/perizinan/checklist-mandiri" className="bg-teal-700 hover:bg-teal-800 hover:-translate-y-1 text-white px-5 py-3 rounded-xl text-sm font-black shadow-md hover:shadow-sm border border-teal-800 transition-all flex items-center gap-2">
-            <ClipboardCheck size={18} /> Checklist Mandiri
+          <Link href="/perizinan/checklist-mandiri" className="bg-white hover:bg-slate-50 text-slate-800 px-3.5 min-h-[42px] rounded-xl text-xs font-bold border border-slate-200 transition-colors flex items-center gap-1.5">
+            <ClipboardCheck size={15} /> Checklist Mandiri
           </Link>
-          <Link href="/perizinan/nota-dinas" className="bg-amber-400 hover:bg-amber-300 hover:-translate-y-1 text-slate-900 px-5 py-3 rounded-xl text-sm font-black shadow-md hover:shadow-sm border border-slate-200 transition-all flex items-center gap-2">
-            <FileText size={18} /> Nota Dinas
+          <Link href="/perizinan/nota-dinas" className="bg-white hover:bg-slate-50 text-slate-800 px-3.5 min-h-[42px] rounded-xl text-xs font-bold border border-slate-200 transition-colors flex items-center gap-1.5">
+            <FileText size={15} /> Nota Dinas
           </Link>
-          <Link href="/perizinan/registrasi" className="bg-teal-600 hover:bg-teal-700 hover:-translate-y-1 text-white px-5 py-3 rounded-xl text-sm font-black shadow-md hover:shadow-sm border border-teal-700 transition-all flex items-center gap-2">
-            <Plus size={18} /> Berkas Baru
+          <Link href="/perizinan/registrasi" className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 min-h-[42px] rounded-xl text-xs font-bold shadow-xs transition-colors flex items-center gap-1.5">
+            <Plus size={16} /> Berkas Baru
           </Link>
         </div>
       </div>
 
       {/* 3 Group Tabs */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
         {groupTabs.map((group) => {
           const theme = colorMap[group.color];
           const Icon = group.icon;
@@ -573,20 +571,21 @@ export default function DaftarPerizinanPage() {
 
           return (
             <button 
+              type="button"
               onClick={() => { setActiveGroup(group); setCurrentPage(1); }}
               key={group.id} 
-              className={`p-4 rounded-xl border border-slate-200 transition-all group flex flex-row items-center justify-center gap-4 cursor-pointer w-full ${
+              className={`p-3.5 rounded-xl border transition-colors flex flex-row items-center justify-center gap-3 cursor-pointer w-full min-h-[60px] ${
                 isActive 
-                  ? 'bg-slate-900 text-white shadow-sm translate-y-1' 
-                  : 'bg-white shadow-md hover:-translate-y-1 hover:shadow-md'
+                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs' 
+                  : 'bg-white border-slate-200 hover:bg-slate-50 hover:border-slate-300'
               }`}
             >
-              <div className={`w-12 h-12 shrink-0 rounded-xl border border-slate-200 flex items-center justify-center shadow-sm transition-transform ${
-                isActive ? 'bg-white text-slate-900 scale-110' : `${theme.cardBg} ${theme.cardText} group-hover:scale-110`
+              <div className={`w-10 h-10 shrink-0 rounded-lg border flex items-center justify-center ${
+                isActive ? 'bg-white text-emerald-700 border-white' : `${theme.cardBg} ${theme.cardText} border-slate-200`
               }`}>
-                <Icon size={20} />
+                <Icon size={18} />
               </div>
-              <p className={`text-sm font-black tracking-wide uppercase text-left ${isActive ? 'text-white' : 'text-slate-800'}`}>
+              <p className={`text-sm font-bold tracking-wide text-left ${isActive ? 'text-white' : 'text-slate-800'}`}>
                 {group.title}
               </p>
             </button>
@@ -814,81 +813,80 @@ export default function DaftarPerizinanPage() {
           ) : activeGroup.id === 0 ? (
             // TABEL SEMUA DOKUMEN
             <table className="w-full text-left">
-              <thead className="bg-white border-b border-slate-200">
+              <thead className="bg-slate-50/70 border-b border-slate-200">
                 <tr>
-                  <th className="px-6 py-4 font-black text-slate-900 uppercase text-xs border-r-2 border-slate-200">NO URUT / THN</th>
-                  <th className="px-6 py-4 font-black text-slate-900 uppercase text-xs border-r-2 border-slate-200">Nama Kegiatan</th>
-                  <th className="px-6 py-4 font-black text-slate-900 uppercase text-xs border-r-2 border-slate-200">Pemrakarsa</th>
-                  <th className="px-6 py-4 font-black text-slate-900 uppercase text-xs border-r-2 border-slate-200">Tanggal Masuk</th>
-                  <th className="px-6 py-4 font-black text-slate-900 uppercase text-xs text-center w-32">Aksi</th>
+                  <th className="px-5 py-3.5 font-bold text-slate-700 text-xs uppercase tracking-wider">No Urut / Thn</th>
+                  <th className="px-5 py-3.5 font-bold text-slate-700 text-xs uppercase tracking-wider">Nama Kegiatan</th>
+                  <th className="px-5 py-3.5 font-bold text-slate-700 text-xs uppercase tracking-wider">Pemrakarsa</th>
+                  <th className="px-5 py-3.5 font-bold text-slate-700 text-xs uppercase tracking-wider">Tanggal Masuk</th>
+                  <th className="px-5 py-3.5 font-bold text-slate-700 text-xs uppercase tracking-wider text-center w-36">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
                 {activeDocs.length > 0 ? (
-                  paginatedDocs.map((d) => (
+                  paginatedDocs.map((d) => {
+                    const fisik = parseJsonObject(d.arsip_fisik);
+                    const huaEkstra = parseJsonObject(d.penandatangan_hua);
+                    const isAmdalnet = !!(huaEkstra?.is_amdalnet || d.keterangan?.includes('Amdalnet'));
+                    return (
                     <React.Fragment key={d.id}>
-<tr onClick={() => toggleRow(d.id)} className="hover:bg-slate-50 transition-colors cursor-pointer group">
-                      <td className="px-6 py-4 border-r-2 border-slate-200">
-                        <span className="bg-slate-200 text-slate-900 font-black px-2 py-1 rounded border border-slate-200 text-xs shadow-sm">
+                    <tr onClick={() => toggleRow(d.id)} className="hover:bg-slate-50 transition-colors cursor-pointer group">
+                      <td className="px-5 py-4">
+                        <span className="bg-emerald-50 text-emerald-800 font-mono font-bold tabular-nums px-2.5 py-1 rounded-md border border-emerald-200 text-xs">
                           #{d.no_urut || d.id}
                         </span>
                       </td>
-                      <td className="px-6 py-4 border-r-2 border-slate-200">
-                        <p className="font-bold text-slate-900 text-sm uppercase">{d.nama_kegiatan}</p>
-                        <p className="text-xs font-bold text-slate-500">{d.jenis_dokumen}</p>
+                      <td className="px-5 py-4">
+                        <p className="font-semibold text-slate-900 text-sm leading-snug">{d.nama_kegiatan}</p>
+                        <p className="text-xs font-medium text-slate-500 mt-0.5">{d.jenis_dokumen}</p>
                       </td>
-                      <td className="px-6 py-4 font-bold text-slate-700 text-sm border-r-2 border-slate-200">
+                      <td className="px-5 py-4 font-medium text-slate-700 text-sm">
                           {d.nama_pemrakarsa || '-'}
                         </td>
-                      <td className="px-6 py-4 font-bold text-slate-700 text-sm border-r-2 border-slate-200">
+                      <td className="px-5 py-4 font-medium text-slate-700 text-sm tabular-nums">
                         {d.tanggal_masuk_dokumen}
                       </td>
-                      <td className="px-6 py-4 text-center">
-                        <div className="flex justify-center gap-2">
+                      <td className="px-5 py-4 text-center">
+                        <div className="flex justify-center items-center gap-2">
                           <button 
+                            type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               setSelectedDoc(d);
                               setIsActionModalOpen(true);
                             }}
-                            className="bg-emerald-400 hover:bg-emerald-300 text-slate-900 text-xs font-black px-4 py-2 rounded-lg border border-slate-200 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all uppercase"
+                            className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 min-h-[42px] rounded-xl transition-colors uppercase"
                           >
-                            BUKA
+                            Buka
                           </button>
                           <Link 
                             onClick={(e) => e.stopPropagation()}
                             href={`/perizinan/cetak/${d.id}`}
-                            className="bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-black px-4 py-2 rounded-lg border border-slate-200 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all flex items-center gap-1 uppercase"
+                            className="bg-orange-50 hover:bg-orange-100 text-orange-800 text-xs font-bold px-3.5 min-h-[42px] rounded-xl border border-orange-200 transition-colors flex items-center gap-1.5 uppercase"
                             title="Pusat Cetak Dokumen"
                           >
                             <Printer size={14} /> Cetak
                           </Link>
-                          <button type="button" aria-label="Lihat detail progress" className="w-11 h-11 shrink-0 rounded-lg bg-slate-200 flex items-center justify-center group-hover:bg-indigo-200 group-hover:text-indigo-700 transition-colors shadow-sm border border-slate-300">
+                          <button type="button" aria-label="Lihat detail progress" className="w-[42px] h-[42px] shrink-0 rounded-xl bg-slate-100 flex items-center justify-center group-hover:bg-sky-50 group-hover:text-sky-700 transition-colors border border-slate-200">
                             {expandedRows.includes(d.id) ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                           </button>
                         </div>
                       </td>
                     </tr>
                     {expandedRows.includes(d.id) && (
-                        <tr className="bg-slate-50 border-b-2 border-slate-200 cursor-default" onClick={e => e.stopPropagation()}>
-                            <td colSpan={5} className="p-8 border-r-2 border-l-2 border-slate-200 max-w-0">
+                        <tr className="bg-slate-50 border-b border-slate-200 cursor-default" onClick={e => e.stopPropagation()}>
+                            <td colSpan={5} className="p-6 max-w-0">
                                 <div className="w-full mx-auto overflow-x-auto overflow-y-hidden pb-16">
-                                  <h4 className="text-xs font-black text-slate-400 uppercase tracking-wider mb-8 text-center sticky left-0">Progress Dokumen (Tahapan Aktif: {d.status_tahapan === 'Pengembalian BA' ? 'MENUNGGU PENYERAHAN BA OLEH MPP' : d.status_tahapan === 'Pengembalian Revisi' ? 'MENUNGGU PENYERAHAN BA REVISI OLEH MPP' : d.status_tahapan === 'DIKEMBALIKAN' ? 'MENUNGGU TERIMA PERBAIKAN BA OLEH MPP' : d.status_tahapan === 'Dikembalikan Revisi' ? 'MENUNGGU TERIMA PERBAIKAN REVISI OLEH MPP' : d.status_tahapan || 'Registrasi'})</h4>
+                                  <h4 className="text-xs font-bold text-slate-600 mb-8 text-center sticky left-0">Progress Dokumen (Tahapan Aktif: {d.status_tahapan === 'Pengembalian BA' ? 'MENUNGGU PENYERAHAN BA OLEH MPP' : d.status_tahapan === 'Pengembalian Revisi' ? 'MENUNGGU PENYERAHAN BA REVISI OLEH MPP' : d.status_tahapan === 'DIKEMBALIKAN' ? 'MENUNGGU TERIMA PERBAIKAN BA OLEH MPP' : d.status_tahapan === 'Dikembalikan Revisi' ? 'MENUNGGU TERIMA PERBAIKAN REVISI OLEH MPP' : d.status_tahapan || 'Registrasi'})</h4>
                                   <div className="flex items-center justify-between relative mt-4 mb-4 min-w-[1150px]">
                                       <div className="absolute left-4 right-4 top-1/2 -translate-y-1/2 h-1.5 bg-slate-200 rounded-full z-0"></div>
-                                      <div className="absolute left-4 top-1/2 -translate-y-1/2 h-1.5 bg-indigo-500 rounded-full z-0 transition-all duration-500" style={{ width: `${Math.min(100, ((getStageForStatus(d.status_tahapan, d).id - 1) / 11) * 100)}%` }}></div>
+                                      <div className="absolute left-4 top-1/2 -translate-y-1/2 h-1.5 bg-emerald-500 rounded-full z-0 transition-all duration-300" style={{ width: `${Math.min(100, ((getStageForStatus(d.status_tahapan, d).id - 1) / 11) * 100)}%` }}></div>
                                       
                                       {stages.map(stageData => {
                                           const stepId = stageData.id;
                                           const currentStageId = getStageForStatus(d.status_tahapan, d).id;
                                           
                                           let hasData = false;
-                                          let fisik: any = {};
-                                          try { if (d.arsip_fisik) fisik = typeof d.arsip_fisik === 'string' ? JSON.parse(d.arsip_fisik) : d.arsip_fisik; } catch(e) {}
-                                          let huaEkstra: any = {};
-                                          try { if (d.penandatangan_hua) huaEkstra = typeof d.penandatangan_hua === 'string' ? JSON.parse(d.penandatangan_hua) : d.penandatangan_hua; } catch(e) {}
-                                          const isAmdalnet = !!(huaEkstra?.is_amdalnet || d.keterangan?.includes('Amdalnet'));
-                                          
                                           if (stepId === 1) hasData = true;
                                           if (stepId === 2) hasData = !!(d.nomor_uji_berkas || d.tanggal_uji_berkas || fisik?.urlUjiAdmin || d.file_uji_admin_url || huaEkstra?.file_amdalnet_url || isAmdalnet);
                                           if (stepId === 3) hasData = !!(d.nomor_ba_verlap || d.tanggal_verlap || d.tanggal_ba_verlap || fisik?.urlBaVerlap);
@@ -909,21 +907,21 @@ export default function DaftarPerizinanPage() {
                                           return (
                                               <div key={stepId} className="relative z-10 flex flex-col items-center gap-2 group flex-1" title={isSkipped ? 'Dilewati / Belum ada data' : ''}>
                                                   <div className={`w-10 h-10 rounded-full flex items-center justify-center border ${
-                                                    isCurrent ? 'border-emerald-300 bg-emerald-500 text-white shadow-lg shadow-emerald-200 scale-125 ring-4 ring-emerald-400/50 animate-[pulse_2s_ease-in-out_infinite]' : 
+                                                    isCurrent ? 'border-emerald-600 bg-emerald-600 text-white shadow-sm ring-4 ring-emerald-200' : 
                                                     isSkipped ? 'border-slate-200 bg-slate-200 text-slate-400' :
-                                                    isPast ? 'border-indigo-100 bg-indigo-500 text-white' : 
-                                                    'border-slate-100 bg-white text-slate-300'
-                                                  } transition-all`}>
+                                                    isPast ? 'border-sky-600 bg-sky-600 text-white' : 
+                                                    'border-slate-200 bg-white text-slate-400'
+                                                  } transition-colors`}>
                                                       {stageData && <stageData.icon size={16} />}
                                                   </div>
-                                                  <div className={`absolute top-12 text-center text-[10px] w-24 leading-[1.1] font-black uppercase tracking-tight flex flex-col items-center gap-1.5 ${
-                                                    isCurrent ? 'text-emerald-600 scale-110 transition-transform' : 
+                                                  <div className={`absolute top-12 text-center text-[11px] w-24 leading-tight font-bold flex flex-col items-center gap-1 ${
+                                                    isCurrent ? 'text-emerald-700' : 
                                                     isSkipped ? 'text-slate-400' :
                                                     isPast ? 'text-slate-700' : 
                                                     'text-slate-400'
                                                   }`}>
                                                       <span>{stageData?.shortTitle?.replace(' (MPP)', '').replace(' (DLH)', '')}</span>
-                                                      <span className={`text-[8px] px-1.5 py-0.5 rounded leading-none border ${stageData?.shortTitle?.includes('(MPP)') ? 'bg-sky-50 text-sky-600 border-sky-200' : 'bg-orange-50 text-orange-600 border-orange-200'}`}>
+                                                      <span className={`text-[10px] px-1.5 py-0.5 rounded leading-none border ${stageData?.shortTitle?.includes('(MPP)') ? 'bg-sky-50 text-sky-700 border-sky-200' : 'bg-orange-50 text-orange-700 border-orange-200'}`}>
                                                           {stageData?.shortTitle?.includes('(MPP)') ? 'MPP' : 'DLH'}
                                                       </span>
                                                   </div>
@@ -936,7 +934,8 @@ export default function DaftarPerizinanPage() {
                         </tr>
                     )}
                     </React.Fragment>
-                  ))
+                    );
+                  })
                 ) : (
                   <tr>
                     <td colSpan={5} className="px-6 py-12 text-center text-slate-500 font-bold bg-slate-50">
