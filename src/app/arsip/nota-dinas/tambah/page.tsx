@@ -16,8 +16,6 @@ import {
   Copy, 
   CheckCircle2, 
   FileText, 
-  Download,
-  Sparkles,
   AlertCircle
 } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
@@ -408,15 +406,16 @@ export default function TambahNotaDinasPage() {
     <div className="max-w-4xl mx-auto py-8 px-4 sm:px-6 space-y-6 pb-20">
       
       {/* Header */}
-      <div className="flex items-center gap-4 bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-md">
+      <div className="flex items-center gap-4 bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-xs">
         <Link 
           href="/arsip/nota-dinas" 
-          className="w-12 h-12 rounded-2xl bg-slate-50 text-slate-700 border border-slate-200 flex items-center justify-center hover:bg-slate-100 hover:text-slate-900 transition-all shrink-0"
+          className="w-12 h-12 rounded-2xl bg-slate-50 text-slate-700 border border-slate-200 flex items-center justify-center hover:bg-slate-100 hover:text-slate-900 transition-colors shrink-0"
           title="Kembali ke Buku Register"
+          aria-label="Kembali ke Buku Register"
         >
           <ArrowLeft size={22} />
         </Link>
-        <div className="w-14 h-14 shrink-0 rounded-2xl bg-fuchsia-500 text-white flex items-center justify-center shadow-sm">
+        <div className="w-14 h-14 shrink-0 rounded-2xl bg-slate-800 text-white flex items-center justify-center shadow-xs">
           <PenTool size={28} />
         </div>
         <div>
@@ -430,7 +429,7 @@ export default function TambahNotaDinasPage() {
       </div>
 
       {errorMsg && (
-        <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-2xl text-xs md:text-sm font-bold flex items-center gap-2">
+        <div role="alert" className="bg-rose-50 border border-rose-200 text-rose-700 p-4 rounded-2xl text-xs md:text-sm font-bold flex items-center gap-2">
           <AlertCircle size={18} className="shrink-0" />
           <span>{errorMsg}</span>
         </div>
@@ -449,7 +448,7 @@ export default function TambahNotaDinasPage() {
         <div className="bg-white border border-slate-200 rounded-3xl p-6 md:p-8 shadow-md space-y-6">
           <div className="flex items-center justify-between border-b border-slate-100 pb-4">
             <h2 className="text-base font-bold text-slate-900 uppercase tracking-wide flex items-center gap-2">
-              <span className="w-6 h-6 rounded-full bg-fuchsia-100 text-fuchsia-700 text-xs flex items-center justify-center font-black">1</span>
+              <span className="w-6 h-6 rounded-full bg-slate-800 text-white text-xs flex items-center justify-center font-black">1</span>
               Informasi Pemohon & Isi Nota Dinas
             </h2>
             <span className="text-xs font-semibold text-slate-400">Wajib Diisi</span>
@@ -464,7 +463,7 @@ export default function TambahNotaDinasPage() {
               onChange={e => setPemohonId(e.target.value)}
               required 
               disabled={Boolean(savedNotaId)}
-              className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-sm font-medium rounded-xl px-4 py-3 focus:bg-white focus:border-fuchsia-500 transition-all outline-none cursor-pointer disabled:opacity-60"
+              className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-sm font-medium rounded-xl px-4 py-3 focus:bg-white focus:border-slate-500 transition-all outline-none cursor-pointer disabled:opacity-60"
             >
               <option value="">- Pilih Pemohon -</option>
               {anggota.map((a) => (
@@ -486,7 +485,7 @@ export default function TambahNotaDinasPage() {
               disabled={Boolean(savedNotaId)}
               placeholder="Contoh: Permohonan izin pelaksanaan koordinasi lapangan pengawasan..." 
               rows={3}
-              className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-sm font-medium rounded-xl p-4 focus:bg-white focus:border-fuchsia-500 transition-all outline-none resize-none disabled:opacity-60" 
+              className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-sm font-medium rounded-xl p-4 focus:bg-white focus:border-slate-500 transition-all outline-none resize-none disabled:opacity-60" 
             />
           </div>
 
@@ -501,7 +500,7 @@ export default function TambahNotaDinasPage() {
                 onChange={e => setYth(e.target.value)}
                 disabled={Boolean(savedNotaId)}
                 required
-                className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-xs font-medium rounded-xl px-4 py-3 focus:bg-white focus:border-fuchsia-500 transition-all outline-none disabled:opacity-60" 
+                className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-xs font-medium rounded-xl px-4 py-3 focus:bg-white focus:border-slate-500 transition-all outline-none disabled:opacity-60" 
               />
             </div>
             <div>
@@ -513,7 +512,7 @@ export default function TambahNotaDinasPage() {
                 value={sifat} 
                 onChange={e => setSifat(e.target.value)}
                 disabled={Boolean(savedNotaId)}
-                className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-xs font-medium rounded-xl px-4 py-3 focus:bg-white focus:border-fuchsia-500 transition-all outline-none disabled:opacity-60" 
+                className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-xs font-medium rounded-xl px-4 py-3 focus:bg-white focus:border-slate-500 transition-all outline-none disabled:opacity-60" 
               />
             </div>
             <div>
@@ -525,7 +524,7 @@ export default function TambahNotaDinasPage() {
                 value={lampiran} 
                 onChange={e => setLampiran(e.target.value)}
                 disabled={Boolean(savedNotaId)}
-                className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-xs font-medium rounded-xl px-4 py-3 focus:bg-white focus:border-fuchsia-500 transition-all outline-none disabled:opacity-60" 
+                className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-xs font-medium rounded-xl px-4 py-3 focus:bg-white focus:border-slate-500 transition-all outline-none disabled:opacity-60" 
               />
             </div>
           </div>
@@ -543,7 +542,7 @@ export default function TambahNotaDinasPage() {
                     value={p}
                     onChange={(e) => updatePetugas(idx, e.target.value)}
                     disabled={Boolean(savedNotaId)}
-                    className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-xs font-medium rounded-xl pl-9 pr-4 py-2.5 focus:bg-white focus:border-fuchsia-500 transition-all outline-none cursor-pointer disabled:opacity-60" 
+                    className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-xs font-medium rounded-xl pl-9 pr-4 py-2.5 focus:bg-white focus:border-slate-500 transition-all outline-none cursor-pointer disabled:opacity-60" 
                   >
                     <option value="">- Pilih Petugas -</option>
                     {anggota.map((a) => (
@@ -557,7 +556,8 @@ export default function TambahNotaDinasPage() {
                   <button 
                     type="button" 
                     onClick={() => removePetugas(idx)} 
-                    className="p-2.5 text-red-500 hover:bg-red-50 rounded-xl transition-all border border-slate-200"
+                    aria-label={`Hapus petugas ${idx + 1}`}
+                    className="min-w-[36px] min-h-[36px] flex items-center justify-center text-rose-600 hover:bg-rose-50 rounded-xl transition-colors border border-slate-200"
                   >
                     <X size={16} />
                   </button>
@@ -568,7 +568,7 @@ export default function TambahNotaDinasPage() {
               <button 
                 type="button" 
                 onClick={addPetugas} 
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-fuchsia-700 bg-fuchsia-50 hover:bg-fuchsia-100 border border-fuchsia-200 px-3 py-1.5 rounded-lg transition-all uppercase tracking-wider"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 px-3 min-h-[36px] rounded-lg transition-colors uppercase tracking-wider"
               >
                 <Plus size={14} /> Tambah Petugas
               </button>
@@ -587,7 +587,7 @@ export default function TambahNotaDinasPage() {
                 onChange={handleTanggalChange}
                 disabled={Boolean(savedNotaId)}
                 required
-                className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-sm font-medium rounded-xl px-4 py-3 focus:bg-white focus:border-fuchsia-500 transition-all outline-none cursor-pointer disabled:opacity-60" 
+                className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-sm font-medium rounded-xl px-4 py-3 focus:bg-white focus:border-slate-500 transition-all outline-none cursor-pointer disabled:opacity-60" 
               />
             </div>
 
@@ -600,7 +600,7 @@ export default function TambahNotaDinasPage() {
                 onChange={(e) => setDariBagian(e.target.value)}
                 disabled={Boolean(savedNotaId)}
                 required 
-                className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-sm font-medium rounded-xl px-4 py-3 focus:bg-white focus:border-fuchsia-500 transition-all outline-none cursor-pointer uppercase disabled:opacity-60"
+                className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-sm font-medium rounded-xl px-4 py-3 focus:bg-white focus:border-slate-500 transition-all outline-none cursor-pointer uppercase disabled:opacity-60"
               >
                 <option value="Umum">Umum / Sekretariat</option>
                 <option value="Perizinan">Perizinan (PL)</option>
@@ -627,7 +627,7 @@ export default function TambahNotaDinasPage() {
 
             {isSisipan && (
               <div className="pt-1 pl-7 space-y-2">
-                <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider">
                   Ketik Nomor Urut Sisipan (Misal: 015.1 atau 001.1.1) <span className="text-red-500">*</span>
                 </label>
                 <input 
@@ -645,21 +645,21 @@ export default function TambahNotaDinasPage() {
 
           {/* KLASIFIKASI KODE SURAT BERTINGKAT & CARI CEPAT */}
           {dariBagian === 'Umum' && (
-            <div className="bg-fuchsia-50/50 border border-fuchsia-200 p-5 rounded-2xl space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-fuchsia-200/70 pb-3">
+            <div className="bg-slate-50 border border-slate-200 p-5 rounded-2xl space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
                 <div>
-                  <label className="block text-xs font-black text-fuchsia-950 uppercase tracking-wider">
+                  <label className="block text-xs font-black text-slate-900 uppercase tracking-wider">
                     Kode Klasifikasi Surat (Bagian Umum) <span className="text-red-500">*</span>
                   </label>
-                  <p className="text-[11px] text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-500 mt-0.5">
                     Pilih bertingkat (000, 100, 600 ➔ Sub-Bidang) atau cari cepat langsung melalui kata kunci.
                   </p>
                 </div>
 
                 {/* Badge Kode Aktif */}
                 {selectedKlasifikasi && (
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-fuchsia-100 border border-fuchsia-300 rounded-lg text-xs font-bold text-fuchsia-900 shrink-0">
-                    <CheckCircle2 size={13} className="text-fuchsia-700" />
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50 border border-emerald-200 rounded-lg text-xs font-bold text-emerald-800 shrink-0">
+                    <CheckCircle2 size={13} className="text-emerald-700" />
                     <span>Aktif: {selectedKlasifikasi.split(' - ')[0]}</span>
                   </div>
                 )}
@@ -671,17 +671,17 @@ export default function TambahNotaDinasPage() {
                   <Search className="absolute left-3.5 top-3 text-slate-400" size={16} />
                   <input 
                     type="text" 
-                    placeholder="🔍 Cari cepat kata kunci (misal: sampah, limbah, izin, cuti, mutasi, atau ketik 600)..." 
+                    placeholder="Cari cepat kata kunci (misal: sampah, limbah, izin, cuti, mutasi, atau ketik 600)..." 
                     value={searchKeyword}
                     onChange={(e) => setSearchKeyword(e.target.value)}
                     disabled={Boolean(savedNotaId)}
-                    className="w-full bg-white border border-slate-300 text-slate-900 text-xs font-medium rounded-xl pl-9 pr-14 py-2.5 focus:border-fuchsia-500 outline-none shadow-sm"
+                    className="w-full bg-white border border-slate-300 text-slate-900 text-xs font-medium rounded-xl pl-9 pr-14 py-2.5 focus:border-slate-500 outline-none shadow-xs"
                   />
                   {searchKeyword && (
                     <button 
                       type="button" 
                       onClick={() => setSearchKeyword('')} 
-                      className="absolute right-3 top-2.5 text-xs text-slate-400 hover:text-slate-600 font-bold"
+                      className="absolute right-3 top-2.5 text-xs text-slate-500 hover:text-slate-700 font-bold"
                     >
                       Batal
                     </button>
@@ -690,48 +690,49 @@ export default function TambahNotaDinasPage() {
 
                 {/* Hasil Pencarian Cepat (hanya muncul saat pengguna mengetik) */}
                 {searchResults.length > 0 && (
-                  <div className="mt-2 bg-white border border-fuchsia-300 rounded-xl shadow-lg max-h-60 overflow-y-auto divide-y divide-slate-100 z-20">
-                    <div className="bg-fuchsia-50/80 px-3 py-1.5 text-[10px] font-bold text-fuchsia-800 uppercase flex justify-between items-center">
+                  <div className="mt-2 bg-white border border-slate-300 rounded-xl shadow-lg max-h-60 overflow-y-auto divide-y divide-slate-100 z-20">
+                    <div className="bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 uppercase flex justify-between items-center">
                       <span>Hasil Pencarian Cepat ({searchResults.length} ditemukan)</span>
                       <span className="text-slate-400 font-normal">Klik untuk memilih</span>
                     </div>
                     {searchResults.map((k: any, i: number) => (
-                      <div 
+                      <button
+                        type="button"
                         key={i} 
                         onClick={() => handleSelectSearchResult(k)}
-                        className="px-4 py-2.5 hover:bg-fuchsia-50/70 cursor-pointer flex flex-col transition-colors"
+                        className="w-full text-left px-4 py-2.5 hover:bg-slate-50 cursor-pointer flex flex-col transition-colors"
                       >
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-bold text-fuchsia-700 bg-fuchsia-50 px-1.5 py-0.5 rounded border border-fuchsia-200">
+                          <span className="font-mono text-xs font-bold text-slate-800 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
                             {k.code}
                           </span>
                         </div>
                         <span className="text-xs text-slate-700 mt-0.5 font-medium leading-snug">
                           {k.name}
                         </span>
-                      </div>
+                      </button>
                     ))}
                   </div>
                 )}
               </div>
 
               {/* PEMILIHAN BERTINGKAT (CASCADING LEVEL 1 ➔ 2 ➔ 3) */}
-              <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-3.5 shadow-sm">
-                <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block">
+              <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-3.5 shadow-xs">
+                <span className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
                   Atau Pilih Klasifikasi Berjenjang:
                 </span>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   {/* TINGKAT 1: RUMPUN UTAMA */}
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 mb-1.5 uppercase">
+                    <label className="block text-xs font-bold text-slate-600 mb-1.5 uppercase">
                       1. Kelompok Utama (000 - 900)
                     </label>
                     <select 
                       value={selectedL1}
                       onChange={(e) => handleL1Change(e.target.value)}
                       disabled={Boolean(savedNotaId)}
-                      className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-xs font-bold rounded-xl px-3 py-2.5 focus:bg-white focus:border-fuchsia-500 outline-none cursor-pointer"
+                      className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-xs font-bold rounded-xl px-3 py-2.5 focus:bg-white focus:border-slate-500 outline-none cursor-pointer"
                     >
                       {LEVEL_1_CATEGORIES.map(c => (
                         <option key={c.code} value={c.code}>
@@ -743,14 +744,14 @@ export default function TambahNotaDinasPage() {
 
                   {/* TINGKAT 2: SUB-URUSAN */}
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 mb-1.5 uppercase">
+                    <label className="block text-xs font-bold text-slate-600 mb-1.5 uppercase">
                       2. Sub-Bidang / Urusan
                     </label>
                     <select 
                       value={selectedL2}
                       onChange={(e) => handleL2Change(e.target.value)}
                       disabled={Boolean(savedNotaId) || level2Options.length === 0}
-                      className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-xs font-bold rounded-xl px-3 py-2.5 focus:bg-white focus:border-fuchsia-500 outline-none cursor-pointer disabled:opacity-50"
+                      className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-xs font-bold rounded-xl px-3 py-2.5 focus:bg-white focus:border-slate-500 outline-none cursor-pointer disabled:opacity-50"
                     >
                       {level2Options.map((c: any) => (
                         <option key={c.code} value={c.code}>
@@ -762,14 +763,14 @@ export default function TambahNotaDinasPage() {
 
                   {/* TINGKAT 3: RINCIAN SPESIFIK */}
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 mb-1.5 uppercase">
+                    <label className="block text-xs font-bold text-slate-600 mb-1.5 uppercase">
                       3. Rincian Khusus (Opsional)
                     </label>
                     <select 
                       value={selectedL3}
                       onChange={(e) => handleL3Change(e.target.value)}
                       disabled={Boolean(savedNotaId) || level3Options.length === 0}
-                      className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-xs font-bold rounded-xl px-3 py-2.5 focus:bg-white focus:border-fuchsia-500 outline-none cursor-pointer disabled:opacity-50"
+                      className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-xs font-bold rounded-xl px-3 py-2.5 focus:bg-white focus:border-slate-500 outline-none cursor-pointer disabled:opacity-50"
                     >
                       <option value="">-- Gunakan {selectedL2} Saja --</option>
                       {level3Options.map((c: any) => (
@@ -785,7 +786,7 @@ export default function TambahNotaDinasPage() {
                 <div className="pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-2 overflow-hidden">
                     <span className="font-bold text-slate-500 uppercase shrink-0">Kode Aktif:</span>
-                    <span className="font-bold text-fuchsia-900 font-mono bg-fuchsia-50 border border-fuchsia-200 px-2 py-0.5 rounded shrink-0">
+                    <span className="font-bold text-slate-900 font-mono bg-slate-100 border border-slate-200 px-2 py-0.5 rounded shrink-0">
                       {selectedKlasifikasi ? selectedKlasifikasi.split(' - ')[0] : '600.4'}
                     </span>
                     <span className="text-slate-700 truncate font-medium">
@@ -797,7 +798,7 @@ export default function TambahNotaDinasPage() {
                     <button 
                       type="button" 
                       onClick={handleResetToDefault}
-                      className="text-[11px] font-bold text-fuchsia-700 hover:text-fuchsia-900 underline text-left sm:text-right shrink-0"
+                      className="text-xs font-bold text-slate-700 hover:text-slate-900 underline text-left sm:text-right shrink-0"
                     >
                       Reset ke 600.4 (Default DLH)
                     </button>
@@ -810,16 +811,16 @@ export default function TambahNotaDinasPage() {
         </div>
 
         {/* CARD 2: KOLOM MENAMPILKAN NOMOR SEBELUM DI UPLOAD & TOMBOL SIMPAN NOMOR */}
-        <div className={`p-6 md:p-8 rounded-3xl border shadow-md transition-all ${
+        <div className={`p-6 md:p-8 rounded-3xl border shadow-xs transition-colors ${
           savedNotaId 
-            ? 'bg-emerald-50/40 border-emerald-300 shadow-emerald-100' 
-            : 'bg-white border-fuchsia-300 ring-2 ring-fuchsia-100 shadow-md'
+            ? 'bg-emerald-50/40 border-emerald-300' 
+            : 'bg-white border-slate-300'
         }`}>
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200/80 pb-4">
             <div>
               <div className="flex items-center gap-2">
                 <span className={`w-6 h-6 rounded-full text-xs flex items-center justify-center font-black ${
-                  savedNotaId ? 'bg-emerald-600 text-white' : 'bg-fuchsia-600 text-white'
+                  savedNotaId ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-white'
                 }`}>
                   2
                 </span>
@@ -842,8 +843,7 @@ export default function TambahNotaDinasPage() {
                   TERDAFTAR DI DATABASE (ID #{savedNotaId})
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                  <Sparkles size={13} className="text-amber-600" />
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-orange-50 text-orange-800 border border-orange-200">
                   Pratinjau Nomor Otomatis
                 </span>
               )}
@@ -861,7 +861,7 @@ export default function TambahNotaDinasPage() {
                   type="text" 
                   readOnly
                   value={savedNomor || previewNomor || 'Menghitung nomor otomatis...'} 
-                  className={`w-full font-mono text-sm sm:text-base font-bold rounded-2xl pl-11 pr-4 py-3.5 border outline-none select-all transition-all ${
+                  className={`w-full font-mono text-sm sm:text-base font-bold rounded-2xl pl-11 pr-4 py-3.5 border outline-none select-all transition-colors ${
                     savedNotaId 
                       ? 'bg-emerald-50/80 border-emerald-400 text-emerald-900 font-black' 
                       : 'bg-slate-50 border-slate-300 text-slate-900'
@@ -873,7 +873,7 @@ export default function TambahNotaDinasPage() {
               <button 
                 type="button" 
                 onClick={handleCopyNomor}
-                className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-3 rounded-2xl text-xs font-bold border border-slate-300 flex items-center justify-center gap-1.5 transition-all uppercase tracking-wider shrink-0"
+                className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 min-h-[44px] rounded-2xl text-xs font-bold border border-slate-300 flex items-center justify-center gap-1.5 transition-colors uppercase tracking-wider shrink-0"
                 title="Salin Nomor Nota Dinas"
               >
                 {copied ? <Check size={16} className="text-emerald-600" /> : <Copy size={16} />}
@@ -886,7 +886,7 @@ export default function TambahNotaDinasPage() {
                   type="button"
                   onClick={handleSaveAndGenerateNomor}
                   disabled={isSavingNomor}
-                  className="bg-fuchsia-600 hover:bg-fuchsia-700 text-white px-6 py-3.5 rounded-2xl text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-2 uppercase tracking-wider shrink-0 disabled:opacity-60"
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 min-h-[44px] rounded-2xl text-xs font-bold shadow-xs transition-colors flex items-center justify-center gap-2 uppercase tracking-wider shrink-0 disabled:opacity-60"
                 >
                   {isSavingNomor ? <LottieLoader size={18} /> : <Save size={16} />}
                   <span>Simpan & Terbitkan Nomor</span>
@@ -921,21 +921,21 @@ export default function TambahNotaDinasPage() {
             <label className="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-wider">
               4. Lampiran Nota Dinas (Opsional)
             </label>
-            <div className="relative overflow-hidden w-full bg-slate-50 border-2 border-dashed border-slate-300 hover:border-fuchsia-500 rounded-2xl p-6 text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-2 group">
+            <div className="relative overflow-hidden w-full bg-slate-50 border-2 border-dashed border-slate-300 hover:border-slate-500 rounded-2xl p-6 text-center transition-colors cursor-pointer flex flex-col items-center justify-center gap-2 group">
               <input 
                 type="file" 
                 onChange={(e) => setFile(e.target.files?.[0] || null)} 
                 className="absolute inset-0 opacity-0 cursor-pointer z-10" 
               />
-              <Upload size={32} className="text-slate-400 group-hover:text-fuchsia-600 transition-colors" />
+              <Upload size={32} className="text-slate-400 group-hover:text-slate-700 transition-colors" />
               <p className="text-xs md:text-sm font-bold text-slate-700">
                 {file ? (
-                  <span className="text-fuchsia-600 font-bold">Berkas terpilih: {file.name}</span>
+                  <span className="text-emerald-700 font-bold">Berkas terpilih: {file.name}</span>
                 ) : (
                   'Klik atau seret file ke sini (PDF/Word/Images)'
                 )}
               </p>
-              <p className="text-[11px] text-slate-400">Format yang didukung: PDF, DOCX, JPG, PNG</p>
+              <p className="text-xs text-slate-400">Format yang didukung: PDF, DOCX, JPG, PNG</p>
             </div>
           </div>
 
@@ -949,7 +949,7 @@ export default function TambahNotaDinasPage() {
               onChange={e => setKeterangan(e.target.value)}
               placeholder="Tambahkan catatan khusus jika ada..." 
               rows={2}
-              className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-xs md:text-sm font-medium rounded-xl p-4 focus:bg-white focus:border-fuchsia-500 transition-all outline-none resize-none" 
+              className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-xs md:text-sm font-medium rounded-xl p-4 focus:bg-white focus:border-slate-500 transition-all outline-none resize-none" 
             />
           </div>
         </div>
@@ -958,7 +958,7 @@ export default function TambahNotaDinasPage() {
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4">
           <Link 
             href="/arsip/nota-dinas" 
-            className="w-full sm:w-auto px-6 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl text-xs font-bold uppercase tracking-wider text-center transition-all"
+            className="w-full sm:w-auto px-6 min-h-[44px] flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl text-xs font-bold uppercase tracking-wider text-center transition-colors"
           >
             Kembali ke Buku Register
           </Link>
@@ -967,7 +967,7 @@ export default function TambahNotaDinasPage() {
             <button 
               type="submit" 
               disabled={loading}
-              className="w-full sm:w-auto px-8 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-xs font-bold uppercase tracking-wider shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-60"
+              className="w-full sm:w-auto px-8 min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-xs font-bold uppercase tracking-wider shadow-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
             >
               {loading ? <LottieLoader size={18} /> : <CheckCircle2 size={16} />}
               <span>{file ? 'Unggah Lampiran & Selesai' : 'Selesai & Tutup Form'}</span>
@@ -976,7 +976,7 @@ export default function TambahNotaDinasPage() {
             <button 
               type="submit" 
               disabled={loading} 
-              className="w-full sm:w-auto px-8 py-3.5 bg-fuchsia-600 hover:bg-fuchsia-700 text-white rounded-2xl text-xs font-bold uppercase tracking-wider shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-60"
+              className="w-full sm:w-auto px-8 min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-xs font-bold uppercase tracking-wider shadow-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
             >
               {loading ? <LottieLoader size={18} /> : <Save size={16} />}
               <span>Simpan Lengkap & Terbitkan Nomor</span>

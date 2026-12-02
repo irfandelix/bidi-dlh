@@ -313,14 +313,14 @@ export default function FinalisasiPage({ params }: { params: Promise<{ id: strin
                         type="button"
                         onClick={handleSimpanTanggalDanGenerateNomorRisalah}
                         disabled={isGeneratingNomor}
-                        className="flex-1 sm:flex-none px-4 py-2.5 bg-indigo-200 hover:bg-indigo-300 text-on-surface font-bold rounded-xl border border-outline-variant shadow-sm transition-all uppercase text-xs flex items-center justify-center gap-1.5 disabled:opacity-50"
+                        className="flex-1 sm:flex-none px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl border border-emerald-700 shadow-sm transition-all uppercase text-xs flex items-center justify-center gap-1.5 disabled:opacity-50"
                         title="Simpan perubahan tanggal & perbarui nomor RPD"
                       >
                         <RefreshCw size={15} className={isGeneratingNomor ? 'animate-spin' : ''} />
                         <span>{isGeneratingNomor ? 'Proses...' : 'Update Tanggal'}</span>
                       </button>
                     </div>
-                    <p className="text-[11px] text-on-surface font-bold">
+                    <p className="text-xs text-on-surface font-bold">
                       ✅ {doc.tanggal_risalah ? `Tanggal (${doc.tanggal_risalah}) & Nomor RPD sudah tersimpan.` : 'Nomor RPD sudah tersimpan.'}
                     </p>
                   </div>
@@ -328,7 +328,7 @@ export default function FinalisasiPage({ params }: { params: Promise<{ id: strin
                   <button type="button" 
                     onClick={handleSimpanTanggalDanGenerateNomorRisalah}
                     disabled={isGeneratingNomor}
-                    className="w-full px-4 py-3 bg-indigo-200 hover:bg-indigo-300 text-on-surface font-bold rounded-xl border border-outline-variant shadow-sm hover:shadow-md transition-all uppercase tracking-wider text-xs flex items-center justify-center gap-2 disabled:opacity-50">
+                    className="w-full px-4 py-3 min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl border border-emerald-700 shadow-sm hover:shadow-md transition-all uppercase tracking-wider text-xs flex items-center justify-center gap-2 disabled:opacity-50">
                     <Zap size={16} /> {isGeneratingNomor ? 'Menyimpan & Generate...' : 'Simpan Tanggal & Generate Nomor RPD'}
                   </button>
                 )}
@@ -359,7 +359,7 @@ export default function FinalisasiPage({ params }: { params: Promise<{ id: strin
           <div className="pt-8 border-t border-outline-variant mt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
             <Link
               href={`/perizinan/jilidan/${doc.id}`}
-              className="w-full sm:w-auto px-6 py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl border border-indigo-700 shadow-sm hover:-translate-y-1 transition-all flex items-center justify-center gap-2 uppercase tracking-wider text-sm"
+              className="w-full sm:w-auto px-6 py-4 min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl border border-emerald-700 shadow-sm hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 uppercase tracking-wider text-sm"
             >
               Lanjut ke Tahap 11: Jilidan Final <ArrowRight size={18} />
             </Link>

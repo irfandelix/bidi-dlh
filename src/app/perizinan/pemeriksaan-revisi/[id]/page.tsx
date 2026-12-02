@@ -312,7 +312,7 @@ export default function PemeriksaanRevisiPage({ params }: { params: Promise<{ id
                             {label}
                           </span>
                           {isRevFinal && (
-                            <span className="bg-emerald-600 text-white text-[10px] font-mono font-bold px-2 py-0.5 rounded-full">
+                            <span className="bg-emerald-600 text-white text-xs font-mono font-bold px-2 py-0.5 rounded-full">
                               BA.P.FINAL
                             </span>
                           )}
@@ -354,7 +354,7 @@ export default function PemeriksaanRevisiPage({ params }: { params: Promise<{ id
                                   href={uploadedUrl}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="px-3.5 py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold rounded-xl flex items-center gap-1.5 uppercase transition-colors"
+                                  className="px-3.5 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold rounded-xl flex items-center gap-1.5 uppercase transition-colors"
                                 >
                                   <ExternalLink size={14} /> Lihat Arsip
                                 </a>
@@ -471,11 +471,11 @@ export default function PemeriksaanRevisiPage({ params }: { params: Promise<{ id
                       Dokumen Telah Sesuai / Final (BA.P.FINAL)
                     </span>
                     {isFinal ? (
-                      <span className="bg-emerald-600 text-white text-[10px] px-2.5 py-0.5 rounded-full font-mono font-bold tracking-wider">
+                      <span className="bg-emerald-600 text-white text-xs px-2.5 py-0.5 rounded-full font-mono font-bold tracking-wider">
                         BA.P.FINAL AKTIF
                       </span>
                     ) : (
-                      <span className="bg-slate-200 text-slate-700 text-[10px] px-2 py-0.5 rounded-full font-mono font-bold">
+                      <span className="bg-slate-200 text-slate-700 text-xs px-2 py-0.5 rounded-full font-mono font-bold">
                         BA.P.P{revisiKe}
                       </span>
                     )}
@@ -493,7 +493,7 @@ export default function PemeriksaanRevisiPage({ params }: { params: Promise<{ id
                   Nomor BA Pemeriksaan Revisi {revisiKe} ({isFinal ? 'BA.P.FINAL' : `BA.P.P${revisiKe}`})
                 </label>
                 {currentNomorRevisi?.includes('BA.P.FINAL') && (
-                  <span className="text-[11px] font-mono font-black bg-emerald-600 text-white px-2.5 py-0.5 rounded-full shadow-sm">
+                  <span className="text-xs font-mono font-black bg-emerald-600 text-white px-2.5 py-0.5 rounded-full shadow-sm">
                     STATUS: BA.P.FINAL
                   </span>
                 )}
@@ -528,7 +528,7 @@ export default function PemeriksaanRevisiPage({ params }: { params: Promise<{ id
                       <span>{isGeneratingNomor ? 'Proses...' : (isFinal ? 'Update ke BA.P.FINAL' : 'Update Tanggal')}</span>
                     </button>
                   </div>
-                  <p className="text-[11px] text-emerald-800 font-bold">
+                  <p className="text-xs text-emerald-800 font-bold">
                     ✅ {savedTanggalRevisi ? `Tanggal (${savedTanggalRevisi}) & Nomor ${isFinal || currentNomorRevisi.includes('BA.P.FINAL') ? 'BA.P.FINAL' : `Revisi ${revisiKe}`} sudah tersimpan.` : `Nomor ${isFinal || currentNomorRevisi.includes('BA.P.FINAL') ? 'BA.P.FINAL' : `Revisi ${revisiKe}`} sudah tersimpan.`}
                   </p>
                 </div>
@@ -593,7 +593,7 @@ export default function PemeriksaanRevisiPage({ params }: { params: Promise<{ id
                 </table>
               </div>
             </div>
-            <p className="text-[11px] text-on-surface-variant mt-3 font-bold uppercase">* Kepala Bidang akan otomatis menjadi Penandatangan Utama (Kiri Bawah).</p>
+            <p className="text-xs text-on-surface-variant mt-3 font-bold uppercase">* Kepala Bidang akan otomatis menjadi Penandatangan Utama (Kiri Bawah).</p>
           </div>
 
           <div className="pt-8 border-t border-outline-variant flex flex-col sm:flex-row justify-end gap-4 mt-8">
@@ -630,11 +630,11 @@ export default function PemeriksaanRevisiPage({ params }: { params: Promise<{ id
                 <span className="text-xs font-black uppercase tracking-wider text-slate-700">
                   Navigasi Pintasan Antar-Tahap
                 </span>
-                <span className="bg-slate-200 text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">
+                <span className="bg-slate-200 text-slate-600 text-xs font-bold px-2 py-0.5 rounded-full uppercase">
                   Hanya Berpindah Halaman
                 </span>
               </div>
-              <span className="text-[11px] text-slate-500 font-semibold italic">
+              <span className="text-xs text-slate-500 font-semibold italic">
                 *Tombol di bawah ini hanya untuk navigasi, tidak menyimpan formulir
               </span>
             </div>
@@ -654,10 +654,10 @@ export default function PemeriksaanRevisiPage({ params }: { params: Promise<{ id
               </Link>
               <Link
                 href={`/perizinan/finalisasi/${doc.id}`}
-                className={`w-full sm:w-auto px-6 py-3 border font-bold rounded-xl text-xs shadow-sm transition-all flex items-center justify-center gap-2 uppercase tracking-wider ${
+                className={`w-full sm:w-auto px-6 py-3 min-h-[42px] border font-bold rounded-xl text-xs shadow-sm transition-all flex items-center justify-center gap-2 uppercase tracking-wider ${
                   isFinal 
-                    ? 'bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-700 ring-2 ring-indigo-400 ring-offset-1 font-black shadow-md' 
-                    : 'bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-700'
+                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-700 ring-2 ring-emerald-400 ring-offset-1 font-black shadow-md' 
+                    : 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-700'
                 }`}
                 title="Pindah ke halaman Finalisasi RPD & SK (Tahap 10)"
               >

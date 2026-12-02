@@ -103,22 +103,22 @@ export default function TambahArsipBidangPage() {
   return (
     <div className="max-w-4xl mx-auto py-8 space-y-8 pb-20 px-4">
       
-      <Link href="/arsip/bidang" className="inline-flex items-center gap-2 text-sm text-on-surface font-bold transition-all bg-surface border border-outline-variant px-4 py-2 rounded-xl shadow-sm hover:shadow-md uppercase tracking-wide">
+      <Link href="/arsip/bidang" className="inline-flex items-center gap-2 min-h-[44px] text-xs text-slate-800 font-bold transition-colors bg-white border border-slate-200 px-4 rounded-xl shadow-xs hover:bg-slate-50 hover:border-slate-300 uppercase tracking-wide">
         <ArrowLeft size={16} /> Kembali ke Arsip Bidang
       </Link>
 
-      <div className="flex flex-col md:flex-row items-start md:items-center gap-4 bg-surface p-6 rounded-3xl border border-outline-variant shadow-sm hover:shadow-md transition-shadow">
-        <div className="w-14 h-14 rounded-xl bg-amber-300 border border-outline-variant flex items-center justify-center shadow-sm shrink-0">
-          <FolderOpen size={28} className="text-on-surface" />
+      <div className="flex flex-col md:flex-row items-start md:items-center gap-4 bg-white p-6 rounded-3xl border border-slate-200 shadow-xs">
+        <div className="w-14 h-14 rounded-xl bg-slate-800 text-white flex items-center justify-center shadow-xs shrink-0">
+          <FolderOpen size={28} />
         </div>
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-on-surface uppercase">Tambah Arsip Kegiatan</h2>
-          <p className="text-sm font-bold text-on-surface-variant mt-1 uppercase">Penyimpanan Berkas Kegiatan Bidang</p>
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900 uppercase">Tambah Arsip Kegiatan</h2>
+          <p className="text-xs sm:text-sm font-bold text-slate-500 mt-1 uppercase">Penyimpanan Berkas Kegiatan Bidang</p>
         </div>
       </div>
 
       {errorMsg && (
-        <div className="bg-rose-200 text-on-surface p-4 rounded-xl text-sm font-bold border border-outline-variant shadow-sm">
+        <div role="alert" className="bg-rose-50 text-rose-800 p-4 rounded-xl text-sm font-bold border border-rose-200 shadow-xs">
           {errorMsg}
         </div>
       )}
@@ -223,7 +223,7 @@ export default function TambahArsipBidangPage() {
                       {dokFiles.map((file, i) => (
                         <li key={i} className="text-xs font-bold bg-surface border border-outline-variant px-3 py-2 rounded-lg flex justify-between items-center">
                           <span className="truncate pr-4">{file.name}</span>
-                          <button type="button" onClick={() => removeFile(i, setDokFiles)} className="text-red-500 hover:text-red-700">
+                          <button type="button" onClick={() => removeFile(i, setDokFiles)} aria-label={`Hapus file ${file.name}`} className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-rose-600 hover:bg-rose-50 hover:text-rose-700 transition-colors">
                             <Trash2 size={14} />
                           </button>
                         </li>
@@ -249,7 +249,7 @@ export default function TambahArsipBidangPage() {
                       {undanganFiles.map((file, i) => (
                         <li key={i} className="text-xs font-bold bg-surface border border-outline-variant px-3 py-2 rounded-lg flex justify-between items-center">
                           <span className="truncate pr-4">{file.name}</span>
-                          <button type="button" onClick={() => removeFile(i, setUndanganFiles)} className="text-red-500 hover:text-red-700">
+                          <button type="button" onClick={() => removeFile(i, setUndanganFiles)} aria-label={`Hapus file ${file.name}`} className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-rose-600 hover:bg-rose-50 hover:text-rose-700 transition-colors">
                             <Trash2 size={14} />
                           </button>
                         </li>
@@ -275,7 +275,7 @@ export default function TambahArsipBidangPage() {
                       {berkasFiles.map((file, i) => (
                         <li key={i} className="text-xs font-bold bg-surface border border-outline-variant px-3 py-2 rounded-lg flex justify-between items-center">
                           <span className="truncate pr-4">{file.name}</span>
-                          <button type="button" onClick={() => removeFile(i, setBerkasFiles)} className="text-red-500 hover:text-red-700">
+                          <button type="button" onClick={() => removeFile(i, setBerkasFiles)} aria-label={`Hapus file ${file.name}`} className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-rose-600 hover:bg-rose-50 hover:text-rose-700 transition-colors">
                             <Trash2 size={14} />
                           </button>
                         </li>
@@ -287,9 +287,9 @@ export default function TambahArsipBidangPage() {
               </div>
             </div>
 
-            <div className="pt-8 border-t border-outline-variant mt-8 flex justify-end">
+            <div className="pt-8 border-t border-slate-200 mt-8 flex justify-end">
               <button type="submit" disabled={loading} 
-                className="w-full md:w-auto px-10 py-4 bg-amber-400 hover:bg-amber-300 text-on-surface font-bold rounded-xl border border-outline-variant shadow-sm hover:shadow-md hover:-translate-y-1 transition-all flex items-center justify-center gap-2 uppercase tracking-widest text-sm disabled:opacity-70 disabled:hover:translate-y-0">
+                className="w-full md:w-auto min-h-[44px] px-10 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 uppercase tracking-widest text-sm disabled:opacity-60">
                 {loading ? <LottieLoader size={24} /> : <Save size={18} />}
                 Simpan Arsip Kegiatan
               </button>

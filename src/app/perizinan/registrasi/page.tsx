@@ -283,8 +283,8 @@ export default function RegistrasiPage() {
 
       {/* Header NeoBrutalism (Sama persis dengan tahap lainnya) */}
       <div className="flex items-center gap-4 bg-white p-6 rounded-3xl border border-slate-200 shadow-md">
-        <div className="w-14 h-14 rounded-xl bg-indigo-400 border border-slate-200 flex items-center justify-center shadow-sm">
-          <FilePlus className="w-8 h-8 text-slate-900" />
+        <div className="w-14 h-14 rounded-xl bg-emerald-600 text-white border border-emerald-700 flex items-center justify-center shadow-sm">
+          <FilePlus className="w-8 h-8" />
         </div>
         <div>
           <h2 className="text-2xl md:text-3xl font-black tracking-tight text-slate-900 uppercase">Registrasi Dokumen Masuk</h2>
@@ -298,8 +298,8 @@ export default function RegistrasiPage() {
           <button 
             type="button"
             onClick={() => setActiveTab('manual')}
-            className={`px-6 py-3 rounded-xl text-sm font-black transition-all flex items-center gap-2 border border-slate-200 ${
-              activeTab === 'manual' ? 'bg-indigo-400 text-slate-900 shadow-sm translate-y-0' : 'bg-white text-slate-700 shadow-sm hover:-translate-y-1'
+            className={`px-6 py-3 min-h-[44px] rounded-xl text-sm font-black transition-all flex items-center gap-2 border ${
+              activeTab === 'manual' ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm translate-y-0' : 'bg-white text-slate-700 border-slate-200 shadow-sm hover:-translate-y-0.5'
             }`}
           >
             <Monitor size={18} /> MANUAL (MPP)
@@ -307,8 +307,8 @@ export default function RegistrasiPage() {
           <button 
             type="button"
             onClick={() => setActiveTab('amdalnet')}
-            className={`px-6 py-3 rounded-xl text-sm font-black transition-all flex items-center gap-2 border border-slate-200 ${
-              activeTab === 'amdalnet' ? 'bg-emerald-400 text-slate-900 shadow-sm translate-y-0' : 'bg-white text-slate-700 shadow-sm hover:-translate-y-1'
+            className={`px-6 py-3 min-h-[44px] rounded-xl text-sm font-black transition-all flex items-center gap-2 border ${
+              activeTab === 'amdalnet' ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm translate-y-0' : 'bg-white text-slate-700 border-slate-200 shadow-sm hover:-translate-y-0.5'
             }`}
           >
             <Globe size={18} /> AMDALNET
@@ -400,7 +400,7 @@ export default function RegistrasiPage() {
             {createdDocId && (
               <Link
                 href={`/perizinan/uji-administrasi/${createdDocId}`}
-                className="w-full sm:w-auto px-8 py-3 bg-indigo-600 hover:bg-indigo-700 text-white border border-indigo-700 font-black rounded-xl text-sm shadow-sm hover:-translate-y-0.5 transition-all uppercase flex items-center justify-center gap-2"
+                className="w-full sm:w-auto px-8 py-3 min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-700 font-black rounded-xl text-sm shadow-sm hover:-translate-y-0.5 transition-all uppercase flex items-center justify-center gap-2"
               >
                 Lanjut ke Tahap 2: Uji Administrasi <ArrowRight size={16} />
               </Link>
@@ -425,7 +425,7 @@ export default function RegistrasiPage() {
           <div className="flex items-start justify-between mb-8 relative px-4 sm:px-8">
             <div className="absolute left-[16.666667%] right-[16.666667%] top-6 -translate-y-1/2 h-1 bg-slate-200 z-0">
               <div 
-                className={`h-full transition-all duration-300 ease-in-out ${activeTab === 'manual' ? 'bg-indigo-400' : 'bg-emerald-400'}`}
+                className="h-full transition-all duration-300 ease-in-out bg-emerald-500"
                 style={{ width: currentStep === 1 ? '0%' : currentStep === 2 ? '50%' : '100%' }}
               ></div>
             </div>
@@ -439,7 +439,7 @@ export default function RegistrasiPage() {
               >
                 <div className={`w-12 h-12 rounded-xl flex items-center justify-center font-black text-lg transition-all border ${
                   currentStep >= step 
-                    ? (activeTab === 'manual' ? 'bg-indigo-400 text-slate-900 border-slate-200 shadow-sm' : 'bg-emerald-400 text-slate-900 border-slate-200 shadow-sm')
+                    ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm'
                     : 'bg-white text-slate-400 border-slate-200 group-hover:border-slate-300'
                 }`}>
                   {step}
@@ -507,7 +507,7 @@ export default function RegistrasiPage() {
                     <div className="md:col-span-2 pt-2 border-t border-slate-200">
                       <label className="block mb-3 text-sm font-black text-slate-900 uppercase flex items-center justify-between">
                         <span>Pilih Jenis Dokumen <span className="text-rose-500">*</span></span>
-                        <span className="text-xs font-bold text-indigo-600 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-lg">Klik untuk memilih</span>
+                        <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-lg">Klik untuk memilih</span>
                       </label>
                       
                       <input type="hidden" name="jenis_dokumen" value={selectedJenisDokumen} required />
@@ -522,7 +522,7 @@ export default function RegistrasiPage() {
                               onClick={() => setSelectedJenisDokumen(doc.value)}
                               className={`p-3 rounded-xl border text-left transition-all flex items-center justify-between gap-2 cursor-pointer ${
                                 isSelected
-                                  ? 'bg-indigo-400 text-slate-900 border-slate-300 shadow-sm font-black scale-[1.01]'
+                                  ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm font-black scale-[1.01]'
                                   : 'bg-slate-50 text-slate-800 border-slate-200 hover:bg-white font-bold hover:shadow-sm'
                               }`}
                             >
@@ -530,7 +530,7 @@ export default function RegistrasiPage() {
                                 {doc.label}
                               </span>
                               {isSelected && (
-                                <Check size={18} strokeWidth={3} className="shrink-0 text-slate-900" />
+                                <Check size={18} strokeWidth={3} className="shrink-0 text-white" />
                               )}
                             </button>
                           );
@@ -608,13 +608,13 @@ export default function RegistrasiPage() {
                             <td className="px-4 py-3 text-center border-r border-slate-200">{index + 1}</td>
                             <td className="px-4 py-3 border-r border-slate-200">{item}</td>
                             <td className="px-4 py-3 text-center border-r border-slate-200">
-                              <input type="checkbox" name={`checklistStatusPL[${index}]`} value="true" className="w-5 h-5 rounded border border-slate-200 text-indigo-600 focus:ring-indigo-600 cursor-pointer shadow-sm" />
+                              <input type="checkbox" name={`checklistStatusPL[${index}]`} value="true" className="w-5 h-5 rounded border border-slate-200 text-emerald-600 focus:ring-emerald-600 cursor-pointer shadow-sm" />
                             </td>
                             <td className="px-4 py-3 text-center border-r border-slate-200">
-                              <input type="checkbox" name={`checklistStatusPertek[${index}]`} value="true" className="w-5 h-5 rounded border border-slate-200 text-indigo-600 focus:ring-indigo-600 cursor-pointer shadow-sm" />
+                              <input type="checkbox" name={`checklistStatusPertek[${index}]`} value="true" className="w-5 h-5 rounded border border-slate-200 text-emerald-600 focus:ring-emerald-600 cursor-pointer shadow-sm" />
                             </td>
                             <td className="px-4 py-3 text-center border-r border-slate-200">
-                              <input type="checkbox" name={`checklistStatusRintek[${index}]`} value="true" className="w-5 h-5 rounded border border-slate-200 text-indigo-600 focus:ring-indigo-600 cursor-pointer shadow-sm" />
+                              <input type="checkbox" name={`checklistStatusRintek[${index}]`} value="true" className="w-5 h-5 rounded border border-slate-200 text-emerald-600 focus:ring-emerald-600 cursor-pointer shadow-sm" />
                             </td>
                             <td className="px-4 py-2">
                               <input type="text" name={`checklistNotes[${index}]`} placeholder="..." className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs focus:bg-white outline-none" />
@@ -650,8 +650,8 @@ export default function RegistrasiPage() {
                       </select>
                     </div>
                   </div>
-                  <div className="mt-8 p-6 bg-indigo-50 border border-indigo-100 rounded-2xl flex items-start gap-4">
-                     <Monitor className="text-indigo-400 shrink-0 mt-1" size={24} />
+                  <div className="mt-8 p-6 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-start gap-4">
+                     <Monitor className="text-emerald-600 shrink-0 mt-1" size={24} />
                      <div>
                        <h4 className="font-bold text-slate-900">Konfirmasi Penyimpanan</h4>
                        <p className="text-sm text-slate-600 mt-1">Pastikan kembali data registrasi manual dan kelengkapan checklist sudah benar. Nomor registrasi akan muncul dan berkas tanda terima dapat diunduh setelah data disimpan.</p>
@@ -814,11 +814,11 @@ export default function RegistrasiPage() {
               </div>
               <div>
                 {currentStep < 3 ? (
-                  <button type="button" onClick={handleNext} className={`px-8 py-3 rounded-xl font-black shadow-sm hover:shadow-md flex items-center gap-2 border border-slate-200 hover:-translate-y-0.5 transition-all text-slate-900 uppercase tracking-widest ${activeTab === 'manual' ? 'bg-indigo-300 hover:bg-indigo-200' : 'bg-emerald-300 hover:bg-emerald-200'}`}>
+                  <button type="button" onClick={handleNext} className="px-8 py-3 min-h-[44px] rounded-xl font-black shadow-sm hover:shadow-md flex items-center gap-2 border border-emerald-700 hover:-translate-y-0.5 transition-all bg-emerald-600 hover:bg-emerald-700 text-white uppercase tracking-widest">
                     Selanjutnya <ArrowRight size={18} />
                   </button>
                 ) : (
-                  <button type="submit" disabled={loading} className={`px-8 py-3 rounded-xl font-black shadow-sm hover:shadow-md flex items-center gap-2 border border-slate-200 hover:-translate-y-0.5 transition-all text-slate-900 uppercase tracking-widest disabled:opacity-70 disabled:hover:translate-y-0 ${activeTab === 'manual' ? 'bg-indigo-400 hover:bg-indigo-300' : 'bg-emerald-400 hover:bg-emerald-300'}`}>
+                  <button type="submit" disabled={loading} className="px-8 py-3 min-h-[44px] rounded-xl font-black shadow-sm hover:shadow-md flex items-center gap-2 border border-emerald-700 hover:-translate-y-0.5 transition-all bg-emerald-600 hover:bg-emerald-700 text-white uppercase tracking-widest disabled:opacity-70 disabled:hover:translate-y-0">
                     {loading ? <LottieLoader size={24} /> : <Send size={18} />}
                     {activeTab === 'manual' ? 'Simpan Registrasi' : 'Simpan Amdalnet'}
                   </button>

@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Calendar, MapPin, Building2, User, FileText, ArrowLeft, Printer, CheckCircle, Database } from 'lucide-react';
+import { Calendar, MapPin, Building2, User, FileText, ArrowLeft, Printer, CheckCircle } from 'lucide-react';
 import IdentitasTable from './IdentitasTable';
 
 export default async function DetailArsipPage({ params }: { params: Promise<{ kategori: string, id: string }> }) {
@@ -46,7 +46,11 @@ export default async function DetailArsipPage({ params }: { params: Promise<{ ka
           <div className="absolute -top-10 -right-10 w-40 h-40 bg-primary-container rounded-full border border-outline-variant opacity-50"></div>
           
           <div className="flex flex-col md:flex-row gap-5 items-start relative z-10">
-            <Link href="/pengawasan/arsip" className="w-16 h-16 shrink-0 bg-indigo-500 text-on-primary rounded-2xl border border-outline-variant flex items-center justify-center shadow-sm hover:shadow-md transition-shadow hover:bg-primary text-on-primary hover:-translate-y-1 hover:shadow-sm hover:shadow-md transition-shadow transition-all">
+            <Link
+              href="/pengawasan/arsip"
+              aria-label="Kembali ke Arsip Pengawasan"
+              className="w-16 h-16 shrink-0 bg-sky-600 text-white rounded-2xl border border-outline-variant flex items-center justify-center shadow-sm hover:bg-sky-700 hover:-translate-y-1 hover:shadow-md transition-all"
+            >
               <ArrowLeft size={32} />
             </Link>
             <div className="flex-1">
@@ -74,7 +78,7 @@ export default async function DetailArsipPage({ params }: { params: Promise<{ ka
                   href={`/api/pengawasan/bap/${agenda.id}/generate`} 
                   target="_blank" 
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-500 hover:bg-primary text-on-primary text-on-primary font-bold text-sm uppercase tracking-widest border-[3px] border-outline-variant rounded-xl shadow-sm hover:shadow-md transition-shadow hover:-translate-y-0.5 hover:shadow-sm hover:shadow-md transition-shadow transition-all"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm uppercase tracking-widest border-[3px] border-outline-variant rounded-xl shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all"
                 >
                   <Printer size={18} /> Cetak BAP
                 </a>
@@ -97,15 +101,15 @@ export default async function DetailArsipPage({ params }: { params: Promise<{ ka
 
             <div className="space-y-4 relative z-10">
               <div>
-                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Tanggal Kunjungan</div>
-                <div className="flex items-center gap-2 text-on-surface font-bold bg-white border-2 border-outline-variant p-2.5 rounded-xl text-sm">
+                <div className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Tanggal Kunjungan</div>
+                <div className="flex items-center gap-2 text-on-surface font-bold bg-white border-2 border-outline-variant p-2.5 rounded-xl text-sm tabular-nums">
                   <Calendar size={16} className="text-secondary" />
                   {new Date(agenda.tanggal_kunjungan).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
                 </div>
               </div>
 
               <div>
-                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Alamat Lokasi</div>
+                <div className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Alamat Lokasi</div>
                 <div className="flex items-start gap-2 text-on-surface font-bold bg-white border-2 border-outline-variant p-2.5 rounded-xl text-sm">
                   <MapPin size={16} className="text-error mt-0.5 shrink-0" />
                   <span>{agenda.alamat_lokasi || '-'}</span>
@@ -114,9 +118,9 @@ export default async function DetailArsipPage({ params }: { params: Promise<{ ka
 
               {agenda.latitude && agenda.longitude && (
                 <div>
-                  <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Koordinat GPS</div>
-                  <div className="flex items-center gap-2 text-on-surface font-bold bg-white border-2 border-outline-variant p-2.5 rounded-xl text-sm">
-                    <MapPin size={16} className="text-indigo-500 shrink-0" />
+                  <div className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Koordinat GPS</div>
+                  <div className="flex items-center gap-2 text-on-surface font-bold bg-white border-2 border-outline-variant p-2.5 rounded-xl text-sm tabular-nums">
+                    <MapPin size={16} className="text-sky-600 shrink-0" />
                     <span>{agenda.latitude}, {agenda.longitude}</span>
                   </div>
                 </div>
@@ -135,7 +139,7 @@ export default async function DetailArsipPage({ params }: { params: Promise<{ ka
 
             <div className="space-y-4 relative z-10">
               <div>
-                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Pemrakarsa / Penanggung Jawab</div>
+                <div className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Pemrakarsa / Penanggung Jawab</div>
                 <div className="flex items-center gap-2 text-on-surface font-bold bg-white border-2 border-outline-variant p-2.5 rounded-xl text-sm">
                   <Building2 size={16} className="text-sky-500" />
                   {agenda.nama_pemrakarsa}
@@ -143,7 +147,7 @@ export default async function DetailArsipPage({ params }: { params: Promise<{ ka
               </div>
 
               <div>
-                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Saksi (Jika ada)</div>
+                <div className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Saksi (Jika ada)</div>
                 <div className="flex items-center gap-2 text-on-surface font-bold bg-white border-2 border-outline-variant p-2.5 rounded-xl text-sm">
                   <User size={16} className="text-slate-400" />
                   {agenda.saksi || <span className="text-slate-400 italic font-normal">Tidak ada saksi</span>}
@@ -151,7 +155,7 @@ export default async function DetailArsipPage({ params }: { params: Promise<{ ka
               </div>
 
               <div>
-                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Tim Pengawas</div>
+                <div className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Tim Pengawas</div>
                 <div className="bg-white border-2 border-outline-variant p-3 rounded-xl">
                   <ul className="space-y-1.5">
                     {agenda.tim_tugas ? agenda.tim_tugas.split('|').map((person: string, idx: number) => (
@@ -185,27 +189,27 @@ export default async function DetailArsipPage({ params }: { params: Promise<{ ka
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 relative z-10">
             <div className="bg-white p-4 rounded-xl border-2 border-outline-variant">
-              <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Token Verifikasi</div>
+              <div className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Token Verifikasi</div>
               <div className="font-mono text-base font-bold text-on-surface">{agenda.token || '-'}</div>
             </div>
             
             <div className="bg-white p-4 rounded-xl border-2 border-outline-variant">
-              <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Dibuat Pada</div>
-              <div className="text-sm font-bold text-on-surface">
+              <div className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Dibuat Pada</div>
+              <div className="text-sm font-bold text-on-surface tabular-nums">
                 {agenda.created_at ? new Date(agenda.created_at).toLocaleString('id-ID') : '-'}
               </div>
             </div>
 
             <div className="bg-white p-4 rounded-xl border-2 border-outline-variant">
-              <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Diperbarui Pada</div>
-              <div className="text-sm font-bold text-on-surface">
+              <div className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Diperbarui Pada</div>
+              <div className="text-sm font-bold text-on-surface tabular-nums">
                 {agenda.updated_at ? new Date(agenda.updated_at).toLocaleString('id-ID') : '-'}
               </div>
             </div>
 
             <div className="bg-white p-4 rounded-xl border-2 border-outline-variant flex flex-col justify-center">
-              <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Nilai Pengawasan</div>
-              <div className="text-xl md:text-2xl font-bold text-amber-500">
+              <div className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Nilai Pengawasan</div>
+              <div className="text-xl md:text-2xl font-bold text-amber-600 tabular-nums">
                 {agenda.total_skor !== null && agenda.total_skor !== undefined ? agenda.total_skor : '-'}
               </div>
             </div>

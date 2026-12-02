@@ -52,7 +52,7 @@ export default function DaftarArsipPerizinanPage() {
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 bg-surface p-6 rounded-3xl border border-outline-variant shadow-sm hover:shadow-md transition-shadow text-on-surface relative overflow-hidden">
         <div className="absolute -top-10 -right-10 w-32 h-32 bg-blue-200 rounded-full border border-outline-variant opacity-30"></div>
         <div className="flex items-center gap-4 relative z-10">
-          <Link href="/arsip" className="w-12 h-12 rounded-xl bg-surface text-on-surface border border-outline-variant flex items-center justify-center hover:bg-surface-container hover:-translate-y-1 hover:shadow-sm hover:shadow-md transition-shadow transition-all shrink-0">
+          <Link href="/arsip" aria-label="Kembali ke Arsip" className="w-12 h-12 rounded-xl bg-surface text-on-surface border border-outline-variant flex items-center justify-center hover:bg-surface-container hover:-translate-y-1 hover:shadow-md transition-all shrink-0">
             <ArrowLeft size={24} />
           </Link>
           <div className="w-14 h-14 shrink-0 rounded-2xl bg-blue-400 border border-outline-variant flex items-center justify-center text-on-surface shadow-sm hover:shadow-md transition-shadow">
@@ -119,12 +119,12 @@ export default function DaftarArsipPerizinanPage() {
                 paginatedDocs.map((d) => (
                   <tr key={d.id} className="hover:bg-blue-50 transition-colors">
                     <td className="px-6 py-4 border-r border-outline-variant">
-                      <span className="bg-surface-container text-on-surface font-bold px-2 py-1 rounded border border-outline-variant text-xs shadow-sm hover:shadow-md transition-shadow">
+                      <span className="bg-surface-container text-on-surface font-bold px-2 py-1 rounded border border-outline-variant text-xs shadow-sm tabular-nums">
                         #{String(d.no_urut || d.id).padStart(3, '0')} / {d.tahun || '2026'}
                       </span>
                     </td>
                     <td className="px-6 py-4 border-r border-outline-variant">
-                      <p className="font-bold text-on-surface text-sm uppercase">{d.nama_kegiatan}</p>
+                      <p className="font-bold text-on-surface text-sm">{d.nama_kegiatan}</p>
                       <p className="text-xs font-bold text-on-surface-variant uppercase mt-1 bg-tertiary-container text-on-tertiary-container inline-block px-2 py-0.5 rounded border border-outline-variant">{d.jenis_dokumen}</p>
                     </td>
                     <td className="px-6 py-4 font-bold text-on-surface-variant text-sm border-r border-outline-variant uppercase">
@@ -132,7 +132,7 @@ export default function DaftarArsipPerizinanPage() {
                     </td>
                     <td className="px-6 py-4 font-bold text-on-surface-variant text-sm border-r border-outline-variant uppercase">
                       {d.lokasi_arsip ? (
-                        <span className="bg-primary-container text-on-primary-container text-indigo-900 px-3 py-1 rounded-lg border border-outline-variant font-bold shadow-sm hover:shadow-md transition-shadow">
+                        <span className="bg-emerald-50 text-emerald-900 px-3 py-1 rounded-lg border border-emerald-200 font-bold shadow-sm">
                           {d.lokasi_arsip}
                         </span>
                       ) : (
@@ -181,16 +181,18 @@ export default function DaftarArsipPerizinanPage() {
             </span>
             <div className="flex gap-4">
               <button 
+                type="button"
                 onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
-                className="px-5 py-2.5 bg-surface border border-outline-variant rounded-xl text-sm font-bold uppercase shadow-sm hover:shadow-md transition-shadow hover:-translate-y-1 hover:shadow-sm hover:shadow-md transition-shadow disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-sm hover:shadow-md transition-shadow transition-all"
+                className="px-5 py-2.5 min-h-[42px] bg-surface border border-outline-variant rounded-xl text-sm font-bold uppercase shadow-sm hover:shadow-md hover:-translate-y-0.5 disabled:opacity-50 disabled:hover:translate-y-0 transition-all"
               >
                 Sebelumnya
               </button>
               <button 
+                type="button"
                 onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages}
-                className="px-5 py-2.5 bg-indigo-400 border border-outline-variant rounded-xl text-sm font-bold text-on-surface uppercase shadow-sm hover:shadow-md transition-shadow hover:-translate-y-1 hover:shadow-sm hover:shadow-md transition-shadow disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-sm hover:shadow-md transition-shadow transition-all"
+                className="px-5 py-2.5 min-h-[42px] bg-emerald-600 hover:bg-emerald-700 border border-emerald-700 rounded-xl text-sm font-bold text-white uppercase shadow-sm hover:shadow-md hover:-translate-y-0.5 disabled:opacity-50 disabled:hover:translate-y-0 transition-all"
               >
                 Selanjutnya
               </button>

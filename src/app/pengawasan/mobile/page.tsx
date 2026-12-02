@@ -140,7 +140,7 @@ export default function MobileApp() {
           <span className="font-bold text-3xl text-on-surface tracking-tight">DLH</span>
         </div>
 
-        <h2 className="text-on-surface font-bold text-xl uppercase tracking-tight mb-4">Agenda Tersimpan ({savedAgendas.length}/4)</h2>
+        <h2 className="text-on-surface font-bold text-xl uppercase tracking-tight mb-4 tabular-nums">Agenda Tersimpan ({savedAgendas.length}/4)</h2>
         
         <div className="flex-1 overflow-y-auto">
           {savedAgendas.length === 0 ? (
@@ -150,9 +150,9 @@ export default function MobileApp() {
           ) : (
             savedAgendas.map((agenda, idx) => (
               <div key={idx} className="bg-surface border-[3px] border-outline-variant rounded-xl p-4 mb-4">
-                <div className="flex flex-row justify-between mb-2">
+                <div className="flex flex-row justify-between items-center mb-2">
                   <span className="font-bold text-slate-400 text-xs uppercase">{agenda.token}</span>
-                  <button onClick={() => removeSavedAgenda(agenda.id)}>
+                  <button type="button" onClick={() => removeSavedAgenda(agenda.id)} className="min-h-[36px] px-2">
                     <span className="text-error font-bold text-xs uppercase hover:underline">Hapus</span>
                   </button>
                 </div>
@@ -161,17 +161,19 @@ export default function MobileApp() {
                 
                 <div className="flex flex-row gap-2">
                   <button 
+                    type="button"
                     onClick={() => shareToWhatsApp(agenda)}
-                    className="flex-1 bg-green-400 py-3 rounded-lg border-[3px] border-outline-variant flex items-center justify-center hover:bg-green-500 active:translate-y-1 transition-all"
+                    className="flex-1 bg-green-400 py-3 min-h-[44px] rounded-lg border-[3px] border-outline-variant flex items-center justify-center hover:bg-green-500 active:translate-y-1 transition-all"
                   >
-                    <span className="font-bold text-on-surface uppercase text-[10px] tracking-widest">Kirim WA</span>
+                    <span className="font-bold text-on-surface uppercase text-xs tracking-widest">Kirim WA</span>
                   </button>
                   
                   <button 
+                    type="button"
                     onClick={() => openSavedAgenda(agenda)}
-                    className="flex-1 bg-secondary text-on-secondary py-3 rounded-lg border-[3px] border-outline-variant flex items-center justify-center hover:bg-secondary text-on-secondary active:translate-y-1 transition-all"
+                    className="flex-1 bg-secondary text-on-secondary py-3 min-h-[44px] rounded-lg border-[3px] border-outline-variant flex items-center justify-center hover:bg-secondary active:translate-y-1 transition-all"
                   >
-                    <span className="font-bold text-on-surface uppercase text-[10px] tracking-widest">Buka Agenda</span>
+                    <span className="font-bold text-on-surface uppercase text-xs tracking-widest">Buka Agenda</span>
                   </button>
                 </div>
               </div>
@@ -205,7 +207,7 @@ export default function MobileApp() {
           </div>
           <span className="font-bold text-4xl text-on-surface tracking-tight">DLH</span>
         </div>
-        <p className="text-on-surface-variant text-center mb-8 font-bold uppercase tracking-[0.2em] text-[10px]">Pengawasan Mobile Web</p>
+        <p className="text-on-surface-variant text-center mb-8 font-bold uppercase tracking-[0.2em] text-xs">Pengawasan Mobile Web</p>
 
         <div className="w-full mb-6">
           <label className="block text-xs font-bold text-on-surface uppercase tracking-widest mb-2 ml-1">Token Akses</label>

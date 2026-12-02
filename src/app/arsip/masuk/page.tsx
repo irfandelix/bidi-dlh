@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useRef, useMemo } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
 import { 
   Inbox, 
@@ -71,6 +71,15 @@ export default function DaftarArsipMasukPage() {
   useEffect(() => {
     fetchDocs();
   }, []);
+
+  useEffect(() => {
+    if (!isImportModalOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsImportModalOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isImportModalOpen]);
 
   // Ambil daftar tahun unik dari tanggal_surat / tanggal_terima
   const availableYears = useMemo(() => {
@@ -191,15 +200,15 @@ export default function DaftarArsipMasukPage() {
       {/* Tombol Kembali ke Hub Persuratan */}
       <Link 
         href="/arsip/persuratan" 
-        className="inline-flex items-center gap-2 text-sm text-slate-800 font-bold transition-all bg-white border border-slate-200 px-4 py-2 rounded-xl shadow-sm hover:shadow-md hover:-translate-y-0.5 uppercase tracking-wide"
+        className="inline-flex items-center gap-2 min-h-[44px] text-xs text-slate-800 font-bold transition-colors bg-white border border-slate-200 px-4 rounded-xl shadow-xs hover:bg-slate-50 hover:border-slate-300 uppercase tracking-wide"
       >
         <ArrowLeft size={16} /> Kembali ke Persuratan
       </Link>
 
-      {/* Header Halaman (NeoBrutalism Konsisten) */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-md">
+      {/* Header Halaman */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-xs">
         <div className="flex items-center gap-4">
-          <div className="w-14 h-14 shrink-0 rounded-2xl bg-blue-100 text-blue-700 border border-blue-200 flex items-center justify-center shadow-sm">
+          <div className="w-14 h-14 shrink-0 rounded-2xl bg-sky-50 text-sky-700 border border-sky-200 flex items-center justify-center shadow-xs">
             <Inbox size={28} />
           </div>
           <div>
@@ -218,7 +227,7 @@ export default function DaftarArsipMasukPage() {
             type="button"
             onClick={() => { setImportFile(null); setIsImportModalOpen(true); }} 
             disabled={isImporting} 
-            className="bg-amber-50 hover:bg-amber-100 text-amber-900 px-4 py-2.5 rounded-xl text-xs font-black border border-amber-300 shadow-sm hover:-translate-y-0.5 transition-all flex items-center gap-2 uppercase tracking-wider disabled:opacity-50"
+            className="bg-amber-50 hover:bg-amber-100 text-amber-900 px-4 min-h-[42px] rounded-xl text-xs font-black border border-amber-300 shadow-xs transition-colors flex items-center gap-2 uppercase tracking-wider disabled:opacity-50"
             title="Impor file Excel atau CSV"
           >
             {isImporting ? <LottieLoader size={20} /> : <Upload size={16} />} 
@@ -228,21 +237,21 @@ export default function DaftarArsipMasukPage() {
           <button 
             type="button"
             onClick={handleExportExcel} 
-            className="bg-emerald-50 hover:bg-emerald-100 text-emerald-900 px-4 py-2.5 rounded-xl text-xs font-black border border-emerald-300 shadow-sm hover:-translate-y-0.5 transition-all flex items-center gap-2 uppercase tracking-wider"
+            className="bg-emerald-50 hover:bg-emerald-100 text-emerald-900 px-4 min-h-[42px] rounded-xl text-xs font-black border border-emerald-300 shadow-xs transition-colors flex items-center gap-2 uppercase tracking-wider"
             title="Unduh seluruh data dalam format Excel"
           >
             <Download size={16} /> 
             <span>Export Excel</span>
           </button>
 
-          <div className="bg-slate-100 px-4 py-2.5 rounded-xl border border-slate-200 flex items-center gap-2 text-xs font-black text-slate-800 uppercase tracking-wider">
-            <FileText size={16} className="text-blue-600" />
+          <div className="bg-slate-100 px-4 min-h-[42px] rounded-xl border border-slate-200 flex items-center gap-2 text-xs font-black text-slate-800 uppercase tracking-wider tabular-nums">
+            <FileText size={16} className="text-sky-600" />
             <span>Total {docs.length} Surat</span>
           </div>
 
           <Link 
             href="/arsip/masuk/tambah" 
-            className="bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 rounded-xl text-xs font-black shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-2 uppercase tracking-wider"
+            className="bg-emerald-600 hover:bg-emerald-700 text-white px-5 min-h-[42px] rounded-xl text-xs font-black shadow-xs transition-colors flex items-center gap-2 uppercase tracking-wider"
           >
             <Plus size={16} /> 
             <span>Catat Surat Masuk</span>
@@ -268,7 +277,8 @@ export default function DaftarArsipMasukPage() {
               <button
                 type="button"
                 onClick={() => setSearch('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+                aria-label="Hapus pencarian"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg"
               >
                 <X size={16} />
               </button>
@@ -337,17 +347,17 @@ export default function DaftarArsipMasukPage() {
                   return (
                     <tr key={d.id} className="hover:bg-slate-50/80 transition-colors">
                       {/* Nomor Urut */}
-                      <td className="p-4 border-r border-slate-100 text-center font-mono font-black text-slate-800">
+                      <td className="p-4 border-r border-slate-100 text-center font-mono tabular-nums font-black text-slate-800">
                         {itemIndex}
                       </td>
 
                       {/* No. Berkas & Item */}
                       <td className="p-4 border-r border-slate-100 text-center">
                         <div className="space-y-1">
-                          <span className="inline-block bg-slate-100 text-slate-800 font-mono font-bold text-xs px-2.5 py-0.5 rounded-lg border border-slate-200">
+                          <span className="inline-block bg-slate-100 text-slate-800 font-mono tabular-nums font-bold text-xs px-2.5 py-0.5 rounded-lg border border-slate-200">
                             B: {d.nomor_berkas || '-'}
                           </span>
-                          <div className="text-[10px] text-slate-500 font-mono font-bold">
+                          <div className="text-xs text-slate-500 font-mono tabular-nums font-bold">
                             Isi: {d.nomor_isi_berkas || '-'} • Item: {d.nomor_item || '-'}
                           </div>
                         </div>
@@ -355,7 +365,7 @@ export default function DaftarArsipMasukPage() {
 
                       {/* Kode Klasifikasi (1 Kolom Terpadu) */}
                       <td className="p-4 border-r border-slate-100 text-center">
-                        <span className="inline-block font-mono font-bold text-xs bg-blue-50 text-blue-900 border border-blue-200 px-2.5 py-1 rounded-lg">
+                        <span className="inline-block font-mono font-bold text-xs bg-sky-50 text-sky-900 border border-sky-200 px-2.5 py-1 rounded-lg">
                           {kodeKlasifikasiStr}
                         </span>
                       </td>
@@ -363,14 +373,14 @@ export default function DaftarArsipMasukPage() {
                       {/* Asal & Perihal Surat */}
                       <td className="p-4 border-r border-slate-100 space-y-1.5">
                         <div className="flex items-center gap-1.5 text-xs font-black text-slate-500 uppercase">
-                          <Building2 size={13} className="text-blue-600 shrink-0" />
+                          <Building2 size={13} className="text-sky-600 shrink-0" />
                           <span>Dari: <strong className="text-slate-900">{d.asal_surat}</strong></span>
                         </div>
                         <p className="font-bold text-slate-900 text-sm leading-snug">
                           {d.perihal}
                         </p>
                         {d.status_surat && d.status_surat !== 'Biasa' && (
-                          <span className="inline-block text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">
+                          <span className="inline-block text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">
                             {d.status_surat}
                           </span>
                         )}
@@ -380,10 +390,10 @@ export default function DaftarArsipMasukPage() {
                       <td className="p-4 border-r border-slate-100 space-y-1 text-xs">
                         <div className="flex items-center gap-1.5 text-slate-700 font-bold">
                           <Calendar size={13} className="text-slate-400 shrink-0" />
-                          <span>Surat: <strong className="font-mono">{d.tanggal_surat || '-'}</strong></span>
+                          <span>Surat: <strong className="font-mono tabular-nums">{d.tanggal_surat || '-'}</strong></span>
                         </div>
-                        <div className="flex items-center gap-1.5 text-slate-500 font-semibold text-[11px]">
-                          <span>Terima: <span className="font-mono">{d.tanggal_terima || '-'}</span></span>
+                        <div className="flex items-center gap-1.5 text-slate-500 font-semibold text-xs">
+                          <span>Terima: <span className="font-mono tabular-nums">{d.tanggal_terima || '-'}</span></span>
                         </div>
                       </td>
 
@@ -394,7 +404,7 @@ export default function DaftarArsipMasukPage() {
                             href={d.file_url} 
                             target="_blank" 
                             rel="noreferrer" 
-                            className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-2.5 py-1 rounded-lg transition-colors"
+                            className="inline-flex items-center gap-1 text-xs font-bold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-2.5 py-1.5 rounded-lg transition-colors"
                             title="Buka dokumen surat"
                           >
                             <ExternalLink size={12} />
@@ -410,7 +420,8 @@ export default function DaftarArsipMasukPage() {
                         <button
                           type="button"
                           onClick={() => handleDelete(d.id)}
-                          className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
+                          aria-label={`Hapus surat masuk ${d.perihal}`}
+                          className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
                           title="Hapus arsip surat ini"
                         >
                           <Trash2 size={16} />
@@ -427,7 +438,7 @@ export default function DaftarArsipMasukPage() {
         {/* Paginasi Data */}
         {!loading && filteredDocs.length > 0 && (
           <div className="p-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-bold text-slate-600">
-            <div>
+            <div className="tabular-nums">
               Menampilkan <span className="font-black text-slate-900 font-mono">{(currentPage - 1) * itemsPerPage + 1}</span> - <span className="font-black text-slate-900 font-mono">{Math.min(currentPage * itemsPerPage, filteredDocs.length)}</span> dari <span className="font-black text-slate-900 font-mono">{filteredDocs.length}</span> surat masuk
             </div>
 
@@ -436,21 +447,23 @@ export default function DaftarArsipMasukPage() {
                 type="button"
                 onClick={() => setCurrentPage(p => Math.max(p - 1, 1))}
                 disabled={currentPage === 1}
-                className="p-2 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 shadow-sm"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 shadow-xs"
                 title="Halaman Sebelumnya"
+                aria-label="Halaman Sebelumnya"
               >
                 <ChevronLeft size={16} />
               </button>
 
-              <div className="flex items-center gap-1 px-2 font-mono">
+              <div className="flex items-center gap-1 px-2 font-mono tabular-nums">
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
                   <button
                     key={page}
                     type="button"
                     onClick={() => setCurrentPage(page)}
-                    className={`w-7 h-7 rounded-lg text-xs font-black transition-colors ${
+                    aria-label={`Halaman ${page}`}
+                    className={`min-w-[36px] min-h-[36px] rounded-lg text-xs font-black transition-colors ${
                       currentPage === page 
-                        ? 'bg-blue-600 text-white shadow-sm' 
+                        ? 'bg-sky-600 text-white shadow-xs' 
                         : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
                     }`}
                   >
@@ -463,8 +476,9 @@ export default function DaftarArsipMasukPage() {
                 type="button"
                 onClick={() => setCurrentPage(p => Math.min(p + 1, totalPages))}
                 disabled={currentPage >= totalPages}
-                className="p-2 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 shadow-sm"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 shadow-xs"
                 title="Halaman Selanjutnya"
+                aria-label="Halaman Selanjutnya"
               >
                 <ChevronRight size={16} />
               </button>
@@ -474,13 +488,19 @@ export default function DaftarArsipMasukPage() {
       </div>
 
       {isImportModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs" onClick={() => setIsImportModalOpen(false)}>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="import-masuk-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
+          onClick={() => setIsImportModalOpen(false)}
+        >
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md border border-slate-200 overflow-hidden" onClick={(e) => e.stopPropagation()}>
             <div className="px-5 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-              <h3 className="font-black text-slate-900 text-sm uppercase tracking-wide flex items-center gap-2">
+              <h3 id="import-masuk-title" className="font-black text-slate-900 text-sm uppercase tracking-wide flex items-center gap-2">
                 <FileSpreadsheet size={16} className="text-amber-600" /> Impor Arsip Surat Masuk
               </h3>
-              <button type="button" onClick={() => setIsImportModalOpen(false)} className="w-8 h-8 rounded-lg bg-slate-200 hover:bg-slate-300 flex items-center justify-center text-slate-600">
+              <button type="button" onClick={() => setIsImportModalOpen(false)} aria-label="Tutup modal impor" className="w-9 h-9 rounded-lg bg-slate-200 hover:bg-slate-300 flex items-center justify-center text-slate-600">
                 <X size={16} />
               </button>
             </div>
@@ -495,10 +515,10 @@ export default function DaftarArsipMasukPage() {
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => setIsImportModalOpen(false)} className="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 uppercase">
+                <button type="button" onClick={() => setIsImportModalOpen(false)} className="px-4 min-h-[42px] rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 uppercase">
                   Batal
                 </button>
-                <button type="submit" disabled={isImporting || !importFile} className="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-black uppercase disabled:opacity-50">
+                <button type="submit" disabled={isImporting || !importFile} className="px-5 min-h-[42px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black uppercase disabled:opacity-50">
                   {isImporting ? 'Mengimpor...' : 'Mulai Impor'}
                 </button>
               </div>

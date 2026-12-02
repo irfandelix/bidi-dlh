@@ -342,8 +342,8 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
 
       {/* Header NeoBrutalism */}
       <div className="flex items-center gap-4 bg-surface p-6 rounded-3xl border border-outline-variant shadow-sm hover:shadow-md transition-shadow">
-        <div className="w-14 h-14 rounded-xl bg-indigo-400 border border-outline-variant flex items-center justify-center shadow-sm hover:shadow-md transition-shadow">
-          <Users size={28} className="text-on-surface" />
+        <div className="w-14 h-14 rounded-xl bg-emerald-600 text-white border border-emerald-700 flex items-center justify-center shadow-sm hover:shadow-md transition-shadow">
+          <Users size={28} />
         </div>
         <div>
           <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-on-surface uppercase">Input Pemeriksaan Substansi</h2>
@@ -356,7 +356,7 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
           doc={doc}
           stageLabel="No. BA Pemeriksaan Substansi"
           stageNumber={doc.nomor_ba_pemeriksaan}
-          stageBadgeClass="bg-indigo-300 text-on-surface border-outline-variant"
+          stageBadgeClass="bg-emerald-100 text-emerald-900 border-emerald-300"
           onCopy={handleCopyNomor}
           copied={copiedNomor}
         />
@@ -367,7 +367,7 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
               type="checkbox" 
               checked={includeUndangan}
               onChange={(e) => setIncludeUndangan(e.target.checked)}
-              className={`w-5 h-5 border rounded focus:ring-indigo-500 cursor-pointer shadow-sm ${hasUndangan ? 'text-emerald-600 border-emerald-500 bg-emerald-100' : 'text-indigo-500 border-outline-variant bg-surface'}`} 
+              className={`w-5 h-5 border rounded focus:ring-emerald-500 cursor-pointer shadow-sm ${hasUndangan ? 'text-emerald-600 border-emerald-500 bg-emerald-100' : 'text-emerald-600 border-outline-variant bg-surface'}`} 
             />
             <span className={`font-bold uppercase tracking-wide ${hasUndangan ? 'text-emerald-800' : 'text-on-surface'}`}>UNDANGAN PEMERIKSAAN {hasUndangan && <CheckCircle2 className="inline ml-2 text-emerald-600" size={18} />}</span>
           </label>
@@ -421,7 +421,7 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
                   type="button" 
                   onClick={handleSimpanUndangan}
                   disabled={isUploadingUndangan || !nomorUndangan || (!undanganFile && !arsipFisik?.urlUndanganSidang)}
-                  className="px-6 py-2 bg-indigo-500 text-white font-bold rounded-lg hover:bg-indigo-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shrink-0 flex items-center justify-center min-w-[120px]"
+                  className="px-6 py-2.5 min-h-[42px] bg-emerald-600 text-white font-bold rounded-lg hover:bg-emerald-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shrink-0 flex items-center justify-center min-w-[120px]"
                 >
                   {isUploadingUndangan ? <LottieLoader size={20} /> : 'Simpan'}
                 </button>
@@ -434,25 +434,25 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
         {(() => {
           const url = parseJsonObject(doc?.arsip_fisik)?.urlBaSidang;
           return (
-            <div className="mb-8 p-5 rounded-2xl border border-indigo-200 bg-indigo-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="mb-8 p-5 rounded-2xl border border-emerald-200 bg-emerald-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1">
-                <h3 className="text-sm font-bold text-indigo-900 uppercase flex items-center gap-2">
+                <h3 className="text-sm font-bold text-emerald-900 uppercase flex items-center gap-2">
                   <ClipboardCheck size={18} /> Berkas Digital BA Sidang / Pemeriksaan
                 </h3>
-                <p className="text-xs font-semibold text-indigo-800/80">
+                <p className="text-xs font-semibold text-emerald-800/80">
                   {url ? 'Berita Acara Sidang Ter-Tanda Tangan sudah terunggah di Arsip Perizinan.' : 'Belum ada Berita Acara Sidang Ter-Tanda Tangan yang diunggah.'}
                 </p>
               </div>
               <div className="flex items-center gap-2 flex-wrap">
                 {url && (
-                  <a href={url} target="_blank" rel="noreferrer" className="px-3.5 py-2 bg-white hover:bg-indigo-100 text-indigo-900 text-xs font-bold rounded-xl border border-indigo-300 flex items-center gap-1.5 uppercase">
+                  <a href={url} target="_blank" rel="noreferrer" className="px-3.5 py-2 bg-white hover:bg-emerald-100 text-emerald-900 text-xs font-bold rounded-xl border border-emerald-300 flex items-center gap-1.5 uppercase">
                     <ExternalLink size={14} /> Lihat Arsip
                   </a>
                 )}
                 <button
                   type="button"
                   onClick={() => { setFileBaSidang(null); setIsBaUploadModalOpen(true); }}
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs uppercase flex items-center gap-1.5 shadow-sm"
+                  className="px-4 py-2 min-h-[42px] bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs uppercase flex items-center gap-1.5 shadow-sm"
                 >
                   <Upload size={14} /> {url ? 'Ganti BA Sidang' : 'Upload BA Sidang'}
                 </button>
@@ -467,42 +467,42 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
           onClose={() => setIsBaUploadModalOpen(false)}
           onSubmit={handleSimpanBaSidang}
           uploading={isUploadingBaSidang}
-          accentClass="bg-indigo-600 hover:bg-indigo-700"
+          accentClass="bg-emerald-600 hover:bg-emerald-700"
         >
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase mb-2">Berita Acara Sidang / Pemeriksaan Ter-Tanda Tangan (PDF)</label>
-            <input type="file" accept=".pdf" onChange={(e) => setFileBaSidang(e.target.files?.[0] || null)} className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-indigo-300 file:bg-indigo-50 file:text-indigo-900 file:font-bold hover:file:bg-indigo-100 cursor-pointer" />
+            <input type="file" accept=".pdf" onChange={(e) => setFileBaSidang(e.target.files?.[0] || null)} className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-emerald-300 file:bg-emerald-50 file:text-emerald-900 file:font-bold hover:file:bg-emerald-100 cursor-pointer" />
           </div>
         </PerizinanUploadModal>
 
         <form onSubmit={handleSubmit} className="space-y-8">
           {/* Langkah 1: Tanggal -> Langkah 2: Simpan Tanggal & Generate Nomor */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-5 rounded-2xl border border-indigo-200 bg-indigo-50/70 shadow-sm">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-5 rounded-2xl border border-emerald-200 bg-emerald-50/70 shadow-sm">
             <div>
-              <label className="block text-sm font-bold text-indigo-950 mb-2 uppercase">
+              <label className="block text-sm font-bold text-emerald-950 mb-2 uppercase">
                 Tanggal BA Pemeriksaan <span className="text-error">*</span>
               </label>
               <input type="date" name="tanggal_pemeriksaan" required defaultValue={doc.tanggal_pemeriksaan || new Date().toISOString().split('T')[0]}
-                className="w-full bg-white border border-indigo-300 text-on-surface font-bold text-sm rounded-xl px-4 py-3 focus:bg-surface focus:shadow-sm transition-all outline-none cursor-pointer" />
-              <p className="text-[11px] text-indigo-900 mt-1.5 font-bold">
+                className="w-full bg-white border border-emerald-300 text-on-surface font-bold text-sm rounded-xl px-4 py-3 focus:bg-surface focus:shadow-sm transition-all outline-none cursor-pointer" />
+              <p className="text-xs text-emerald-900 mt-1.5 font-bold">
                 * Tentukan tanggal terlebih dahulu, lalu klik tombol di samping untuk menyimpan tanggal & menerbitkan nomor.
               </p>
             </div>
 
             <div>
-              <label className="block text-sm font-bold text-indigo-950 mb-2 uppercase">
+              <label className="block text-sm font-bold text-emerald-950 mb-2 uppercase">
                 Nomor BA Pemeriksaan Substansi
               </label>
               {doc.nomor_ba_pemeriksaan ? (
                 <div className="space-y-2.5">
-                  <div className="w-full bg-white border border-indigo-300 text-indigo-950 font-bold text-sm rounded-xl px-4 py-3 shadow-sm font-mono break-all">
+                  <div className="w-full bg-white border border-emerald-300 text-emerald-950 font-bold text-sm rounded-xl px-4 py-3 shadow-sm font-mono break-all">
                     {doc.nomor_ba_pemeriksaan}
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={handleCopyNomor}
-                      className="flex-1 sm:flex-none px-4 py-2.5 bg-white hover:bg-indigo-100 text-indigo-900 border border-indigo-300 font-bold rounded-xl shadow-sm transition-colors text-xs uppercase flex items-center justify-center gap-1.5"
+                      className="flex-1 sm:flex-none px-4 py-2.5 bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold rounded-xl shadow-sm transition-colors text-xs uppercase flex items-center justify-center gap-1.5"
                       title="Salin Nomor"
                     >
                       {copiedNomor ? <Check size={15} className="text-emerald-600" /> : <Copy size={15} />}
@@ -512,14 +512,14 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
                       type="button"
                       onClick={handleSimpanTanggalDanGenerateNomor}
                       disabled={isGeneratingNomor}
-                      className="flex-1 sm:flex-none px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-sm transition-colors text-xs uppercase flex items-center justify-center gap-1.5 disabled:opacity-50"
+                      className="flex-1 sm:flex-none px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-sm transition-colors text-xs uppercase flex items-center justify-center gap-1.5 disabled:opacity-50"
                       title="Simpan perubahan tanggal & perbarui nomor"
                     >
                       <RefreshCw size={15} className={isGeneratingNomor ? 'animate-spin' : ''} />
                       <span>{isGeneratingNomor ? 'Proses...' : 'Update Tanggal'}</span>
                     </button>
                   </div>
-                  <p className="text-[11px] text-emerald-800 font-bold">
+                  <p className="text-xs text-emerald-800 font-bold">
                     ✅ {doc.tanggal_pemeriksaan ? `Tanggal (${doc.tanggal_pemeriksaan}) & Nomor sudah tersimpan.` : 'Nomor sudah tersimpan.'}
                   </p>
                   <button
@@ -537,7 +537,7 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
                   type="button"
                   onClick={handleSimpanTanggalDanGenerateNomor}
                   disabled={isGeneratingNomor}
-                  className="w-full px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-sm transition-colors text-sm uppercase flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="w-full px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-sm transition-colors text-sm uppercase flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   <Zap size={16} />
                   {isGeneratingNomor ? 'Menyimpan & Generate...' : 'Simpan Tanggal & Generate Nomor'}
@@ -551,20 +551,20 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
               <label className="block text-sm font-bold text-on-surface mb-2 uppercase">Nama PT / Instansi</label>
               <input type="text" name="nama_perusahaan" defaultValue={ekstraData?.nama_perusahaan || ''} placeholder="Contoh: PT Kasoma Properti Indonesia"
                 className="w-full bg-white border border-outline-variant text-on-surface font-bold text-sm rounded-xl px-4 py-3 focus:bg-surface focus:shadow-sm hover:shadow-md transition-shadow transition-all outline-none" />
-              <p className="text-[10px] text-on-surface-variant mt-1 uppercase font-bold">* Bedakan dengan nama pemrakarsa (nama orang) saat awal pendaftaran</p>
+              <p className="text-xs text-on-surface-variant mt-1 uppercase font-bold">* Bedakan dengan nama pemrakarsa (nama orang) saat awal pendaftaran</p>
             </div>
 
             <div>
               <label className="block text-sm font-bold text-on-surface mb-2 uppercase">Tambahan Baris Tanda Tangan Kosong</label>
               <input type="number" name="tambahan_kolom_kosong" min="0" max="10" defaultValue={ekstraData?.tambahan_kolom_kosong || '0'}
                 className="w-full bg-white border border-outline-variant text-on-surface font-bold text-sm rounded-xl px-4 py-3 focus:bg-surface focus:shadow-sm hover:shadow-md transition-shadow transition-all outline-none" />
-              <p className="text-[10px] text-on-surface-variant mt-1 uppercase font-bold">* Isi angka (misal: 2) jika butuh baris ekstra untuk ditandatangani manual.</p>
+              <p className="text-xs text-on-surface-variant mt-1 uppercase font-bold">* Isi angka (misal: 2) jika butuh baris ekstra untuk ditandatangani manual.</p>
             </div>
           </div>
 
           <div className="pt-8 border-t border-outline-variant mt-8">
-            <label className="block text-sm font-bold text-on-surface mb-4 uppercase bg-indigo-200 inline-block px-4 py-2 rounded-lg border border-outline-variant shadow-sm hover:shadow-md transition-shadow flex items-center gap-2">
-              <ClipboardCheck size={18} className="text-on-surface" /> Pilih Anggota Tim Pemeriksa
+            <label className="block text-sm font-bold text-emerald-900 mb-4 uppercase bg-emerald-100 inline-block px-4 py-2 rounded-lg border border-emerald-200 shadow-sm flex items-center gap-2">
+              <ClipboardCheck size={18} className="text-emerald-700" /> Pilih Anggota Tim Pemeriksa
             </label>
             <div className="bg-surface border border-outline-variant rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
               <div className="max-h-[300px] overflow-y-auto">
@@ -586,14 +586,14 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
                         }
                       } catch(e) {}
                       return (
-                        <tr key={pegawai.id} className="hover:bg-primary-container transition-colors">
+                        <tr key={pegawai.id} className="hover:bg-emerald-50/50 transition-colors">
                           <td className="w-4 p-4 text-center border-r border-outline-variant">
                             <input type="checkbox" name="penandatangan[]" value={pegawai.id} defaultChecked={isChecked}
-                                   className="w-5 h-5 text-indigo-500 bg-surface border border-outline-variant rounded focus:ring-indigo-500 cursor-pointer shadow-sm hover:shadow-md transition-shadow" />
+                                   className="w-5 h-5 text-emerald-600 bg-surface border border-outline-variant rounded focus:ring-emerald-500 cursor-pointer shadow-sm" />
                           </td>
                           <td className="px-4 py-3 font-bold text-on-surface border-r border-outline-variant">{pegawai.nama}</td>
                           <td className="px-4 py-3">
-                            <span className="inline-flex items-center px-2.5 py-1 rounded bg-surface-container text-on-surface border border-outline-variant shadow-sm hover:shadow-md transition-shadow text-xs font-bold uppercase tracking-wide">
+                            <span className="inline-flex items-center px-2.5 py-1 rounded bg-surface-container text-on-surface border border-outline-variant shadow-sm text-xs font-bold uppercase tracking-wide">
                               {pegawai.jabatan_dinas || pegawai.kategori || '-'}
                             </span>
                           </td>
@@ -604,13 +604,13 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
                 </table>
               </div>
             </div>
-            <p className="text-[11px] text-on-surface-variant mt-3 font-bold uppercase">* Kepala Bidang akan otomatis menjadi Penandatangan Utama (Kiri Bawah).</p>
+            <p className="text-xs text-on-surface-variant mt-3 font-bold uppercase">* Kepala Bidang akan otomatis menjadi Penandatangan Utama (Kiri Bawah).</p>
           </div>
 
           <div className="flex flex-col sm:flex-row justify-between items-center gap-4 pt-8 border-t border-outline-variant mt-8">
             <Link
               href={`/perizinan/pengembalian/${doc.id}`}
-              className="w-full sm:w-auto px-6 py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl border border-indigo-700 shadow-sm hover:-translate-y-1 transition-all flex items-center justify-center gap-2 tracking-wider uppercase text-sm"
+              className="w-full sm:w-auto px-6 py-4 min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl border border-emerald-700 shadow-sm hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 tracking-wider uppercase text-sm"
             >
               Lanjut ke Tahap 5: Penyerahan BA <ArrowRight size={18} />
             </Link>

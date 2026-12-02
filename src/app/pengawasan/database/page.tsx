@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { 
   Database, Inbox, ArrowLeft, Archive, Factory, Building2, 
   Home, ShoppingCart, ChevronLeft, ChevronRight, Layers, Search, 
-  ChevronDown, ChevronUp, Zap, Sparkles, Utensils, FileSpreadsheet
+  ChevronDown, ChevronUp, Zap, Utensils, FileSpreadsheet
 } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
 import PengawasanSubNav from '@/components/PengawasanSubNav';
@@ -347,12 +347,13 @@ export default function DatabaseGabungan() {
         {/* HEADER CARD - SAMA DENGAN DASHBOARD PENGAWASAN */}
         <div className="bg-white border border-slate-200 rounded-[2rem] p-6 md:p-8 shadow-lg relative overflow-hidden">
           {/* Decorative Circle */}
-          <div className="absolute -top-10 -right-10 w-40 h-40 bg-indigo-50 rounded-full border border-slate-200 opacity-50"></div>
+          <div className="absolute -top-10 -right-10 w-40 h-40 bg-sky-50 rounded-full border border-slate-200 opacity-50"></div>
           
           <div className="flex flex-col md:flex-row gap-5 items-start relative z-10">
             <Link 
               href="/pengawasan" 
-              className="w-16 h-16 shrink-0 bg-indigo-500 text-white rounded-2xl border border-slate-200 flex items-center justify-center shadow-md hover:bg-indigo-600 hover:-translate-y-1 hover:shadow-md transition-all"
+              aria-label="Kembali ke Dashboard Pengawasan"
+              className="w-16 h-16 shrink-0 bg-sky-600 text-white rounded-2xl border border-slate-200 flex items-center justify-center shadow-md hover:bg-sky-700 hover:-translate-y-1 hover:shadow-md transition-all"
               title="Kembali ke Dashboard Pengawasan"
             >
               <ArrowLeft size={32} />
@@ -367,7 +368,7 @@ export default function DatabaseGabungan() {
               <p className="text-sm font-bold text-slate-600 mt-2 tracking-wide">Daftar objek pengawasan yang bersumber dari riwayat data Perizinan.</p>
               
               <div className="flex flex-wrap gap-3 mt-6">
-                <div className="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-50 text-slate-900 font-black text-sm uppercase tracking-widest border-[3px] border-slate-200 rounded-xl shadow-md">
+                <div className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] bg-emerald-50 text-slate-900 font-black text-sm uppercase tracking-widest border-[3px] border-slate-200 rounded-xl shadow-md tabular-nums">
                   <Zap size={18} className="text-emerald-500" /> Total {loading ? '...' : `${processedData.length} Lokasi`}
                   {groupByFacility && filteredData.length !== processedData.length && (
                     <span className="text-slate-600 font-bold ml-1 text-xs">
@@ -379,7 +380,7 @@ export default function DatabaseGabungan() {
                 <button
                   type="button"
                   onClick={() => setGroupByFacility(prev => !prev)}
-                  className={`inline-flex items-center gap-2 px-5 py-2.5 font-black text-sm uppercase tracking-widest border-[3px] rounded-xl shadow-md hover:-translate-y-0.5 hover:shadow-md transition-all ${
+                  className={`inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] font-black text-sm uppercase tracking-widest border-[3px] rounded-xl shadow-md hover:-translate-y-0.5 hover:shadow-md transition-all ${
                     groupByFacility 
                       ? 'bg-teal-50 text-teal-800 border-teal-300' 
                       : 'bg-white text-slate-700 border-slate-200'
@@ -393,7 +394,7 @@ export default function DatabaseGabungan() {
                 <button
                   type="button"
                   onClick={handleExportExcel}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm uppercase tracking-widest rounded-xl shadow-md hover:-translate-y-0.5 hover:shadow-md transition-all"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm uppercase tracking-widest rounded-xl shadow-md hover:-translate-y-0.5 hover:shadow-md transition-all"
                   title="Unduh rekapitulasi data pengawasan ke format Excel (.xlsx)"
                 >
                   <FileSpreadsheet size={18} />
@@ -436,18 +437,20 @@ export default function DatabaseGabungan() {
                 placeholder="Cari kegiatan atau pemrakarsa..."
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-11 pr-4 py-2.5 text-xs font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                className="w-full min-h-[42px] bg-slate-50 border border-slate-200 rounded-xl pl-11 pr-4 py-2.5 text-xs font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition-all"
               />
             </div>
             
             {/* Pagination Controls */}
             {!loading && processedData.length > 0 && (
               <div className="flex items-center gap-4">
-                <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">
+                <span className="text-xs font-bold text-slate-600 uppercase tracking-wider tabular-nums">
                   Halaman {currentPage} dari {totalPages}
                 </span>
                 <div className="flex gap-2">
                   <button 
+                    type="button"
+                    aria-label="Halaman sebelumnya"
                     onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
                     disabled={currentPage === 1}
                     className="w-10 h-10 flex items-center justify-center bg-white border border-slate-200 rounded-xl text-slate-700 shadow-sm hover:bg-slate-50 hover:shadow-md transition-all disabled:opacity-40"
@@ -455,6 +458,8 @@ export default function DatabaseGabungan() {
                     <ChevronLeft size={18} strokeWidth={2.5} />
                   </button>
                   <button 
+                    type="button"
+                    aria-label="Halaman berikutnya"
                     onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
                     disabled={currentPage === totalPages}
                     className="w-10 h-10 flex items-center justify-center bg-white border border-slate-200 rounded-xl text-slate-700 shadow-sm hover:bg-slate-50 hover:shadow-md transition-all disabled:opacity-40"
@@ -516,41 +521,41 @@ export default function DatabaseGabungan() {
                             }
                           }}
                         >
-                          <td className="py-4 px-5 text-center font-bold text-slate-400 text-xs">
+                          <td className="py-4 px-5 text-center font-bold text-slate-400 text-xs tabular-nums">
                             {(currentPage - 1) * itemsPerPage + index + 1}
                           </td>
                           <td className="py-4 px-5 whitespace-normal break-words min-w-[260px]">
                             <div className="space-y-1.5">
-                              <span className="font-black text-slate-900 text-sm block leading-snug uppercase">
+                              <span className="font-black text-slate-900 text-sm block leading-snug">
                                 {item.nama_kegiatan}
                               </span>
                               
                               {/* Badges for permits */}
                               {hasMultiplePermits ? (
                                 <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                                  <span className="text-[11px] font-black px-3 py-1 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 uppercase inline-flex items-center gap-1.5 shadow-sm">
+                                  <span className="text-xs font-black px-3 py-1 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 uppercase inline-flex items-center gap-1.5 shadow-sm tabular-nums">
                                     📁 {item.permits.length} Izin Terdaftar
                                     {isExpanded ? <ChevronUp size={13} strokeWidth={2.5} /> : <ChevronDown size={13} strokeWidth={2.5} />}
                                   </span>
                                   {item.permits.slice(0, 3).map((p: any) => (
-                                    <span key={p.id} className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 uppercase">
+                                    <span key={p.id} className="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 uppercase tabular-nums">
                                       {p.jenis_dokumen || 'Dokumen'} {p.tahun ? `(${p.tahun})` : ''}
                                     </span>
                                   ))}
                                   {item.permits.length > 3 && (
-                                    <span className="text-[10px] font-bold text-slate-400 uppercase">
+                                    <span className="text-xs font-bold text-slate-500 uppercase tabular-nums">
                                       +{item.permits.length - 3} lainnya
                                     </span>
                                   )}
                                 </div>
                               ) : (
-                                <span className="text-xs text-slate-500 font-bold uppercase block">
+                                <span className="text-xs text-slate-500 font-bold uppercase block tabular-nums">
                                   {item.permits[0]?.jenis_dokumen || 'Dokumen'} {item.permits[0]?.tahun ? `• Tahun ${item.permits[0].tahun}` : ''}
                                 </span>
                               )}
                             </div>
                           </td>
-                          <td className="py-4 px-5 text-xs font-bold text-slate-700 uppercase whitespace-normal break-words min-w-[160px]">
+                          <td className="py-4 px-5 text-xs font-bold text-slate-700 whitespace-normal break-words min-w-[160px]">
                             {item.nama_pemrakarsa}
                           </td>
                           <td className="py-4 px-5 text-center whitespace-nowrap" onClick={e => e.stopPropagation()}>
@@ -561,9 +566,9 @@ export default function DatabaseGabungan() {
                                   e.stopPropagation();
                                   toggleExpandRow(item.key);
                                 }}
-                                className={`inline-flex items-center justify-center gap-2 w-44 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest border transition-all shadow-md hover:-translate-y-0.5 hover:shadow-lg ${
+                                className={`inline-flex items-center justify-center gap-2 w-44 py-2.5 min-h-[42px] rounded-xl text-xs font-black uppercase tracking-widest border transition-all shadow-md hover:-translate-y-0.5 hover:shadow-lg tabular-nums ${
                                   isExpanded
-                                    ? 'bg-indigo-600 text-white border-indigo-600'
+                                    ? 'bg-sky-600 text-white border-sky-600'
                                     : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200'
                                 }`}
                               >
@@ -574,7 +579,7 @@ export default function DatabaseGabungan() {
                             ) : (
                               <Link
                                 href={`/pengawasan/database/arsip/${item.permits[0]?.id}`}
-                                className="inline-flex items-center justify-center gap-2 w-44 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-black uppercase tracking-widest shadow-md hover:-translate-y-0.5 hover:shadow-lg transition-all"
+                                className="inline-flex items-center justify-center gap-2 w-44 py-2.5 min-h-[42px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-black uppercase tracking-widest shadow-md hover:-translate-y-0.5 hover:shadow-lg transition-all"
                               >
                                 <Archive size={16} strokeWidth={2.5} className="shrink-0" />
                                 <span>Arsip Izin</span>
@@ -589,11 +594,11 @@ export default function DatabaseGabungan() {
                             <td colSpan={4} className="p-4 pl-8 md:pl-16">
                               <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-md space-y-4">
                                 <div className="flex items-center justify-between border-b border-slate-100 pb-3 flex-wrap gap-2">
-                                  <span className="text-xs font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
+                                  <span className="text-xs font-black text-slate-900 uppercase tracking-widest flex items-center gap-2 tabular-nums">
                                     <Archive size={16} strokeWidth={2.5} className="text-teal-600" />
                                     Daftar Berkas Izin Terdaftar ({item.permits.length} Dokumen)
                                   </span>
-                                  <span className="text-xs font-bold text-slate-500 uppercase">
+                                  <span className="text-xs font-bold text-slate-500">
                                     Pilih arsip izin yang ingin dilihat
                                   </span>
                                 </div>
@@ -605,7 +610,7 @@ export default function DatabaseGabungan() {
                                       className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-teal-50/30 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm"
                                     >
                                       <div className="flex items-start gap-3">
-                                        <span className="w-8 h-8 rounded-xl bg-teal-100 text-teal-800 border border-teal-200 font-black text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                                        <span className="w-8 h-8 rounded-xl bg-teal-100 text-teal-800 border border-teal-200 font-black text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-sm tabular-nums">
                                           {pIdx + 1}
                                         </span>
                                         <div>
@@ -613,18 +618,18 @@ export default function DatabaseGabungan() {
                                             <span className="text-sm font-black text-slate-900 uppercase">
                                               {p.jenis_dokumen || 'Dokumen Lingkungan'}
                                             </span>
-                                            <span className="text-[10px] font-black px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 uppercase">
+                                            <span className="text-xs font-black px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 uppercase tabular-nums">
                                               Tahun {p.tahun || '—'}
                                             </span>
-                                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 uppercase">
+                                            <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 uppercase tabular-nums">
                                               #{String(p.no_urut || p.id).padStart(3, '0')}
                                             </span>
                                           </div>
-                                          <p className="text-xs font-bold text-slate-600 uppercase">
+                                          <p className="text-xs font-bold text-slate-600">
                                             Status: <span className="text-slate-900 font-black">{p.status_tahapan || 'Dalam Proses'}</span>
                                             {p.nomor_checklist ? ` • No. Reg: ${p.nomor_checklist}` : ''}
                                           </p>
-                                          <p className="text-[11px] font-bold text-slate-500 uppercase mt-0.5 line-clamp-1">
+                                          <p className="text-xs font-bold text-slate-500 mt-0.5 line-clamp-1">
                                             Kegiatan: {p.nama_kegiatan}
                                           </p>
                                         </div>
@@ -632,7 +637,7 @@ export default function DatabaseGabungan() {
 
                                       <Link
                                         href={`/pengawasan/database/arsip/${p.id}`}
-                                        className="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-500 hover:bg-indigo-600 text-white font-black text-xs uppercase tracking-wider rounded-xl border border-slate-200 shadow-md hover:-translate-y-0.5 hover:shadow-lg transition-all shrink-0 self-start sm:self-center"
+                                        className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[42px] bg-sky-600 hover:bg-sky-700 text-white font-black text-xs uppercase tracking-wider rounded-xl border border-slate-200 shadow-md hover:-translate-y-0.5 hover:shadow-lg transition-all shrink-0 self-start sm:self-center"
                                       >
                                         <Archive size={14} strokeWidth={2.5} />
                                         <span>Buka Arsip ↗</span>

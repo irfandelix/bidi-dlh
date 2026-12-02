@@ -119,7 +119,7 @@ function TokenForm() {
         <h2 className="text-xl md:text-2xl font-black text-slate-900 tracking-tight uppercase">
           {isMulti ? 'Rombongan Pengawasan' : 'Verifikasi Token'}
         </h2>
-        <p className="text-[11px] md:text-xs font-bold text-slate-500 mt-1 px-1 leading-relaxed">
+        <p className="text-xs font-bold text-slate-500 mt-1 px-1 leading-relaxed">
           {isMulti
             ? `Token ini memuat ${agendas.length} titik lokasi pengawasan lapangan.`
             : 'Masukkan kode unik agenda untuk membuka formulir BAP inspeksi lapangan.'}
@@ -145,7 +145,7 @@ function TokenForm() {
               <button
                 type="button"
                 onClick={() => copyTokenToClipboard(agendas[0]?.token)}
-                className="text-[11px] font-bold text-slate-300 hover:text-white flex items-center gap-1 transition-colors"
+                className="text-xs font-bold text-slate-300 hover:text-white flex items-center gap-1 transition-colors min-h-[36px] px-2 rounded-lg"
               >
                 {copiedToken ? <Check size={13} className="text-emerald-400" /> : <ClipboardPaste size={13} />}
                 <span>{copiedToken ? 'Tersalin' : 'Salin Token'}</span>
@@ -154,15 +154,15 @@ function TokenForm() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               <div className="flex items-center gap-1.5 text-slate-300">
-                <Calendar size={13} className="text-indigo-400 shrink-0" />
-                <span className="font-bold text-white">
+                <Calendar size={13} className="text-sky-400 shrink-0" />
+                <span className="font-bold text-white tabular-nums">
                   {new Date(agendas[0]?.tanggal_kunjungan).toLocaleDateString('id-ID', { dateStyle: 'long' })}
                 </span>
               </div>
               {agendas[0]?.nomor_nota_dinas && (
                 <div className="flex items-center gap-1.5 text-slate-300 truncate">
                   <FileText size={13} className="text-amber-400 shrink-0" />
-                  <span className="text-[11px] font-bold text-slate-300 truncate font-mono">
+                  <span className="text-xs font-bold text-slate-300 truncate font-mono">
                     {agendas[0]?.nomor_nota_dinas}
                   </span>
                 </div>
@@ -172,7 +172,7 @@ function TokenForm() {
             {agendas[0]?.tim_tugas && (
               <div className="flex items-start gap-1.5 text-slate-300 border-t border-slate-800/80 pt-2">
                 <Users size={13} className="text-teal-400 shrink-0 mt-0.5" />
-                <p className="text-[11px] text-slate-300 leading-snug">
+                <p className="text-xs text-slate-300 leading-snug">
                   <span className="font-bold text-white">Tim Pengawas: </span>
                   {agendas[0]?.tim_tugas.replace(/\|/g, ', ')}
                 </p>
@@ -182,7 +182,7 @@ function TokenForm() {
 
           {/* List Kartu Tiap Lokasi Kunjungan */}
           <div className="space-y-3">
-            <p className="text-[11px] font-black uppercase tracking-wider text-slate-600 px-1">
+            <p className="text-xs font-black uppercase tracking-wider text-slate-600 px-1">
               Pilih Lokasi Usaha yang Diinspeksi:
             </p>
 
@@ -196,15 +196,15 @@ function TokenForm() {
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="w-6 h-6 rounded-lg bg-slate-900 text-white font-black text-xs flex items-center justify-center shrink-0">
+                        <span className="w-6 h-6 rounded-lg bg-slate-900 text-white font-black text-xs flex items-center justify-center shrink-0 tabular-nums">
                           {idx + 1}
                         </span>
-                        <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-200">
+                        <span className="text-xs font-black uppercase px-2 py-0.5 rounded bg-sky-100 text-sky-800 border border-sky-200">
                           {loc.kategori || 'Sektor'}
                         </span>
                       </div>
 
-                      <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${
+                      <span className={`text-xs font-black uppercase px-2 py-0.5 rounded-full border ${
                         hasBap 
                           ? 'bg-emerald-100 text-emerald-800 border-emerald-300' 
                           : 'bg-amber-100 text-amber-800 border-amber-300'
@@ -214,7 +214,7 @@ function TokenForm() {
                     </div>
 
                     <div>
-                      <h4 className="font-black text-slate-900 text-sm uppercase leading-tight">
+                      <h4 className="font-black text-slate-900 text-sm leading-tight">
                         {loc.nama_kegiatan}
                       </h4>
                       <p className="text-xs font-bold text-slate-600 mt-0.5">
@@ -223,7 +223,7 @@ function TokenForm() {
                     </div>
 
                     {loc.alamat_lokasi && (
-                      <div className="flex items-start gap-1 text-[11px] font-medium text-slate-500">
+                      <div className="flex items-start gap-1 text-xs font-medium text-slate-500">
                         <MapPin size={12} className="text-rose-500 shrink-0 mt-0.5" />
                         <span className="line-clamp-1">{loc.alamat_lokasi}</span>
                       </div>
@@ -233,7 +233,7 @@ function TokenForm() {
                       <button
                         type="button"
                         onClick={() => router.push(`/pengawasan/ba/isi/${loc.id}`)}
-                        className={`w-full py-2.5 rounded-xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all ${
+                        className={`w-full py-2.5 min-h-[42px] rounded-xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all ${
                           hasBap
                             ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
                             : 'bg-slate-900 hover:bg-slate-800 text-white'
@@ -254,7 +254,7 @@ function TokenForm() {
             <button
               type="button"
               onClick={() => { setAgendas([]); setToken(''); }}
-              className="text-xs font-bold text-slate-500 hover:text-slate-900 transition-colors uppercase tracking-wider"
+              className="text-xs font-bold text-slate-500 hover:text-slate-900 transition-colors uppercase tracking-wider min-h-[36px] px-3"
             >
               &larr; Masukkan Token Lain
             </button>
@@ -264,7 +264,7 @@ function TokenForm() {
         /* TAMPILAN 2: SINGLE AGENDA PREVIEW (1 LOKASI) */
         <div className="bg-slate-50 border-2 border-emerald-200 rounded-2xl p-4 text-left space-y-3 animate-in zoom-in-95 duration-200 shadow-sm">
           <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1">
+            <span className="text-xs font-black uppercase px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1">
               <CheckCircle2 size={12} /> Agenda Terverifikasi
             </span>
             <span className="font-mono text-xs font-black text-slate-700">
@@ -273,28 +273,28 @@ function TokenForm() {
           </div>
 
           <div className="space-y-1">
-            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
               Objek Pengawasan
             </span>
-            <h4 className="font-black text-xs md:text-sm text-slate-900 uppercase leading-snug">
+            <h4 className="font-black text-xs md:text-sm text-slate-900 leading-snug">
               {singleAgenda.nama_kegiatan}
             </h4>
-            <p className="text-[11px] font-bold text-slate-600 uppercase">
+            <p className="text-xs font-bold text-slate-600">
               Pemrakarsa: {singleAgenda.nama_pemrakarsa || '—'}
             </p>
           </div>
 
           <div className="space-y-1 text-xs text-slate-600 border-t border-slate-200 pt-2">
             <div className="flex items-center gap-1.5">
-              <Calendar size={13} className="text-indigo-600" />
-              <span className="font-bold text-slate-700">
+              <Calendar size={13} className="text-sky-600" />
+              <span className="font-bold text-slate-700 tabular-nums">
                 {new Date(singleAgenda.tanggal_kunjungan).toLocaleDateString('id-ID', { dateStyle: 'long' })}
               </span>
             </div>
             {singleAgenda.alamat_lokasi && (
               <div className="flex items-start gap-1.5">
                 <MapPin size={13} className="text-rose-500 shrink-0 mt-0.5" />
-                <span className="text-[11px] font-medium text-slate-600 line-clamp-1">
+                <span className="text-xs font-medium text-slate-600 line-clamp-1">
                   {singleAgenda.alamat_lokasi}
                 </span>
               </div>
@@ -304,7 +304,7 @@ function TokenForm() {
           <button
             type="button"
             onClick={() => router.push(`/pengawasan/ba/isi/${singleAgenda.id}`)}
-            className="w-full bg-slate-900 hover:bg-slate-800 text-white font-black text-xs uppercase tracking-widest py-3 rounded-xl shadow-md hover:-translate-y-0.5 hover:shadow-lg transition-all flex items-center justify-center gap-2"
+            className="w-full min-h-[44px] bg-slate-900 hover:bg-slate-800 text-white font-black text-xs uppercase tracking-widest py-3 rounded-xl shadow-md hover:-translate-y-0.5 hover:shadow-lg transition-all flex items-center justify-center gap-2"
           >
             <span>Buka Formulir BAP Lapangan</span>
             <ArrowRight size={16} />
@@ -324,7 +324,7 @@ function TokenForm() {
                   setToken(e.target.value.toUpperCase());
                   setError('');
                 }}
-                className="w-full text-center px-4 py-3 md:py-3.5 rounded-xl border-2 border-slate-200 bg-slate-50 font-mono font-black text-lg md:text-xl uppercase tracking-[0.2em] text-slate-900 placeholder:text-slate-300 placeholder:normal-case placeholder:tracking-normal placeholder:font-sans placeholder:text-xs focus:outline-none focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 transition-all shadow-inner"
+                className="w-full text-center px-4 py-3 md:py-3.5 rounded-xl border-2 border-slate-200 bg-slate-50 font-mono font-black text-lg md:text-xl uppercase tracking-[0.2em] text-slate-900 placeholder:text-slate-300 placeholder:normal-case placeholder:tracking-normal placeholder:font-sans placeholder:text-xs focus:outline-none focus:bg-white focus:border-sky-500 focus:ring-4 focus:ring-sky-100 transition-all shadow-inner"
               />
             </div>
 
@@ -332,7 +332,7 @@ function TokenForm() {
             <button
               type="button"
               onClick={handlePasteClipboard}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-800 transition-colors uppercase tracking-wider py-0.5"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-600 hover:text-sky-800 transition-colors uppercase tracking-wider py-1.5 min-h-[36px]"
             >
               <ClipboardPaste size={14} />
               <span>Tempel dari Clipboard</span>
@@ -342,7 +342,7 @@ function TokenForm() {
           <button 
             type="submit" 
             disabled={loading || !token.trim()}
-            className="w-full bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white font-black py-3 md:py-3.5 rounded-xl shadow-md hover:-translate-y-0.5 hover:shadow-lg transition-all flex items-center justify-center gap-2 uppercase tracking-widest text-xs"
+            className="w-full min-h-[44px] bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white font-black py-3 md:py-3.5 rounded-xl shadow-md hover:-translate-y-0.5 hover:shadow-lg transition-all flex items-center justify-center gap-2 uppercase tracking-widest text-xs"
           >
             {loading ? (
               <span className="flex items-center gap-2">
@@ -358,7 +358,7 @@ function TokenForm() {
         </form>
       )}
 
-      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest pt-1">
+      <p className="text-xs font-black text-slate-400 uppercase tracking-widest pt-1">
         Sistem Informasi Pengawasan Lingkungan Hidup DLH
       </p>
     </div>
@@ -372,7 +372,7 @@ export default function VerifikasiToken() {
       <PengawasanSubNav />
 
       {/* Decorative Blur Background Element */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-indigo-50/70 rounded-full blur-3xl pointer-events-none -z-0"></div>
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-sky-50/70 rounded-full blur-3xl pointer-events-none -z-0"></div>
 
       <Suspense fallback={<LottieLoader size={120} text="MEMUAT FORM TOKEN..." />}>
         <TokenForm />

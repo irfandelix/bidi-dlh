@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { 
   CheckCircle2, Clock, FileText, Building2, MapPin, 
   Calendar, ShieldCheck, ArrowRight, Phone, AlertCircle, 
-  Sparkles, ExternalLink, ArrowLeft, RefreshCw, Check
+  Info, ExternalLink, ArrowLeft, RefreshCw, Check
 } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
@@ -162,7 +162,7 @@ export default async function PelacakanArusPerizinanPage({ params }: { params: P
           <div className="absolute -top-12 -right-12 w-36 h-36 bg-emerald-50 rounded-full border border-emerald-100 opacity-60"></div>
           
           <div className="flex items-center justify-center gap-3 mb-2 relative z-10">
-            <span className="text-[11px] font-black px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 uppercase tracking-widest">
+            <span className="text-xs font-black px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 uppercase tracking-widest">
               Layanan Pelacakan Resmi
             </span>
           </div>
@@ -175,7 +175,7 @@ export default async function PelacakanArusPerizinanPage({ params }: { params: P
           </p>
 
           <div className="mt-4 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 text-xs font-mono">
-            <span className="text-[11px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider font-sans">
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider font-sans">
               Nomor Registrasi:
             </span>
             <span className="px-3 py-1.5 bg-slate-100 text-slate-900 rounded-xl border border-slate-200 font-black tracking-wide text-xs sm:text-sm break-all text-center max-w-full shadow-xs">
@@ -190,7 +190,7 @@ export default async function PelacakanArusPerizinanPage({ params }: { params: P
             ? 'bg-emerald-50/80 border-emerald-300 text-emerald-950'
             : isBolaDiPemohon
             ? 'bg-amber-50/80 border-amber-300 text-amber-950'
-            : 'bg-indigo-50/80 border-indigo-300 text-indigo-950'
+            : 'bg-sky-50/80 border-sky-300 text-sky-950'
         }`}>
           <div className="flex items-start gap-4">
             <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-xs border ${
@@ -198,18 +198,18 @@ export default async function PelacakanArusPerizinanPage({ params }: { params: P
                 ? 'bg-emerald-600 text-white border-emerald-700'
                 : isBolaDiPemohon
                 ? 'bg-amber-500 text-white border-amber-600'
-                : 'bg-indigo-600 text-white border-indigo-700'
+                : 'bg-sky-600 text-white border-sky-700'
             }`}>
               {isSelesai ? <CheckCircle2 size={24} /> : isBolaDiPemohon ? <Clock size={24} /> : <RefreshCw size={24} className="animate-spin-slow" />}
             </div>
 
             <div className="flex-1">
-              <span className={`text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full border inline-block mb-1.5 ${
+              <span className={`text-xs font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full border inline-block mb-1.5 ${
                 isSelesai
                   ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
                   : isBolaDiPemohon
                   ? 'bg-amber-100 text-amber-800 border-amber-300'
-                  : 'bg-indigo-100 text-indigo-800 border-indigo-300'
+                  : 'bg-sky-100 text-sky-800 border-sky-300'
               }`}>
                 {isSelesai ? 'Status: Selesai' : isBolaDiPemohon ? 'Posisi: Di Pihak Pemohon' : 'Posisi: Di Tim Teknis DLH'}
               </span>
@@ -244,24 +244,24 @@ export default async function PelacakanArusPerizinanPage({ params }: { params: P
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div>
-              <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Nama Usaha / Kegiatan</p>
+              <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">Nama Usaha / Kegiatan</p>
               <p className="font-black text-slate-900 text-sm mt-0.5">{doc.nama_kegiatan || '-'}</p>
             </div>
 
             <div>
-              <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Penanggung Jawab / Pemrakarsa</p>
+              <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">Penanggung Jawab / Pemrakarsa</p>
               <p className="font-black text-slate-900 text-sm mt-0.5">{doc.nama_pemrakarsa || '-'}</p>
             </div>
 
             <div>
-              <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Jenis Dokumen Lingkungan</p>
+              <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">Jenis Dokumen Lingkungan</p>
               <span className="inline-block mt-1 px-3 py-1 bg-emerald-100 text-emerald-950 font-black rounded-lg border border-emerald-300 text-xs">
                 {doc.jenis_dokumen || 'UKL-UPL'}
               </span>
             </div>
 
             <div>
-              <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Lokasi Kegiatan</p>
+              <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">Lokasi Kegiatan</p>
               <p className="font-bold text-slate-800 mt-0.5 flex items-center gap-1">
                 <MapPin size={13} className="text-slate-600 shrink-0" />
                 <span>{doc.lokasi_kegiatan || '-'}</span>
@@ -269,15 +269,15 @@ export default async function PelacakanArusPerizinanPage({ params }: { params: P
             </div>
 
             <div>
-              <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Tanggal Masuk Dokumen</p>
-              <p className="font-bold text-slate-800 mt-0.5 flex items-center gap-1">
+              <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">Tanggal Masuk Dokumen</p>
+              <p className="font-bold text-slate-800 mt-0.5 flex items-center gap-1 tabular-nums">
                 <Calendar size={13} className="text-slate-600 shrink-0" />
                 <span>{formatDate(doc.tanggal_masuk_dokumen || doc.created_at)}</span>
               </p>
             </div>
 
             <div>
-              <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Nomor Surat Permohonan</p>
+              <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">Nomor Surat Permohonan</p>
               <p className="font-bold text-slate-800 mt-0.5 font-mono">{doc.nomor_surat_permohonan || '-'}</p>
             </div>
           </div>
@@ -292,7 +292,7 @@ export default async function PelacakanArusPerizinanPage({ params }: { params: P
                 Garis Waktu Arus Perizinan
               </h3>
             </div>
-            <span className="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 uppercase tracking-wider">
+            <span className="text-xs font-black px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 uppercase tracking-wider tabular-nums">
               {isSelesai 
                 ? 'Semua Tahap Selesai' 
                 : `${steps.length} Tahapan Selesai Divalidasi`}
@@ -315,7 +315,7 @@ export default async function PelacakanArusPerizinanPage({ params }: { params: P
                         {stItem.title}
                       </h4>
 
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase tracking-wider">
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider">
                         Selesai
                       </span>
                     </div>
@@ -325,7 +325,7 @@ export default async function PelacakanArusPerizinanPage({ params }: { params: P
                     </p>
 
                     {(stItem.tgl || stItem.nomor) && (
-                      <div className="mt-2.5 pt-2 border-t border-slate-200/60 flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-bold text-slate-600">
+                      <div className="mt-2.5 pt-2 border-t border-slate-200/60 flex flex-wrap gap-x-4 gap-y-1 text-xs font-bold text-slate-600 tabular-nums">
                         {stItem.tgl && (
                           <span className="flex items-center gap-1 text-slate-600">
                             <Calendar size={12} className="text-slate-500" />
@@ -347,7 +347,7 @@ export default async function PelacakanArusPerizinanPage({ params }: { params: P
 
           {!isSelesai && (
             <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl flex items-center gap-3 text-xs text-slate-600 font-semibold shadow-2xs">
-              <Sparkles size={16} className="text-emerald-600 shrink-0" />
+              <Info size={16} className="text-emerald-600 shrink-0" />
               <p className="leading-relaxed">
                 Tahapan berikutnya akan otomatis muncul pada linimasa ini setelah selesai diverifikasi dan diterbitkan dokumen resminya oleh Tim Teknis DLH Kabupaten Sragen.
               </p>
@@ -364,7 +364,7 @@ export default async function PelacakanArusPerizinanPage({ params }: { params: P
             <p className="text-xs text-slate-300 mt-1">
               Jika terdapat kendala atau pertanyaan terkait berkas perizinan Anda, silakan hubungi layanan resmi kami.
             </p>
-            <p className="text-[11px] font-bold text-emerald-400 mt-1.5 flex items-center justify-center sm:justify-start gap-1.5">
+            <p className="text-xs font-bold text-emerald-400 mt-1.5 flex items-center justify-center sm:justify-start gap-1.5">
               <span>Hotline WhatsApp Resmi:</span>
               <span className="font-mono tracking-wider font-black text-white">+62 822-5774-0385</span>
             </p>
@@ -387,7 +387,7 @@ export default async function PelacakanArusPerizinanPage({ params }: { params: P
           </a>
         </div>
 
-        <p className="text-center text-[11px] font-bold text-slate-600 uppercase tracking-widest">
+        <p className="text-center text-xs font-bold text-slate-600 uppercase tracking-widest">
           Sistem Informasi BIDI DLH &bull; Pemerintah Kabupaten Sragen
         </p>
       </div>

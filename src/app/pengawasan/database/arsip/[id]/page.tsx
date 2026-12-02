@@ -101,7 +101,7 @@ export default function ArsipIzinDetailPage({ params }: { params: Promise<{ id: 
           </p>
           <Link
             href="/pengawasan/database"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-indigo-500 hover:bg-primary text-on-primary font-bold rounded-xl text-sm uppercase tracking-wider transition-all"
+            className="inline-flex items-center gap-2 px-6 py-3 min-h-[44px] bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl text-sm uppercase tracking-wider transition-all"
           >
             <ArrowLeft size={18} /> Kembali ke Database
           </Link>
@@ -301,9 +301,9 @@ export default function ArsipIzinDetailPage({ params }: { params: Promise<{ id: 
       key: 'berita_acara',
       title: 'Berita Acara (BA) & Uji Kelayakan',
       subtitle: 'BA Uji Administrasi, BA Verlap, BA Sidang Komisi, dan BA Revisi',
-      icon: <FileText size={22} className="text-indigo-600" />,
+      icon: <FileText size={22} className="text-sky-600" />,
       items: itemsBeritaAcara,
-      color: 'indigo',
+      color: 'sky',
     },
     {
       key: 'administrasi',
@@ -336,7 +336,8 @@ export default function ArsipIzinDetailPage({ params }: { params: Promise<{ id: 
             <div className="flex items-start gap-4">
               <Link 
                 href="/pengawasan/database" 
-                className="w-14 h-14 shrink-0 bg-indigo-500 hover:bg-primary text-on-primary rounded-2xl border border-outline-variant flex items-center justify-center shadow-sm hover:shadow-md transition-all hover:-translate-y-1"
+                aria-label="Kembali ke Database Sasaran"
+                className="w-14 h-14 shrink-0 bg-sky-600 hover:bg-sky-700 text-white rounded-2xl border border-outline-variant flex items-center justify-center shadow-sm hover:shadow-md transition-all hover:-translate-y-1"
                 title="Kembali ke Database Sasaran"
               >
                 <ArrowLeft size={28} />
@@ -346,21 +347,21 @@ export default function ArsipIzinDetailPage({ params }: { params: Promise<{ id: 
                   <span className="text-xs font-bold uppercase tracking-widest bg-rose-200 text-on-surface px-3 py-1 rounded-lg border border-outline-variant shadow-sm">
                     🗃️ ARSIP IZIN LINGKUNGAN
                   </span>
-                  <span className="text-xs font-bold uppercase tracking-wider bg-surface-container-low text-on-surface-variant px-3 py-1 rounded-lg border border-outline-variant">
+                  <span className="text-xs font-bold uppercase tracking-wider bg-surface-container-low text-on-surface-variant px-3 py-1 rounded-lg border border-outline-variant tabular-nums">
                     #{String(doc.no_urut || doc.id).padStart(3, '0')} • TAHUN {doc.tahun || '—'}
                   </span>
-                  <span className="text-xs font-bold uppercase tracking-wider bg-indigo-100 text-indigo-900 px-3 py-1 rounded-lg border border-outline-variant">
+                  <span className="text-xs font-bold uppercase tracking-wider bg-sky-100 text-sky-900 px-3 py-1 rounded-lg border border-outline-variant">
                     {doc.jenis_dokumen || 'DOKUMEN'}
                   </span>
                 </div>
-                <h1 className="text-2xl md:text-3xl font-black tracking-tight text-on-surface uppercase">
+                <h1 className="text-2xl md:text-3xl font-black tracking-tight text-on-surface">
                   {doc.nama_kegiatan || 'Tanpa Nama Kegiatan'}
                 </h1>
-                <p className="text-sm md:text-base font-bold text-on-surface-variant mt-1 uppercase flex items-center gap-2 flex-wrap">
+                <p className="text-sm md:text-base font-bold text-on-surface-variant mt-1 flex items-center gap-2 flex-wrap">
                   <Building2 size={16} className="shrink-0" />
                   <span>{doc.nama_pemrakarsa || '—'}</span>
                   {doc.kategori && (
-                    <span className="text-xs bg-amber-200 text-on-surface px-2 py-0.5 rounded border border-outline-variant font-bold">
+                    <span className="text-xs bg-amber-200 text-on-surface px-2 py-0.5 rounded border border-outline-variant font-bold uppercase">
                       {doc.kategori}
                     </span>
                   )}
@@ -481,17 +482,17 @@ export default function ArsipIzinDetailPage({ params }: { params: Promise<{ id: 
                       {section.icon}
                     </div>
                     <div>
-                      <h3 className="text-lg md:text-xl font-bold text-on-surface uppercase tracking-tight">
+                      <h3 className="text-lg md:text-xl font-bold text-on-surface tracking-tight">
                         {section.title}
                       </h3>
-                      <p className="text-xs md:text-sm font-bold text-on-surface-variant uppercase mt-0.5">
+                      <p className="text-xs md:text-sm font-bold text-on-surface-variant mt-0.5">
                         {section.subtitle}
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <span className={`text-xs font-bold px-3 py-1 rounded-xl border border-outline-variant uppercase tracking-wider ${
+                    <span className={`text-xs font-bold px-3 py-1 rounded-xl border border-outline-variant uppercase tracking-wider tabular-nums ${
                       uploadedInSection === totalInSection && totalInSection > 0
                         ? 'bg-emerald-200 text-emerald-950'
                         : uploadedInSection > 0
@@ -545,20 +546,20 @@ export default function ArsipIzinDetailPage({ params }: { params: Promise<{ id: 
 
                               <div className="space-y-1">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                  <span className="text-sm font-bold text-on-surface uppercase tracking-wide">
+                                  <span className="text-sm font-bold text-on-surface tracking-wide">
                                     {item.title}
                                   </span>
                                   {hasFile ? (
-                                    <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-emerald-200 text-emerald-950 border border-outline-variant">
+                                    <span className="inline-flex items-center gap-1 text-xs font-black uppercase px-2 py-0.5 rounded-md bg-emerald-200 text-emerald-950 border border-outline-variant">
                                       <CheckCircle2 size={12} /> SUDAH DIUNGGAH
                                     </span>
                                   ) : (
-                                    <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 border border-outline-variant">
+                                    <span className="text-xs font-black uppercase px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 border border-outline-variant">
                                       BELUM DIUNGGAH
                                     </span>
                                   )}
                                   {isDriveUrl && (
-                                    <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-900 border border-outline-variant">
+                                    <span className="inline-flex items-center gap-1 text-xs font-black uppercase px-2 py-0.5 rounded-md bg-sky-100 text-sky-900 border border-outline-variant">
                                       <HardDrive size={12} /> GOOGLE DRIVE
                                     </span>
                                   )}
@@ -567,11 +568,13 @@ export default function ArsipIzinDetailPage({ params }: { params: Promise<{ id: 
                                 {/* NOMOR DOKUMEN / KETERANGAN */}
                                 <div className="flex flex-wrap items-center gap-2 pt-1 text-xs font-bold text-on-surface-variant">
                                   {item.nomor && (
-                                    <span className="bg-surface px-2.5 py-1 rounded-lg border border-outline-variant text-on-surface uppercase tracking-wider flex items-center gap-1.5 shadow-sm">
+                                    <span className="bg-surface px-2.5 py-1 rounded-lg border border-outline-variant text-on-surface uppercase tracking-wider flex items-center gap-1.5 shadow-sm tabular-nums">
                                       <span>Nomor: <strong>{item.nomor}</strong></span>
                                       <button 
+                                        type="button"
+                                        aria-label="Salin nomor dokumen"
                                         onClick={() => handleCopy(item.nomor!, item.id)}
-                                        className="text-on-surface-variant hover:text-on-surface transition-colors"
+                                        className="p-1 text-on-surface-variant hover:text-on-surface transition-colors"
                                         title="Salin nomor dokumen"
                                       >
                                         {copiedKey === item.id ? <Check size={12} className="text-emerald-600" /> : <Copy size={12} />}
@@ -580,19 +583,19 @@ export default function ArsipIzinDetailPage({ params }: { params: Promise<{ id: 
                                   )}
 
                                   {item.tanggal && (
-                                    <span className="bg-surface px-2.5 py-1 rounded-lg border border-outline-variant text-on-surface uppercase tracking-wider flex items-center gap-1.5 shadow-sm">
+                                    <span className="bg-surface px-2.5 py-1 rounded-lg border border-outline-variant text-on-surface uppercase tracking-wider flex items-center gap-1.5 shadow-sm tabular-nums">
                                       <Calendar size={12} /> {item.tanggal}
                                     </span>
                                   )}
 
                                   {item.keterangan && (
-                                    <span className="text-on-surface-variant uppercase text-xs">
+                                    <span className="text-on-surface-variant text-xs">
                                       • {item.keterangan}
                                     </span>
                                   )}
 
                                   {item.statusFisik !== undefined && (
-                                    <span className={`text-[11px] font-bold uppercase px-2 py-0.5 rounded border border-outline-variant ${
+                                    <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded border border-outline-variant ${
                                       item.statusFisik ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-100 text-slate-700'
                                     }`}>
                                       Fisik: {item.statusFisik ? 'Tersedia' : 'Belum Ada'}
@@ -610,14 +613,16 @@ export default function ArsipIzinDetailPage({ params }: { params: Promise<{ id: 
                                     href={item.url!}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-500 hover:bg-primary text-on-primary border border-outline-variant rounded-xl text-xs font-bold uppercase tracking-wider shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5"
+                                    className="inline-flex items-center gap-2 px-4 py-2 min-h-[40px] bg-sky-600 hover:bg-sky-700 text-white border border-outline-variant rounded-xl text-xs font-bold uppercase tracking-wider shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5"
                                   >
                                     <ExternalLink size={14} strokeWidth={2.5} />
                                     <span>Buka Dokumen</span>
                                   </a>
                                   <button
+                                    type="button"
+                                    aria-label="Salin tautan file"
                                     onClick={() => handleCopy(item.url!, `url-${item.id}`)}
-                                    className="p-2 bg-surface hover:bg-surface-container border border-outline-variant rounded-xl text-on-surface shadow-sm transition-all"
+                                    className="w-10 h-10 flex items-center justify-center bg-surface hover:bg-surface-container border border-outline-variant rounded-xl text-on-surface shadow-sm transition-all"
                                     title="Salin tautan file"
                                   >
                                     {copiedKey === `url-${item.id}` ? <Check size={16} className="text-emerald-600" /> : <Copy size={16} />}
@@ -651,10 +656,10 @@ export default function ArsipIzinDetailPage({ params }: { params: Promise<{ id: 
                   <Compass size={22} className="text-teal-700" />
                 </div>
                 <div>
-                  <h3 className="text-lg md:text-xl font-bold text-on-surface uppercase tracking-tight">
+                  <h3 className="text-lg md:text-xl font-bold text-on-surface tracking-tight">
                     Lokasi Fisik & Titik Geografis
                   </h3>
-                  <p className="text-xs md:text-sm font-bold text-on-surface-variant uppercase mt-0.5">
+                  <p className="text-xs md:text-sm font-bold text-on-surface-variant mt-0.5">
                     Informasi penempatan rak lemari arsip dan koordinat lokasi kegiatan
                   </p>
                 </div>
@@ -671,16 +676,16 @@ export default function ArsipIzinDetailPage({ params }: { params: Promise<{ id: 
                 {/* LOKASI RAK FISIK */}
                 <div className="p-5 bg-surface border border-outline-variant rounded-2xl shadow-sm">
                   <div className="flex items-center gap-3 mb-2">
-                    <HardDrive size={20} className="text-indigo-600" />
+                    <HardDrive size={20} className="text-sky-600" />
                     <h4 className="text-sm font-bold text-on-surface uppercase tracking-wider">
                       Lokasi Penyimpanan Fisik (Lemari / Rak)
                     </h4>
                   </div>
-                  <p className="text-xs font-bold text-on-surface-variant mb-4 uppercase">
+                  <p className="text-xs font-bold text-on-surface-variant mb-4">
                     Letak fisik berkas hardcopy disimpan di ruang arsip perizinan.
                   </p>
                   <div className="p-4 bg-surface-container-low border border-outline-variant rounded-xl">
-                    <span className="text-base font-black text-on-surface uppercase">
+                    <span className="text-base font-black text-on-surface">
                       {fisik.lokasiArsip ? `📂 ${fisik.lokasiArsip}` : 'Belum Ada Keterangan Lokasi Rak'}
                     </span>
                   </div>
@@ -694,7 +699,7 @@ export default function ArsipIzinDetailPage({ params }: { params: Promise<{ id: 
                       Titik Koordinat Lokasi Kegiatan
                     </h4>
                   </div>
-                  <p className="text-xs font-bold text-on-surface-variant mb-4 uppercase">
+                  <p className="text-xs font-bold text-on-surface-variant mb-4">
                     Untuk pemetaan dan referensi tim verifikasi lapangan / pengawasan.
                   </p>
                   
@@ -702,12 +707,12 @@ export default function ArsipIzinDetailPage({ params }: { params: Promise<{ id: 
                     <div className="space-y-3">
                       <div className="grid grid-cols-2 gap-3">
                         <div className="p-3 bg-surface-container-low border border-outline-variant rounded-xl">
-                          <span className="text-[10px] font-bold uppercase text-on-surface-variant block">Latitude</span>
-                          <span className="text-sm font-bold text-on-surface">{doc.latitude}</span>
+                          <span className="text-xs font-bold uppercase text-on-surface-variant block">Latitude</span>
+                          <span className="text-sm font-bold text-on-surface tabular-nums">{doc.latitude}</span>
                         </div>
                         <div className="p-3 bg-surface-container-low border border-outline-variant rounded-xl">
-                          <span className="text-[10px] font-bold uppercase text-on-surface-variant block">Longitude</span>
-                          <span className="text-sm font-bold text-on-surface">{doc.longitude}</span>
+                          <span className="text-xs font-bold uppercase text-on-surface-variant block">Longitude</span>
+                          <span className="text-sm font-bold text-on-surface tabular-nums">{doc.longitude}</span>
                         </div>
                       </div>
                       <a

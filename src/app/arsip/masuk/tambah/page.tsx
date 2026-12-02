@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Loader2, Save, Inbox, Upload, Search } from 'lucide-react';
+import { ArrowLeft, Save, Inbox, Upload, Search } from 'lucide-react';
 import klasifikasiData from '@/data/klasifikasi.json';
 import LottieLoader from '@/components/LottieLoader';
 
@@ -88,22 +88,22 @@ export default function TambahArsipMasukPage() {
   return (
     <div className="max-w-4xl mx-auto py-8 space-y-8 pb-20 px-4">
       
-      <Link href="/arsip/masuk" className="inline-flex items-center gap-2 text-sm text-on-surface font-bold transition-all bg-surface border border-outline-variant px-4 py-2 rounded-xl shadow-sm hover:shadow-md transition-shadow hover:-translate-y-1 hover:shadow-sm hover:shadow-md transition-shadow uppercase tracking-wide">
+      <Link href="/arsip/masuk" className="inline-flex items-center gap-2 min-h-[44px] text-xs text-slate-800 font-bold transition-colors bg-white border border-slate-200 px-4 rounded-xl shadow-xs hover:bg-slate-50 hover:border-slate-300 uppercase tracking-wide">
         <ArrowLeft size={16} /> Kembali ke Buku Agenda
       </Link>
 
-      <div className="flex flex-col md:flex-row items-start md:items-center gap-4 bg-surface p-6 rounded-3xl border border-outline-variant shadow-sm hover:shadow-md transition-shadow">
-        <div className="w-14 h-14 rounded-xl bg-blue-400 border border-outline-variant flex items-center justify-center shadow-sm hover:shadow-md transition-shadow shrink-0">
-          <Inbox size={28} className="text-on-surface" />
+      <div className="flex flex-col md:flex-row items-start md:items-center gap-4 bg-white p-6 rounded-3xl border border-slate-200 shadow-xs">
+        <div className="w-14 h-14 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 flex items-center justify-center shadow-xs shrink-0">
+          <Inbox size={28} />
         </div>
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-on-surface uppercase">Catat Surat Masuk</h2>
-          <p className="text-sm font-bold text-on-surface-variant mt-1 uppercase">Pencatatan Surat Eksternal Baru</p>
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900 uppercase">Catat Surat Masuk</h2>
+          <p className="text-xs sm:text-sm font-bold text-slate-500 mt-1 uppercase">Pencatatan Surat Eksternal Baru</p>
         </div>
       </div>
 
       {errorMsg && (
-        <div className="bg-rose-200 text-on-surface p-4 rounded-xl text-sm font-bold border border-outline-variant shadow-sm hover:shadow-md transition-shadow">
+        <div role="alert" className="bg-rose-50 text-rose-800 p-4 rounded-xl text-sm font-bold border border-rose-200 shadow-xs">
           {errorMsg}
         </div>
       )}
@@ -165,18 +165,19 @@ export default function TambahArsipMasukPage() {
                     <button type="button" onClick={() => setShowKlasifikasiDropdown(false)} className="text-xs font-bold text-error px-2 py-1 bg-surface border border-rose-200 rounded-lg">TUTUP</button>
                   </div>
                   {filteredKlasifikasi.map((k: any, i: number) => (
-                    <div 
+                    <button
+                      type="button"
                       key={i} 
                       onClick={() => {
                         setSelectedKlasifikasi(`${k.code} - ${k.name}`);
                         setKlasifikasiSearch(`${k.code} - ${k.name}`);
                         setShowKlasifikasiDropdown(false);
                       }}
-                      className="px-4 py-3 border-b-2 border-slate-100 hover:bg-blue-50 cursor-pointer flex flex-col"
+                      className="w-full text-left px-4 py-3 border-b-2 border-slate-100 hover:bg-sky-50 cursor-pointer flex flex-col"
                     >
                       <span className="font-bold text-on-surface text-sm">{k.code}</span>
                       <span className="font-bold text-on-surface-variant text-xs">{k.name}</span>
-                    </div>
+                    </button>
                   ))}
                   {filteredKlasifikasi.length === 0 && (
                     <div className="p-4 text-center text-sm font-bold text-on-surface-variant">Tidak ditemukan</div>
@@ -197,19 +198,19 @@ export default function TambahArsipMasukPage() {
 
                   <div className="grid grid-cols-3 gap-4">
                     <div>
-                      <label className="block text-[9px] font-bold text-on-surface-variant uppercase mb-1">Nomor Berkas</label>
+                      <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Nomor Berkas</label>
                       <input type="text" name="nomor_berkas" placeholder="Contoh: 74" 
-                        className="w-full px-4 py-3 rounded-xl border border-outline-variant text-sm font-bold focus:bg-primary-container focus:outline-none focus:-translate-y-1 focus:shadow-sm hover:shadow-md transition-shadow transition-all bg-surface" />
+                        className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-bold focus:bg-white focus:border-slate-500 focus:outline-none bg-white" />
                     </div>
                     <div>
-                      <label className="block text-[9px] font-bold text-on-surface-variant uppercase mb-1">Nomor Isi Berkas</label>
+                      <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Nomor Isi Berkas</label>
                       <input type="text" name="nomor_isi_berkas" placeholder="Contoh: 1" 
-                        className="w-full px-4 py-3 rounded-xl border border-outline-variant text-sm font-bold focus:bg-primary-container focus:outline-none focus:-translate-y-1 focus:shadow-sm hover:shadow-md transition-shadow transition-all bg-surface" />
+                        className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-bold focus:bg-white focus:border-slate-500 focus:outline-none bg-white" />
                     </div>
                     <div>
-                      <label className="block text-[9px] font-bold text-on-surface-variant uppercase mb-1">Nomor Item</label>
+                      <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Nomor Item</label>
                       <input type="text" name="nomor_item" placeholder="Contoh: 1" 
-                        className="w-full px-4 py-3 rounded-xl border border-outline-variant text-sm font-bold focus:bg-primary-container focus:outline-none focus:-translate-y-1 focus:shadow-sm hover:shadow-md transition-shadow transition-all bg-surface" />
+                        className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-bold focus:bg-white focus:border-slate-500 focus:outline-none bg-white" />
                     </div>
                   </div>
                 </div>
@@ -286,9 +287,9 @@ export default function TambahArsipMasukPage() {
               </div>
             </div>
 
-            <div className="pt-8 border-t border-outline-variant mt-8 flex justify-end">
+            <div className="pt-8 border-t border-slate-200 mt-8 flex justify-end">
               <button type="submit" disabled={loading} 
-                className="w-full md:w-auto px-10 py-4 bg-blue-400 hover:bg-blue-300 text-on-surface font-bold rounded-xl border border-outline-variant shadow-sm hover:shadow-md transition-shadow hover:-translate-y-1 hover:shadow-sm hover:shadow-md transition-shadow transition-all flex items-center justify-center gap-2 uppercase tracking-widest text-sm disabled:opacity-70 disabled:hover:translate-y-0">
+                className="w-full md:w-auto min-h-[44px] px-10 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 uppercase tracking-widest text-sm disabled:opacity-60">
                 {loading ? <LottieLoader size={24} /> : <Save size={18} />}
                 Simpan Arsip Masuk
               </button>

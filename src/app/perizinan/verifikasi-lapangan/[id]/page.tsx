@@ -304,7 +304,7 @@ export default function VerlapPage({ params }: { params: Promise<{ id: string }>
               </label>
               <input type="date" name="tanggal_verlap" required defaultValue={doc.tanggal_verlap || new Date().toISOString().split('T')[0]}
                 className="w-full bg-white border border-amber-300 text-on-surface font-bold text-sm rounded-xl px-4 py-3 focus:bg-surface focus:shadow-sm transition-all outline-none cursor-pointer" />
-              <p className="text-[11px] text-amber-900 mt-1.5 font-bold">
+              <p className="text-xs text-amber-900 mt-1.5 font-bold">
                 * Tentukan tanggal terlebih dahulu, lalu klik tombol di samping untuk menyimpan tanggal & menerbitkan nomor.
               </p>
             </div>
@@ -339,7 +339,7 @@ export default function VerlapPage({ params }: { params: Promise<{ id: string }>
                       <span>{isGeneratingNomor ? 'Proses...' : 'Update Tanggal'}</span>
                     </button>
                   </div>
-                  <p className="text-[11px] text-emerald-800 font-bold">
+                  <p className="text-xs text-emerald-800 font-bold">
                     ✅ {doc.tanggal_verlap ? `Tanggal (${doc.tanggal_verlap}) & Nomor sudah tersimpan.` : 'Nomor sudah tersimpan.'}
                   </p>
                   <button
@@ -414,7 +414,7 @@ export default function VerlapPage({ params }: { params: Promise<{ id: string }>
           <div className="flex flex-col sm:flex-row justify-between items-center gap-4 pt-8 border-t border-outline-variant mt-8">
             <Link
               href={`/perizinan/pemeriksaan-substansi/${doc.id}`}
-              className="w-full sm:w-auto px-6 py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl border border-indigo-700 shadow-sm hover:-translate-y-1 transition-all flex items-center justify-center gap-2 tracking-wider uppercase text-sm"
+              className="w-full sm:w-auto px-6 py-4 min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl border border-emerald-700 shadow-sm hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 tracking-wider uppercase text-sm"
             >
               Lanjut ke Tahap 4: Pemeriksaan <ArrowRight size={18} />
             </Link>

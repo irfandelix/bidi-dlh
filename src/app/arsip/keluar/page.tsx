@@ -15,8 +15,7 @@ import {
   ExternalLink,
   ChevronLeft,
   ChevronRight,
-  X,
-  FileSpreadsheet
+  X
 } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
 import { appAlert, appConfirm } from '@/components/AppDialogProvider';
@@ -150,15 +149,15 @@ export default function DaftarArsipKeluarPage() {
       {/* Tombol Kembali ke Hub Persuratan */}
       <Link 
         href="/arsip/persuratan" 
-        className="inline-flex items-center gap-2 text-sm text-slate-800 font-bold transition-all bg-white border border-slate-200 px-4 py-2 rounded-xl shadow-sm hover:shadow-md hover:-translate-y-0.5 uppercase tracking-wide"
+        className="inline-flex items-center gap-2 min-h-[44px] text-xs text-slate-800 font-bold transition-colors bg-white border border-slate-200 px-4 rounded-xl shadow-xs hover:bg-slate-50 hover:border-slate-300 uppercase tracking-wide"
       >
         <ArrowLeft size={16} /> Kembali ke Persuratan
       </Link>
 
-      {/* Header Halaman (NeoBrutalism Konsisten) */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-md">
+      {/* Header Halaman */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-xs">
         <div className="flex items-center gap-4">
-          <div className="w-14 h-14 shrink-0 rounded-2xl bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center justify-center shadow-sm">
+          <div className="w-14 h-14 shrink-0 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shadow-xs">
             <Send size={28} />
           </div>
           <div>
@@ -176,21 +175,21 @@ export default function DaftarArsipKeluarPage() {
           <button 
             type="button"
             onClick={handleExportExcel} 
-            className="bg-emerald-50 hover:bg-emerald-100 text-emerald-900 px-4 py-2.5 rounded-xl text-xs font-black border border-emerald-300 shadow-sm hover:-translate-y-0.5 transition-all flex items-center gap-2 uppercase tracking-wider"
+            className="bg-emerald-50 hover:bg-emerald-100 text-emerald-900 px-4 min-h-[42px] rounded-xl text-xs font-black border border-emerald-300 shadow-xs transition-colors flex items-center gap-2 uppercase tracking-wider"
             title="Unduh seluruh data dalam format Excel"
           >
             <Download size={16} /> 
             <span>Export Excel</span>
           </button>
 
-          <div className="bg-slate-100 px-4 py-2.5 rounded-xl border border-slate-200 flex items-center gap-2 text-xs font-black text-slate-800 uppercase tracking-wider">
+          <div className="bg-slate-100 px-4 min-h-[42px] rounded-xl border border-slate-200 flex items-center gap-2 text-xs font-black text-slate-800 uppercase tracking-wider tabular-nums">
             <FileText size={16} className="text-emerald-600" />
             <span>Total {docs.length} Surat</span>
           </div>
 
           <Link 
             href="/arsip/keluar/tambah" 
-            className="bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 rounded-xl text-xs font-black shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-2 uppercase tracking-wider"
+            className="bg-emerald-600 hover:bg-emerald-700 text-white px-5 min-h-[42px] rounded-xl text-xs font-black shadow-xs transition-colors flex items-center gap-2 uppercase tracking-wider"
           >
             <Plus size={16} /> 
             <span>Catat Surat Keluar</span>
@@ -216,7 +215,8 @@ export default function DaftarArsipKeluarPage() {
               <button
                 type="button"
                 onClick={() => setSearch('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+                aria-label="Hapus pencarian"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg"
               >
                 <X size={16} />
               </button>
@@ -283,7 +283,7 @@ export default function DaftarArsipKeluarPage() {
                   return (
                     <tr key={d.id} className="hover:bg-slate-50/80 transition-colors">
                       {/* Nomor Urut */}
-                      <td className="p-4 border-r border-slate-100 text-center font-mono font-black text-slate-800">
+                      <td className="p-4 border-r border-slate-100 text-center font-mono tabular-nums font-black text-slate-800">
                         {itemIndex}
                       </td>
 
@@ -293,7 +293,7 @@ export default function DaftarArsipKeluarPage() {
                           {d.nomor_surat_keluar}
                         </span>
                         {d.kode_klasifikasi && (
-                          <span className="inline-block text-[10px] font-mono font-bold bg-emerald-50 text-emerald-900 border border-emerald-200 px-2 py-0.5 rounded">
+                          <span className="inline-block text-xs font-mono font-bold bg-emerald-50 text-emerald-900 border border-emerald-200 px-2 py-0.5 rounded">
                             {d.kode_klasifikasi.split(' - ')[0]}
                           </span>
                         )}
@@ -314,7 +314,7 @@ export default function DaftarArsipKeluarPage() {
                       <td className="p-4 border-r border-slate-100 text-xs">
                         <div className="flex items-center gap-1.5 text-slate-700 font-bold">
                           <Calendar size={13} className="text-slate-400 shrink-0" />
-                          <span className="font-mono">{d.tanggal_surat || '-'}</span>
+                          <span className="font-mono tabular-nums">{d.tanggal_surat || '-'}</span>
                         </div>
                       </td>
 
@@ -325,7 +325,7 @@ export default function DaftarArsipKeluarPage() {
                             href={d.file_url} 
                             target="_blank" 
                             rel="noreferrer" 
-                            className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1 rounded-lg transition-colors"
+                            className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1.5 rounded-lg transition-colors"
                             title="Buka dokumen surat"
                           >
                             <ExternalLink size={12} />
@@ -341,7 +341,8 @@ export default function DaftarArsipKeluarPage() {
                         <button
                           type="button"
                           onClick={() => handleDelete(d.id)}
-                          className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
+                          aria-label={`Hapus surat keluar ${d.nomor_surat_keluar}`}
+                          className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
                           title="Hapus arsip surat ini"
                         >
                           <Trash2 size={16} />
@@ -358,7 +359,7 @@ export default function DaftarArsipKeluarPage() {
         {/* Paginasi Data */}
         {!loading && filteredDocs.length > 0 && (
           <div className="p-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-bold text-slate-600">
-            <div>
+            <div className="tabular-nums">
               Menampilkan <span className="font-black text-slate-900 font-mono">{(currentPage - 1) * itemsPerPage + 1}</span> - <span className="font-black text-slate-900 font-mono">{Math.min(currentPage * itemsPerPage, filteredDocs.length)}</span> dari <span className="font-black text-slate-900 font-mono">{filteredDocs.length}</span> surat keluar
             </div>
 
@@ -367,21 +368,23 @@ export default function DaftarArsipKeluarPage() {
                 type="button"
                 onClick={() => setCurrentPage(p => Math.max(p - 1, 1))}
                 disabled={currentPage === 1}
-                className="p-2 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 shadow-sm"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 shadow-xs"
                 title="Halaman Sebelumnya"
+                aria-label="Halaman Sebelumnya"
               >
                 <ChevronLeft size={16} />
               </button>
 
-              <div className="flex items-center gap-1 px-2 font-mono">
+              <div className="flex items-center gap-1 px-2 font-mono tabular-nums">
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
                   <button
                     key={page}
                     type="button"
                     onClick={() => setCurrentPage(page)}
-                    className={`w-7 h-7 rounded-lg text-xs font-black transition-colors ${
+                    aria-label={`Halaman ${page}`}
+                    className={`min-w-[36px] min-h-[36px] rounded-lg text-xs font-black transition-colors ${
                       currentPage === page 
-                        ? 'bg-emerald-600 text-white shadow-sm' 
+                        ? 'bg-emerald-600 text-white shadow-xs' 
                         : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
                     }`}
                   >
@@ -394,8 +397,9 @@ export default function DaftarArsipKeluarPage() {
                 type="button"
                 onClick={() => setCurrentPage(p => Math.min(p + 1, totalPages))}
                 disabled={currentPage >= totalPages}
-                className="p-2 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 shadow-sm"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 shadow-xs"
                 title="Halaman Selanjutnya"
+                aria-label="Halaman Selanjutnya"
               >
                 <ChevronRight size={16} />
               </button>

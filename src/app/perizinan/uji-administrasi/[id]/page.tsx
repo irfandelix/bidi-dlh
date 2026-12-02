@@ -489,7 +489,7 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
                      onChange={(e) => setTanggalAmdalnet(e.target.value)}
                      className="w-full md:w-1/2 bg-white border border-emerald-300 text-slate-800 font-bold text-sm rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none cursor-pointer shadow-sm"
                    />
-                   <p className="text-[11px] text-emerald-800 mt-1 font-semibold">
+                   <p className="text-xs text-emerald-800 mt-1 font-semibold">
                      * Tentukan tanggal pelaksanaan atau penerbitan dokumen BA HUA dari AMDALNET.
                    </p>
                  </div>
@@ -511,11 +511,11 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
                          <div>
                            <div className="flex items-center gap-2">
                              <span className="text-xs font-black text-emerald-900 uppercase">Dokumen BA HUA (AMDALNET)</span>
-                             <span className="inline-flex items-center gap-1 text-[10px] font-black bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-200">
+                             <span className="inline-flex items-center gap-1 text-xs font-black bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-200">
                                <CheckCircle size={10} className="text-emerald-600" /> Tersimpan
                              </span>
                            </div>
-                           <p className="text-[11px] text-slate-500 font-medium mt-0.5">
+                           <p className="text-xs text-slate-500 font-medium mt-0.5">
                              Dokumen PDF hasil uji administrasi dari sistem AMDALNET telah terunggah.
                            </p>
                          </div>
@@ -539,7 +539,8 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
                            href={currentUploadedAmdalnetUrl}
                            target="_blank"
                            rel="noreferrer"
-                           className="inline-flex items-center justify-center p-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-black text-xs uppercase rounded-xl shadow-sm transition-colors"
+                           aria-label="Buka Dokumen di Tab Baru"
+                           className="inline-flex items-center justify-center w-9 h-9 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-black text-xs uppercase rounded-xl shadow-sm transition-colors"
                            title="Buka Dokumen di Tab Baru"
                          >
                            <ExternalLink size={14} />
@@ -606,7 +607,7 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
                                    setPreviewModalUrl(localPreviewUrl);
                                    setPreviewModalTitle(`Preview: ${newAmdalnetFile.name}`);
                                  }}
-                                 className="inline-flex items-center gap-1 text-[11px] font-black bg-emerald-700 hover:bg-emerald-800 text-white px-2.5 py-1 rounded-lg transition-colors uppercase"
+                                 className="inline-flex items-center gap-1 text-xs font-black bg-emerald-700 hover:bg-emerald-800 text-white px-2.5 py-1 rounded-lg transition-colors uppercase"
                                >
                                  <Eye size={12} /> Preview
                                </button>
@@ -620,7 +621,7 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
                                    setLocalPreviewUrl(null);
                                  }
                                }}
-                               className="text-rose-600 hover:text-rose-800 text-[11px] font-black uppercase px-2 py-1"
+                               className="text-rose-600 hover:text-rose-800 text-xs font-black uppercase px-2 py-1"
                              >
                                Hapus
                              </button>
@@ -644,7 +645,7 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
               </label>
               <input type="date" name="tanggal_uji_berkas" required defaultValue={doc.tanggal_uji_berkas || new Date().toISOString().split('T')[0]}
                 className="w-full bg-white border border-teal-300 text-on-surface font-bold text-sm rounded-xl px-4 py-3 focus:bg-surface focus:shadow-sm transition-all outline-none cursor-pointer" />
-              <p className="text-[11px] text-teal-800 mt-1.5 font-bold">
+              <p className="text-xs text-teal-800 mt-1.5 font-bold">
                 * Tentukan tanggal terlebih dahulu, lalu klik tombol di samping untuk menyimpan tanggal & menerbitkan nomor.
               </p>
             </div>
@@ -679,7 +680,7 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
                       <span>{generatingNomor ? 'Proses...' : 'Update Tanggal'}</span>
                     </button>
                   </div>
-                  <p className="text-[11px] text-emerald-800 font-bold">
+                  <p className="text-xs text-emerald-800 font-bold">
                     ✅ {doc.tanggal_uji_berkas ? `Tanggal (${doc.tanggal_uji_berkas}) & Nomor sudah tersimpan.` : 'Nomor sudah tersimpan.'}
                   </p>
                   <button
@@ -721,7 +722,7 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
                     <th colSpan={2} className="px-3 py-3 text-center border-r border-outline-variant uppercase bg-blue-100">KESESUAIAN</th>
                     <th rowSpan={2} className="px-3 py-4 text-center uppercase">KETERANGAN</th>
                   </tr>
-                  <tr className="border-t border-outline-variant text-[10px] bg-surface-container-low uppercase">
+                  <tr className="border-t border-outline-variant text-xs bg-surface-container-low uppercase">
                     <th className="px-2 py-2 text-center border-r border-outline-variant text-emerald-700 bg-emerald-200">Ada</th>
                     <th className="px-2 py-2 text-center border-r border-outline-variant text-rose-700 bg-rose-200">Tdk Ada</th>
                     <th className="px-2 py-2 text-center border-r border-outline-variant text-blue-700 bg-blue-200">Sesuai</th>
@@ -836,13 +837,13 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
                 defaultValue={doc.keterangan || ''}
                 className="w-full bg-surface border border-outline-variant rounded-xl px-4 py-3 text-sm focus:bg-white outline-none shadow-sm hover:shadow-md transition-shadow font-bold resize-y" 
               ></textarea>
-              <p className="text-[10px] font-bold text-on-surface-variant mt-2 uppercase">* Ketik menurun dengan angka untuk membuatnya menjadi list (1. ..., 2. ...)</p>
+              <p className="text-xs font-bold text-on-surface-variant mt-2 uppercase">* Ketik menurun dengan angka untuk membuatnya menjadi list (1. ..., 2. ...)</p>
             </div>
           </div>
 
           {/* Tim Pemeriksa */}
           <div className="mb-8">
-            <h3 className="text-sm font-bold text-on-surface mb-4 uppercase flex items-center gap-2 bg-indigo-200 inline-block px-4 py-2 rounded-lg border border-outline-variant shadow-sm hover:shadow-md transition-shadow">
+            <h3 className="text-sm font-bold text-emerald-900 mb-4 uppercase flex items-center gap-2 bg-emerald-100 inline-block px-4 py-2 rounded-lg border border-emerald-200 shadow-sm">
               <PenTool size={18} /> Tim Pemeriksa (BA HUA)
             </h3>
             <div className="bg-surface border border-outline-variant rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow max-h-60 overflow-y-auto">
@@ -860,13 +861,13 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
                     } catch(e) {}
                     
                     return (
-                      <label key={pegawai.id} className="flex items-start gap-3 p-3 border-2 border-outline-variant rounded-lg hover:border-indigo-400 hover:bg-primary-container cursor-pointer transition-colors">
+                      <label key={pegawai.id} className="flex items-start gap-3 p-3 border-2 border-outline-variant rounded-lg hover:border-emerald-400 hover:bg-emerald-50/60 cursor-pointer transition-colors">
                         <input 
                           type="checkbox" 
                           name="penandatangan[]" 
                           value={pegawai.id}
                           defaultChecked={isChecked}
-                          className="mt-1 w-5 h-5 text-indigo-500 border border-outline-variant rounded focus:ring-indigo-500 shadow-sm hover:shadow-md transition-shadow" 
+                          className="mt-1 w-5 h-5 text-emerald-600 border border-outline-variant rounded focus:ring-emerald-500 shadow-sm" 
                         />
                         <div>
                           <p className="text-sm font-bold text-on-surface uppercase leading-tight">{pegawai.nama}</p>
@@ -885,7 +886,7 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
           <div className="flex flex-col sm:flex-row justify-between items-center gap-4 pt-8 border-t border-outline-variant mt-8">
             <Link
               href={`/perizinan/verifikasi-lapangan/${doc.id}`}
-              className="w-full sm:w-auto px-6 py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl border border-indigo-700 shadow-sm hover:-translate-y-1 transition-all flex items-center justify-center gap-2 tracking-wider uppercase text-sm"
+              className="w-full sm:w-auto px-6 py-4 min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl border border-emerald-700 shadow-sm hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 tracking-wider uppercase text-sm"
             >
               Lanjut ke Tahap 3: Verlap <ArrowRight size={18} />
             </Link>
@@ -902,6 +903,9 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
       {/* Modal Preview PDF */}
       {previewModalUrl && (
         <div 
+          role="dialog"
+          aria-modal="true"
+          aria-label="Preview Dokumen PDF"
           className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
           onClick={() => setPreviewModalUrl(null)}
         >
@@ -928,7 +932,8 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
                 <button
                   type="button"
                   onClick={() => setPreviewModalUrl(null)}
-                  className="p-1.5 hover:bg-slate-800 text-slate-300 hover:text-white rounded-lg transition-colors"
+                  aria-label="Tutup Preview"
+                  className="w-9 h-9 flex items-center justify-center hover:bg-slate-800 text-slate-300 hover:text-white rounded-lg transition-colors"
                   title="Tutup Preview"
                 >
                   <X size={18} />

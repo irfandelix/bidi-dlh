@@ -114,14 +114,16 @@ export default function IdentitasTable({ identitas }: { identitas: any }) {
 
       {totalPages > 1 && (
         <div className="mt-6 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="text-sm font-bold text-on-surface-variant">
+          <div className="text-sm font-bold text-on-surface-variant tabular-nums">
             Menampilkan <span className="text-on-surface">{startIndex + 1}</span> - <span className="text-on-surface">{Math.min(startIndex + itemsPerPage, entries.length)}</span> dari <span className="text-on-surface">{entries.length}</span> data
           </div>
           <div className="flex gap-2">
             <button 
+              type="button"
+              aria-label="Halaman sebelumnya"
               onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
               disabled={currentPage === 1}
-              className="p-2 rounded-lg border border-outline-variant bg-surface hover:bg-surface-container-low disabled:opacity-50 disabled:hover:bg-surface shadow-sm hover:shadow-md transition-shadow transition-all"
+              className="w-10 h-10 flex items-center justify-center rounded-lg border border-outline-variant bg-surface hover:bg-surface-container-low disabled:opacity-50 disabled:hover:bg-surface shadow-sm hover:shadow-md transition-all"
             >
               <ChevronLeft size={20} />
             </button>
@@ -130,10 +132,11 @@ export default function IdentitasTable({ identitas }: { identitas: any }) {
               {Array.from({ length: totalPages }).map((_, idx) => (
                 <button
                   key={idx}
+                  type="button"
                   onClick={() => setCurrentPage(idx + 1)}
-                  className={`w-10 h-10 rounded-lg border border-outline-variant font-bold text-sm flex items-center justify-center shadow-sm hover:shadow-md transition-shadow transition-all ${
+                  className={`w-10 h-10 rounded-lg border border-outline-variant font-bold text-sm flex items-center justify-center shadow-sm hover:shadow-md transition-all tabular-nums ${
                     currentPage === idx + 1 
-                      ? 'bg-tertiary text-on-tertiary text-on-surface' 
+                      ? 'bg-sky-600 text-white' 
                       : 'bg-surface text-on-surface-variant hover:bg-surface-container-low'
                   }`}
                 >
@@ -143,9 +146,11 @@ export default function IdentitasTable({ identitas }: { identitas: any }) {
             </div>
 
             <button 
+              type="button"
+              aria-label="Halaman berikutnya"
               onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages}
-              className="p-2 rounded-lg border border-outline-variant bg-surface hover:bg-surface-container-low disabled:opacity-50 disabled:hover:bg-surface shadow-sm hover:shadow-md transition-shadow transition-all"
+              className="w-10 h-10 flex items-center justify-center rounded-lg border border-outline-variant bg-surface hover:bg-surface-container-low disabled:opacity-50 disabled:hover:bg-surface shadow-sm hover:shadow-md transition-all"
             >
               <ChevronRight size={20} />
             </button>

@@ -236,7 +236,7 @@ export default function DetailRegistrasiPage({ params }: { params: Promise<{ id:
         <div className="bg-surface-container-low border border-outline-variant rounded-2xl p-6 mb-8 grid grid-cols-1 md:grid-cols-2 gap-y-6 gap-x-4 shadow-sm hover:shadow-md transition-shadow">
           <div>
             <span className="font-bold text-on-surface-variant text-xs uppercase tracking-wider">Nama Kegiatan</span>
-            <p className="font-bold text-on-surface mt-1 uppercase text-sm md:text-base">{doc.nama_kegiatan}</p>
+            <p className="font-bold text-on-surface mt-1 text-sm md:text-base">{doc.nama_kegiatan}</p>
           </div>
           <div>
             <div className="font-bold text-on-surface-variant text-xs uppercase tracking-wider">No Checklist Registrasi</div>
@@ -380,7 +380,7 @@ export default function DetailRegistrasiPage({ params }: { params: Promise<{ id:
               </div>
               {doc.nomor_checklist && (
                 <>
-                  <p className="text-[11px] text-emerald-700 font-bold">
+                  <p className="text-xs text-emerald-700 font-bold">
                     ✅ {doc.tanggal_masuk_dokumen ? `Tanggal (${doc.tanggal_masuk_dokumen}) & Nomor sudah tersimpan.` : 'Nomor sudah tersimpan.'}
                   </p>
                   <div className="flex flex-wrap gap-2 pt-1">
@@ -503,7 +503,7 @@ export default function DetailRegistrasiPage({ params }: { params: Promise<{ id:
           </Link>
           <Link
             href={`/perizinan/uji-administrasi/${doc.id}`}
-            className="w-full sm:w-auto px-8 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white border border-indigo-700 font-bold rounded-xl text-sm shadow-sm hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 uppercase tracking-wider"
+            className="w-full sm:w-auto px-8 py-3.5 min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-700 font-bold rounded-xl text-sm shadow-sm hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 uppercase tracking-wider"
           >
             Lanjut ke Tahap 2: Uji Administrasi <ArrowRight size={16} />
           </Link>

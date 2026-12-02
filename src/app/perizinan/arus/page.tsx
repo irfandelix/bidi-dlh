@@ -59,7 +59,7 @@ export default function LacakArusPage() {
           <div className="w-14 h-14 bg-emerald-100 text-emerald-800 rounded-2xl flex items-center justify-center mx-auto border border-emerald-200 shadow-xs">
             <ShieldCheck size={28} />
           </div>
-          <span className="text-[10px] font-black px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 uppercase tracking-widest inline-block">
+          <span className="text-xs font-black px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 uppercase tracking-widest inline-block">
             Layanan Publik Resmi
           </span>
           <h1 className="text-2xl font-black text-slate-900 uppercase tracking-tight">
@@ -72,7 +72,7 @@ export default function LacakArusPage() {
 
         <form onSubmit={handleSearch} className="space-y-4 relative z-10">
           <div>
-            <label className="text-[11px] font-black text-slate-800 uppercase tracking-wider block mb-1.5">
+            <label className="text-xs font-black text-slate-800 uppercase tracking-wider block mb-1.5">
               Nomor Registrasi / Checklist / Nama Kegiatan:
             </label>
             <div className="relative">
@@ -106,14 +106,14 @@ export default function LacakArusPage() {
         </form>
 
         <div className="pt-4 border-t border-slate-100 text-center relative z-10 space-y-1">
-          <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+          <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">
             Dinas Lingkungan Hidup Kabupaten Sragen
           </p>
           <a
             href="https://wa.me/6282257740385?text=Halo%20Admin%20DLH%20Sragen,%20saya%20ingin%20konsultasi%20perizinan"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-block text-[11px] font-black text-emerald-600 hover:text-emerald-700"
+            className="inline-block text-xs font-black text-emerald-600 hover:text-emerald-700"
           >
             Hotline WhatsApp: +62 822-5774-0385
           </a>

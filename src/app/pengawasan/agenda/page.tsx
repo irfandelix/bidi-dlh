@@ -48,6 +48,18 @@ export default function DaftarAgenda() {
     fetchAgendas();
   }, []);
 
+  useEffect(() => {
+    if (!selectedAgenda && !agendaToDelete) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (selectedAgenda) setSelectedAgenda(null);
+        else if (agendaToDelete && !isDeleting) setAgendaToDelete(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selectedAgenda, agendaToDelete, isDeleting]);
+
   // Helper date urgency
   const getUrgency = (dateStr: string) => {
     if (!dateStr) return { type: 'upcoming', label: 'Mendatang', color: 'bg-slate-100 text-slate-700 border-slate-200' };
@@ -158,12 +170,13 @@ export default function DaftarAgenda() {
         {/* HEADER CARD - SAMA DENGAN DASHBOARD PENGAWASAN */}
         <div className="bg-white border border-slate-200 rounded-[2rem] p-6 md:p-8 shadow-lg relative overflow-hidden">
           {/* Decorative Circle */}
-          <div className="absolute -top-10 -right-10 w-40 h-40 bg-indigo-50 rounded-full border border-slate-200 opacity-50"></div>
+          <div className="absolute -top-10 -right-10 w-40 h-40 bg-sky-50 rounded-full border border-slate-200 opacity-50"></div>
           
           <div className="flex flex-col md:flex-row gap-5 items-start relative z-10">
             <Link 
               href="/pengawasan" 
-              className="w-16 h-16 shrink-0 bg-indigo-500 text-white rounded-2xl border border-slate-200 flex items-center justify-center shadow-md hover:bg-indigo-600 hover:-translate-y-1 hover:shadow-md transition-all"
+              aria-label="Kembali ke Dashboard Pengawasan"
+              className="w-16 h-16 shrink-0 bg-sky-600 text-white rounded-2xl border border-slate-200 flex items-center justify-center shadow-md hover:bg-sky-700 hover:-translate-y-1 hover:shadow-md transition-all"
               title="Kembali ke Dashboard Pengawasan"
             >
               <ArrowLeft size={32} />
@@ -178,7 +191,7 @@ export default function DaftarAgenda() {
                 <h1 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight">
                   Agenda Kunjungan
                 </h1>
-                <span className="text-[11px] font-black px-3 py-1 rounded-full bg-emerald-50 text-slate-900 border-[3px] border-slate-200 uppercase shadow-md flex items-center gap-1.5">
+                <span className="text-xs font-black px-3 py-1 rounded-full bg-emerald-50 text-slate-900 border-[3px] border-slate-200 uppercase shadow-md flex items-center gap-1.5 tabular-nums">
                   <Zap size={14} className="text-emerald-500" /> Total {agendas.length} Jadwal
                 </span>
               </div>
@@ -189,7 +202,7 @@ export default function DaftarAgenda() {
               <div className="mt-5 flex items-center gap-3 flex-wrap">
                 <Link
                   href="/pengawasan/buat-agenda"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-black text-xs uppercase tracking-widest rounded-xl shadow-md hover:-translate-y-0.5 hover:shadow-lg transition-all"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[42px] bg-slate-900 hover:bg-slate-800 text-white font-black text-xs uppercase tracking-widest rounded-xl shadow-md hover:-translate-y-0.5 hover:shadow-lg transition-all"
                 >
                   <CalendarPlus size={16} />
                   <span>+ Buat Agenda Baru</span>
@@ -197,7 +210,7 @@ export default function DaftarAgenda() {
                 <button
                   type="button"
                   onClick={handleExportExcel}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs uppercase tracking-widest rounded-xl shadow-md hover:-translate-y-0.5 hover:shadow-lg transition-all"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[42px] bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs uppercase tracking-widest rounded-xl shadow-md hover:-translate-y-0.5 hover:shadow-lg transition-all"
                   title="Unduh rekapitulasi data pengawasan ke format Excel (.xlsx)"
                 >
                   <FileSpreadsheet size={16} />
@@ -205,7 +218,7 @@ export default function DaftarAgenda() {
                 </button>
                 <Link
                   href="/pengawasan/database"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs uppercase tracking-widest rounded-xl border border-slate-200 transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[42px] bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs uppercase tracking-widest rounded-xl border border-slate-200 transition-colors"
                 >
                   <Database size={16} />
                   <span>Lihat Database Sasaran</span>
@@ -241,13 +254,13 @@ export default function DaftarAgenda() {
             {/* Search Box & Time Filter Pills */}
             <div className="flex items-center gap-3 flex-wrap w-full md:w-auto">
               <div className="relative w-full sm:w-72">
-                <Search className="absolute left-3.5 top-2.5 text-slate-400" size={16} />
+                <Search className="absolute left-3.5 top-3 text-slate-400" size={16} />
                 <input
                   type="text"
                   placeholder="Cari kegiatan, PT, token, tim..."
                   value={searchTerm}
                   onChange={e => setSearchTerm(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2 text-xs font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all uppercase"
+                  className="w-full min-h-[42px] bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2 text-xs font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition-all"
                 />
               </div>
 
@@ -256,7 +269,7 @@ export default function DaftarAgenda() {
                 <button
                   type="button"
                   onClick={() => setTimeFilter('all')}
-                  className={`px-3 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-wider transition-all border ${
+                  className={`px-3 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition-all border ${
                     timeFilter === 'all'
                       ? 'bg-slate-900 text-white border-slate-900'
                       : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
@@ -267,7 +280,7 @@ export default function DaftarAgenda() {
                 <button
                   type="button"
                   onClick={() => setTimeFilter('today')}
-                  className={`px-3 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-wider transition-all border ${
+                  className={`px-3 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition-all border ${
                     timeFilter === 'today'
                       ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
                       : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
@@ -278,10 +291,10 @@ export default function DaftarAgenda() {
                 <button
                   type="button"
                   onClick={() => setTimeFilter('upcoming')}
-                  className={`px-3 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-wider transition-all border ${
+                  className={`px-3 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition-all border ${
                     timeFilter === 'upcoming'
-                      ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                      : 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100'
+                      ? 'bg-sky-600 text-white border-sky-600 shadow-sm'
+                      : 'bg-sky-50 text-sky-700 border-sky-200 hover:bg-sky-100'
                   }`}
                 >
                   🗓️ Mendatang
@@ -289,7 +302,7 @@ export default function DaftarAgenda() {
                 <button
                   type="button"
                   onClick={() => setTimeFilter('overdue')}
-                  className={`px-3 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-wider transition-all border ${
+                  className={`px-3 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition-all border ${
                     timeFilter === 'overdue'
                       ? 'bg-amber-600 text-white border-amber-600 shadow-sm'
                       : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
@@ -303,21 +316,25 @@ export default function DaftarAgenda() {
             {/* Pagination Controls */}
             {!loading && filtered.length > 0 && (
               <div className="flex items-center gap-3 self-end md:self-auto">
-                <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">
+                <span className="text-xs font-bold text-slate-600 uppercase tracking-wider tabular-nums">
                   Hal {currentPage} / {totalPages} ({filtered.length} Data)
                 </span>
                 <div className="flex gap-1.5">
                   <button 
+                    type="button"
+                    aria-label="Halaman sebelumnya"
                     onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
                     disabled={currentPage === 1}
-                    className="w-8 h-8 flex items-center justify-center bg-white border border-slate-200 rounded-lg text-slate-700 shadow-sm hover:bg-slate-50 transition-all disabled:opacity-40"
+                    className="w-9 h-9 flex items-center justify-center bg-white border border-slate-200 rounded-lg text-slate-700 shadow-sm hover:bg-slate-50 transition-all disabled:opacity-40"
                   >
                     <ChevronLeft size={16} strokeWidth={2.5} />
                   </button>
                   <button 
+                    type="button"
+                    aria-label="Halaman berikutnya"
                     onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
                     disabled={currentPage === totalPages}
-                    className="w-8 h-8 flex items-center justify-center bg-white border border-slate-200 rounded-lg text-slate-700 shadow-sm hover:bg-slate-50 transition-all disabled:opacity-40"
+                    className="w-9 h-9 flex items-center justify-center bg-white border border-slate-200 rounded-lg text-slate-700 shadow-sm hover:bg-slate-50 transition-all disabled:opacity-40"
                   >
                     <ChevronRight size={16} strokeWidth={2.5} />
                   </button>
@@ -379,7 +396,7 @@ export default function DaftarAgenda() {
                         onClick={() => setSelectedAgenda(agenda)}
                       >
                         {/* 1. NO */}
-                        <td className="py-4 px-4 text-center font-bold text-slate-400 text-xs">
+                        <td className="py-4 px-4 text-center font-bold text-slate-400 text-xs tabular-nums">
                           {(currentPage - 1) * itemsPerPage + index + 1}
                         </td>
 
@@ -392,19 +409,20 @@ export default function DaftarAgenda() {
                               </span>
                               <button
                                 type="button"
+                                aria-label="Salin Link Token BAP"
                                 onClick={() => copyLink(agenda.token)}
                                 title="Salin Link Token BAP"
-                                className="p-1 rounded hover:bg-indigo-50 text-slate-500 hover:text-indigo-600 transition-colors"
+                                className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg hover:bg-sky-50 text-slate-500 hover:text-sky-600 transition-colors"
                               >
-                                {copiedToken === agenda.token ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
+                                {copiedToken === agenda.token ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
                               </button>
                             </div>
 
                             <div className="flex items-center gap-1.5">
-                              <span className="text-xs font-bold text-slate-700">
+                              <span className="text-xs font-bold text-slate-700 tabular-nums">
                                 {new Date(agenda.tanggal_kunjungan).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
                               </span>
-                              <span className={`text-[9px] font-black px-1.5 py-0.5 rounded border uppercase ${urgency.color}`}>
+                              <span className={`text-xs font-black px-2 py-0.5 rounded border uppercase ${urgency.color}`}>
                                 {urgency.label}
                               </span>
                             </div>
@@ -414,25 +432,25 @@ export default function DaftarAgenda() {
                         {/* 3. OBJEK PENGAWASAN */}
                         <td className="py-4 px-5 whitespace-normal break-words min-w-[220px]">
                           <div className="space-y-1">
-                            <span className="font-black text-slate-900 text-sm block leading-snug uppercase">
+                            <span className="font-black text-slate-900 text-sm block leading-snug">
                               {agenda.nama_kegiatan}
                             </span>
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="text-[10px] font-black px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200 uppercase">
+                              <span className="text-xs font-black px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200 uppercase">
                                 {agenda.kategori || 'Umum'}
                               </span>
-                              <span className="text-xs font-bold text-slate-600 uppercase">
+                              <span className="text-xs font-bold text-slate-600">
                                 {agenda.nama_pemrakarsa || '—'}
                               </span>
                               {agenda.nomor_nota_dinas && (
-                                <span className="text-[10px] font-black px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 font-mono tracking-tight" title="Nomor Nota Dinas Terintegrasi Arsip">
+                                <span className="text-xs font-black px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 font-mono tracking-tight" title="Nomor Nota Dinas Terintegrasi Arsip">
                                   Nota: {agenda.nomor_nota_dinas}
                                 </span>
                               )}
                             </div>
                             {agenda.alamat_lokasi && (
-                              <p className="text-[11px] text-slate-500 line-clamp-1 flex items-center gap-1">
-                                <MapPin size={11} className="text-rose-500 shrink-0" />
+                              <p className="text-xs text-slate-500 line-clamp-1 flex items-center gap-1">
+                                <MapPin size={12} className="text-rose-500 shrink-0" />
                                 {agenda.alamat_lokasi}
                               </p>
                             )}
@@ -444,10 +462,10 @@ export default function DaftarAgenda() {
                           <div className="space-y-1">
                             {leader ? (
                               <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="text-xs font-black text-slate-900 uppercase">
+                                <span className="text-xs font-black text-slate-900">
                                   {leader}
                                 </span>
-                                <span className="text-[9px] font-black px-1.5 py-0.2 rounded bg-amber-200 text-amber-900 border border-amber-300 uppercase">
+                                <span className="text-xs font-black px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 border border-amber-300 uppercase">
                                   Ketua
                                 </span>
                               </div>
@@ -458,12 +476,12 @@ export default function DaftarAgenda() {
                             {otherOfficers.length > 0 && (
                               <div className="flex items-center gap-1 flex-wrap pt-0.5">
                                 {otherOfficers.slice(0, 2).map((off: string, i: number) => (
-                                  <span key={i} className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 uppercase">
+                                  <span key={i} className="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
                                     {off}
                                   </span>
                                 ))}
                                 {otherOfficers.length > 2 && (
-                                  <span className="text-[10px] font-bold text-slate-400">
+                                  <span className="text-xs font-bold text-slate-500">
                                     +{otherOfficers.length - 2} lainnya
                                   </span>
                                 )}
@@ -471,7 +489,7 @@ export default function DaftarAgenda() {
                             )}
 
                             {agenda.saksi && (
-                              <p className="text-[10px] font-bold text-indigo-700 uppercase pt-0.5">
+                              <p className="text-xs font-bold text-sky-700 pt-0.5">
                                 Saksi: {agenda.saksi.replace(/\|/g, ', ')}
                               </p>
                             )}
@@ -511,7 +529,7 @@ export default function DaftarAgenda() {
                             {/* Tombol Isi / Buka BAP */}
                             <Link 
                               href={`/pengawasan/ba/isi/${agenda.id}`} 
-                              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs font-black uppercase tracking-wider text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg shadow-sm transition-all hover:-translate-y-0.5"
+                              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[36px] text-xs font-black uppercase tracking-wider text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg shadow-sm transition-all hover:-translate-y-0.5"
                               title="Buka / Isi Berita Acara Pengawasan"
                             >
                               <Edit3 size={13} />
@@ -522,7 +540,7 @@ export default function DaftarAgenda() {
                             <Link
                               href={`/pengawasan/token?token=${agenda.token}`}
                               target="_blank"
-                              className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 text-xs font-black uppercase tracking-wider text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg shadow-sm transition-all"
+                              className="inline-flex items-center justify-center gap-1 px-2.5 py-2 min-h-[36px] text-xs font-black uppercase tracking-wider text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-lg shadow-sm transition-all"
                               title="Buka Tautan Form Petugas Lapangan"
                             >
                               <span>Token</span>
@@ -532,8 +550,9 @@ export default function DaftarAgenda() {
                             {/* Tombol Detail Agenda Modal */}
                             <button
                               type="button"
+                              aria-label="Lihat Detail Lengkap Agenda"
                               onClick={() => setSelectedAgenda(agenda)}
-                              className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+                              className="w-9 h-9 inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
                               title="Lihat Detail Lengkap Agenda"
                             >
                               <Eye size={14} />
@@ -542,8 +561,9 @@ export default function DaftarAgenda() {
                             {/* Tombol Hapus Agenda */}
                             <button
                               type="button"
+                              aria-label="Hapus atau Batalkan Agenda"
                               onClick={() => setAgendaToDelete(agenda)}
-                              className="p-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 transition-colors"
+                              className="w-9 h-9 inline-flex items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 transition-colors"
                               title="Hapus / Batalkan Agenda"
                             >
                               <Trash2 size={14} />
@@ -562,26 +582,35 @@ export default function DaftarAgenda() {
 
       {/* MODAL DETAIL AGENDA */}
       {selectedAgenda && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150">
-          <div className="bg-white border-2 border-slate-200 rounded-[2rem] max-w-xl w-full p-6 md:p-8 shadow-2xl space-y-6 animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto custom-scrollbar">
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150"
+          onClick={() => setSelectedAgenda(null)}
+        >
+          <div
+            className="bg-white border-2 border-slate-200 rounded-[2rem] max-w-xl w-full p-6 md:p-8 shadow-2xl space-y-6 animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto custom-scrollbar"
+            onClick={(e) => e.stopPropagation()}
+          >
             
             <div className="flex items-start justify-between border-b border-slate-100 pb-4">
               <div>
-                <span className="text-[11px] font-black px-2.5 py-0.5 rounded-md bg-teal-50 text-teal-800 border border-teal-200 uppercase">
+                <span className="text-xs font-black px-2.5 py-0.5 rounded-md bg-teal-50 text-teal-800 border border-teal-200 uppercase">
                   {selectedAgenda.kategori || 'Pengawasan Lingkungan'}
                 </span>
-                <h3 className="text-xl font-black text-slate-900 tracking-tight uppercase mt-1">
+                <h3 className="text-xl font-black text-slate-900 tracking-tight mt-1">
                   {selectedAgenda.nama_kegiatan}
                 </h3>
-                <p className="text-xs font-bold text-slate-500 uppercase">
+                <p className="text-xs font-bold text-slate-500">
                   Pemrakarsa: {selectedAgenda.nama_pemrakarsa || '—'}
                 </p>
               </div>
 
               <button
                 type="button"
+                aria-label="Tutup modal detail agenda"
                 onClick={() => setSelectedAgenda(null)}
-                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors"
+                className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors shrink-0"
               >
                 <X size={16} />
               </button>
@@ -593,7 +622,7 @@ export default function DaftarAgenda() {
               {/* Token & Jadwal Card */}
               <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between flex-wrap gap-3">
                 <div>
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block">
+                  <span className="text-xs font-bold text-slate-500 uppercase tracking-widest block">
                     Token Kunjungan
                   </span>
                   <span className="font-mono text-lg font-black text-slate-900">
@@ -601,17 +630,17 @@ export default function DaftarAgenda() {
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block">
+                  <span className="text-xs font-bold text-slate-500 uppercase tracking-widest block">
                     Tanggal Jadwal
                   </span>
-                  <span className="font-bold text-slate-900 text-sm">
+                  <span className="font-bold text-slate-900 text-sm tabular-nums">
                     {new Date(selectedAgenda.tanggal_kunjungan).toLocaleDateString('id-ID', { dateStyle: 'full' })}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => copyLink(selectedAgenda.token)}
-                  className="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg font-black uppercase text-[10px] flex items-center gap-1"
+                  className="px-3 py-2 min-h-[36px] bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-lg font-black uppercase text-xs flex items-center gap-1.5"
                 >
                   {copiedToken === selectedAgenda.token ? <Check size={12} /> : <Copy size={12} />}
                   <span>{copiedToken === selectedAgenda.token ? 'Disalin' : 'Salin Tautan'}</span>
@@ -619,28 +648,28 @@ export default function DaftarAgenda() {
               </div>
 
               {/* Integrasi Nota Dinas (Arsip) & Nomor BAP */}
-              <div className="p-4 bg-gradient-to-r from-indigo-50/70 to-teal-50/70 border border-indigo-200 rounded-xl space-y-2">
+              <div className="p-4 bg-sky-50/70 border border-sky-200 rounded-xl space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-indigo-900 flex items-center gap-1.5">
-                    <FileText size={13} className="text-indigo-600" />
+                  <span className="text-xs font-black uppercase tracking-wider text-sky-900 flex items-center gap-1.5">
+                    <FileText size={13} className="text-sky-600" />
                     Integrasi Modul Arsip
                   </span>
                   <Link
                     href="/arsip/nota-dinas"
-                    className="text-[10px] font-bold text-indigo-700 hover:text-indigo-900 underline flex items-center gap-1"
+                    className="text-xs font-bold text-sky-700 hover:text-sky-900 underline flex items-center gap-1"
                   >
                     <span>Buka Arsip</span>
-                    <ExternalLink size={10} />
+                    <ExternalLink size={12} />
                   </Link>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   <div>
-                    <span className="text-slate-500 font-bold block text-[10px] uppercase">Nomor Nota Dinas</span>
+                    <span className="text-slate-500 font-bold block text-xs uppercase">Nomor Nota Dinas</span>
                     <span className="font-mono font-black text-slate-900">{selectedAgenda.nomor_nota_dinas || 'Otomatis di-generate sistem'}</span>
                   </div>
                   <div>
-                    <span className="text-slate-500 font-bold block text-[10px] uppercase">Nomor Berita Acara (BAP)</span>
-                    <span className="font-mono font-black text-teal-800">
+                    <span className="text-slate-500 font-bold block text-xs uppercase">Nomor Berita Acara (BAP)</span>
+                    <span className="font-mono font-black text-teal-800 tabular-nums">
                       {`600.4/${(selectedAgenda.nomor_nota_dinas || '').split('/')[1] || '001'}/BAP/17/${new Date(selectedAgenda.tanggal_kunjungan || new Date()).getFullYear()}`}
                     </span>
                   </div>
@@ -657,14 +686,14 @@ export default function DaftarAgenda() {
                 </p>
                 {selectedAgenda.latitude && selectedAgenda.longitude && (
                   <div className="mt-2 flex items-center gap-2">
-                    <span className="font-mono text-[11px] text-slate-600">
+                    <span className="font-mono text-xs text-slate-600 tabular-nums">
                       {selectedAgenda.latitude}, {selectedAgenda.longitude}
                     </span>
                     <a
                       href={`https://www.google.com/maps?q=${selectedAgenda.latitude},${selectedAgenda.longitude}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[11px] text-indigo-600 font-bold hover:underline"
+                      className="inline-flex items-center gap-1 text-xs text-sky-700 font-bold hover:underline"
                     >
                       <Compass size={12} /> Buka Google Maps ↗
                     </a>
@@ -680,14 +709,14 @@ export default function DaftarAgenda() {
                 <div className="space-y-1.5">
                   {(selectedAgenda.tim_tugas || '').split('|').map((petugas: string, idx: number) => (
                     <div key={idx} className="flex items-center gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                      <span className="w-5 h-5 rounded-md bg-slate-200 text-slate-800 text-[10px] font-black flex items-center justify-center shrink-0">
+                      <span className="w-5 h-5 rounded-md bg-slate-200 text-slate-800 text-xs font-black flex items-center justify-center shrink-0 tabular-nums">
                         {idx + 1}
                       </span>
-                      <span className="font-bold text-slate-900 uppercase">
+                      <span className="font-bold text-slate-900">
                         {petugas.trim()}
                       </span>
                       {idx === 0 && (
-                        <span className="text-[9px] font-black px-1.5 py-0.2 rounded bg-amber-200 text-amber-900 uppercase ml-auto">
+                        <span className="text-xs font-black px-2 py-0.5 rounded bg-amber-200 text-amber-900 uppercase ml-auto">
                           Ketua Tim
                         </span>
                       )}
@@ -715,7 +744,7 @@ export default function DaftarAgenda() {
               <Link
                 href={`/pengawasan/token?token=${selectedAgenda.token}`}
                 target="_blank"
-                className="w-full sm:w-auto px-4 py-2.5 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-indigo-100 transition-colors"
+                className="w-full sm:w-auto px-4 py-2.5 min-h-[42px] bg-sky-50 text-sky-700 border border-sky-200 rounded-xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-sky-100 transition-colors"
               >
                 <span>Buka Form Token</span>
                 <ExternalLink size={14} />
@@ -723,7 +752,7 @@ export default function DaftarAgenda() {
               
               <Link
                 href={`/pengawasan/ba/isi/${selectedAgenda.id}`}
-                className="w-full sm:w-auto px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all shadow-md"
+                className="w-full sm:w-auto px-5 py-2.5 min-h-[42px] bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all shadow-md"
               >
                 <Edit3 size={14} />
                 <span>Isi / Buka BAP</span>
@@ -736,8 +765,16 @@ export default function DaftarAgenda() {
 
       {/* MODAL KONFIRMASI HAPUS AGENDA */}
       {agendaToDelete && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150">
-          <div className="bg-white border-2 border-slate-200 rounded-[2rem] max-w-sm w-full p-6 text-center space-y-4 shadow-2xl animate-in zoom-in-95 duration-200">
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150"
+          onClick={() => !isDeleting && setAgendaToDelete(null)}
+        >
+          <div
+            className="bg-white border-2 border-slate-200 rounded-[2rem] max-w-sm w-full p-6 text-center space-y-4 shadow-2xl animate-in zoom-in-95 duration-200"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
               <Trash2 size={24} />
             </div>
@@ -746,10 +783,10 @@ export default function DaftarAgenda() {
               <h4 className="text-lg font-black text-slate-900 uppercase tracking-tight">
                 Hapus Jadwal Agenda?
               </h4>
-              <p className="text-xs font-bold text-slate-600 mt-1 uppercase">
+              <p className="text-xs font-bold text-slate-600 mt-1">
                 {agendaToDelete.nama_kegiatan}
               </p>
-              <p className="text-[11px] text-slate-400 mt-1">
+              <p className="text-xs text-slate-500 mt-1">
                 Agenda ini akan dihapus dari sistem pengawasan. Tindakan ini tidak dapat dibatalkan.
               </p>
             </div>
@@ -759,7 +796,7 @@ export default function DaftarAgenda() {
                 type="button"
                 onClick={() => setAgendaToDelete(null)}
                 disabled={isDeleting}
-                className="flex-1 py-2.5 rounded-xl border border-slate-200 font-bold text-xs text-slate-700 hover:bg-slate-50 transition-colors"
+                className="flex-1 py-2.5 min-h-[42px] rounded-xl border border-slate-200 font-bold text-xs text-slate-700 hover:bg-slate-50 transition-colors"
               >
                 Batal
               </button>
@@ -767,7 +804,7 @@ export default function DaftarAgenda() {
                 type="button"
                 onClick={handleDeleteAgenda}
                 disabled={isDeleting}
-                className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs uppercase tracking-wider transition-colors shadow-sm"
+                className="flex-1 py-2.5 min-h-[42px] rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs uppercase tracking-wider transition-colors shadow-sm"
               >
                 {isDeleting ? 'Menghapus...' : 'Ya, Hapus'}
               </button>

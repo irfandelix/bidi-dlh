@@ -208,17 +208,18 @@ export default function JadwalMPPPage() {
       {/* UI Controls (Hidden on Print) */}
       <div className="print:hidden space-y-4">
         
-        {/* Header NeoBrutalism */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-md text-slate-900 relative overflow-hidden">
+        {/* Header */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-xs text-slate-900 relative overflow-hidden">
           <div className="flex items-center gap-4 relative z-10">
             <Link 
               href="/arsip" 
-              className="w-12 h-12 rounded-2xl bg-slate-50 text-slate-700 border border-slate-200 flex items-center justify-center hover:bg-slate-100 hover:text-slate-900 transition-all shrink-0"
+              className="w-12 h-12 rounded-2xl bg-slate-50 text-slate-700 border border-slate-200 flex items-center justify-center hover:bg-slate-100 hover:text-slate-900 transition-colors shrink-0"
               title="Kembali ke Hub Pusat Arsip"
+              aria-label="Kembali ke Hub Pusat Arsip"
             >
               <ArrowLeft size={22} />
             </Link>
-            <div className="w-14 h-14 shrink-0 rounded-2xl bg-purple-600 text-white flex items-center justify-center shadow-sm">
+            <div className="w-14 h-14 shrink-0 rounded-2xl bg-slate-800 text-white flex items-center justify-center shadow-xs">
               <CalendarIcon size={28} />
             </div>
             <div>
@@ -235,20 +236,22 @@ export default function JadwalMPPPage() {
           <div className="flex items-center flex-wrap gap-2.5 relative z-10">
             <Link 
               href="/pengaturan/petugas-mpp" 
-              className="bg-slate-50 hover:bg-slate-100 text-slate-700 hover:text-slate-900 px-4 py-2.5 rounded-xl text-xs font-bold border border-slate-200 shadow-sm transition-all flex items-center gap-2 uppercase tracking-wider"
+              className="bg-slate-50 hover:bg-slate-100 text-slate-700 hover:text-slate-900 px-4 min-h-[42px] rounded-xl text-xs font-bold border border-slate-200 shadow-xs transition-colors flex items-center gap-2 uppercase tracking-wider"
             >
               <Settings size={15} /> Atur Petugas
             </Link>
             <button 
+              type="button"
               onClick={saveToDatabase}
               disabled={saving}
-              className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-sm transition-all flex items-center gap-2 uppercase tracking-wider disabled:opacity-50"
+              className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 min-h-[42px] rounded-xl text-xs font-bold shadow-xs transition-colors flex items-center gap-2 uppercase tracking-wider disabled:opacity-50"
             >
               {saving ? <LottieLoader size={16} /> : <Save size={15} />} Simpan
             </button>
             <button 
+              type="button"
               onClick={() => window.print()}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-sm transition-all flex items-center gap-2 uppercase tracking-wider"
+              className="bg-slate-800 hover:bg-slate-900 text-white px-5 min-h-[42px] rounded-xl text-xs font-bold shadow-xs transition-colors flex items-center gap-2 uppercase tracking-wider"
             >
               <Printer size={15} /> Cetak Jadwal
             </button>
@@ -272,19 +275,23 @@ export default function JadwalMPPPage() {
               <div className="h-6 w-px bg-slate-200 mx-1"></div>
 
               <div className="flex items-center px-2 gap-1.5">
-                <span className="font-bold text-slate-900 text-xs">{selectedYear}</span>
+                <span className="font-bold text-slate-900 text-xs tabular-nums">{selectedYear}</span>
                 <div className="flex flex-col">
                   <button 
+                    type="button"
                     onClick={() => setSelectedYear(y => y + 1)} 
-                    className="p-0.5 hover:bg-slate-200 rounded text-slate-600 transition-colors"
+                    className="p-1 hover:bg-slate-200 rounded text-slate-600 transition-colors"
                     title="Tahun Depan"
+                    aria-label="Tahun Depan"
                   >
                     <ChevronUp size={12} strokeWidth={3} />
                   </button>
                   <button 
+                    type="button"
                     onClick={() => setSelectedYear(y => y - 1)} 
-                    className="p-0.5 hover:bg-slate-200 rounded text-slate-600 transition-colors"
+                    className="p-1 hover:bg-slate-200 rounded text-slate-600 transition-colors"
                     title="Tahun Sebelumnya"
+                    aria-label="Tahun Sebelumnya"
                   >
                     <ChevronDown size={12} strokeWidth={3} />
                   </button>
@@ -293,18 +300,19 @@ export default function JadwalMPPPage() {
             </div>
 
             {/* Auto Assign Generator */}
-            <div className="flex items-center gap-2 bg-purple-50/60 border border-purple-200 rounded-xl p-1">
+            <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-1">
               <select 
                 value={startOfficerId} 
                 onChange={(e) => setStartOfficerId(e.target.value === '' ? '' : Number(e.target.value))}
-                className="bg-transparent text-purple-900 text-xs font-bold px-2.5 py-1.5 outline-none max-w-[160px] cursor-pointer"
+                className="bg-transparent text-slate-800 text-xs font-bold px-2.5 py-1.5 outline-none max-w-[160px] cursor-pointer"
               >
                 <option value="">-- Mulai Dari Petugas --</option>
                 {officers.map(o => <option key={o.id} value={o.id}>{o.nama}</option>)}
               </select>
               <button 
+                type="button"
                 onClick={generateOtomatis}
-                className="bg-purple-600 hover:bg-purple-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors"
+                className="bg-slate-800 hover:bg-slate-900 text-white font-bold px-3 min-h-[36px] rounded-lg text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors"
               >
                 <Wand2 size={13} /> Isi Otomatis
               </button>
@@ -313,15 +321,15 @@ export default function JadwalMPPPage() {
 
           {/* Quick Metrics */}
           <div className="flex flex-wrap items-center gap-3 w-full xl:w-auto justify-start xl:justify-end text-xs font-medium text-slate-600">
-            <div className="flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-lg">
+            <div className="flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-lg tabular-nums">
               <Users size={14} className="text-slate-500" />
               <span>Petugas: <strong className="text-slate-900">{officers.length}</strong></span>
             </div>
-            <div className="flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-lg">
+            <div className="flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-lg tabular-nums">
               <CalendarCheck size={14} className="text-slate-500" />
               <span>Hari Kerja: <strong className="text-slate-900">{workdaysCount}</strong></span>
             </div>
-            <div className="flex items-center gap-1.5 bg-purple-50 text-purple-800 border border-purple-200 px-3 py-1.5 rounded-lg font-bold">
+            <div className="flex items-center gap-1.5 bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-lg font-bold tabular-nums">
               <CheckCircle2 size={14} />
               <span>Shift Terisi: {assignedCount}</span>
             </div>
@@ -372,7 +380,7 @@ export default function JadwalMPPPage() {
               </tr>
               <tr>
                 {Array.from({length: 31}).map((_, i) => (
-                  <th key={i} className={`border border-black py-1 text-center w-6 text-[11px] ${i + 1 > daysInMonth ? 'bg-black text-black border-black' : ''}`}>
+                  <th key={i} className={`border border-black py-1 text-center w-6 text-xs ${i + 1 > daysInMonth ? 'bg-black text-black border-black' : ''}`}>
                     {i + 1 <= daysInMonth ? i + 1 : ''}
                   </th>
                 ))}

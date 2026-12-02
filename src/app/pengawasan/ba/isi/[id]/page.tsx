@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect, useRef, use } from 'react';
 import { useRouter } from 'next/navigation';
@@ -1397,6 +1397,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
           <div className="flex items-center gap-3 min-w-0">
             <Link 
               href={agenda?.token ? `/pengawasan/token?token=${agenda.token}` : "/pengawasan/agenda"} 
+              aria-label={agenda?.token ? "Kembali ke Daftar Lokasi Token" : "Kembali ke Agenda"}
               className="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 flex items-center justify-center transition-all shrink-0"
               title={agenda?.token ? "Kembali ke Daftar Lokasi Token" : "Kembali ke Agenda"}
             >
@@ -1406,7 +1407,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
               <h1 className="text-base sm:text-lg lg:text-xl font-black text-slate-900 tracking-tight truncate">
                 {agenda.nama_pemrakarsa}
               </h1>
-              <span className="px-2.5 py-0.5 rounded-lg text-[10px] sm:text-[11px] font-black uppercase tracking-wider bg-teal-100 text-teal-800 border border-teal-200 shrink-0">
+              <span className="px-2.5 py-0.5 rounded-lg text-xs sm:text-xs font-black uppercase tracking-wider bg-teal-100 text-teal-800 border border-teal-200 shrink-0">
                 BAP {kategori || 'Sektor'}
               </span>
               <span className="text-xs text-slate-400 font-bold shrink-0 hidden sm:inline">• ID #{id}</span>
@@ -1415,7 +1416,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
 
           {/* Status Skor Preview Sejajar */}
           <div className="flex items-center gap-2 px-3.5 py-2 bg-slate-100 border border-slate-200 rounded-xl shrink-0">
-            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Skor Ketaatan:</span>
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Skor Ketaatan:</span>
             <span className={`text-xs sm:text-sm font-black ${totalSkor() >= 70 ? 'text-emerald-600' : totalSkor() >= 50 ? 'text-amber-600' : 'text-slate-700'}`}>
               {totalSkor()} • {finalStatus()}
             </span>
@@ -1447,10 +1448,10 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                     {isPast ? '✓' : s.num}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className="text-[11px] sm:text-xs font-black uppercase tracking-wider truncate leading-tight">
+                    <div className="text-xs sm:text-xs font-black uppercase tracking-wider truncate leading-tight">
                       {s.title}
                     </div>
-                    <div className={`text-[10px] font-medium truncate mt-0.5 hidden lg:block leading-tight ${isActive ? 'text-teal-100' : 'text-slate-400'}`}>
+                    <div className={`text-xs font-medium truncate mt-0.5 hidden lg:block leading-tight ${isActive ? 'text-teal-100' : 'text-slate-400'}`}>
                       {s.sub}
                     </div>
                   </div>
@@ -1471,7 +1472,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
           {/* Tim Pengawas Banner */}
           <div className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-teal-700 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-lg inline-block mb-1">
+              <span className="text-xs font-black uppercase tracking-wider text-teal-700 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-lg inline-block mb-1">
                 Tim Pengawas Lapangan
               </span>
               <p className="font-bold text-slate-800 text-sm md:text-base mt-1">
@@ -1482,7 +1483,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
             
             {/* Jam Mulai */}
             <div className="bg-slate-50 border border-slate-200 p-3 rounded-xl sm:w-64 shrink-0">
-              <label className="block text-[10px] font-black uppercase tracking-wider text-slate-600 mb-1 flex items-center gap-1.5">
+              <label className="block text-xs font-black uppercase tracking-wider text-slate-600 mb-1 flex items-center gap-1.5">
                 <Clock size={12} className="text-amber-500" /> Jam Mulai Pengawasan
               </label>
               <input 
@@ -1497,20 +1498,20 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
           </div>
 
           {/* Integrasi Nota Dinas (Arsip) & Nomor Berita Acara (BAP) */}
-          <div className="bg-gradient-to-r from-indigo-50/80 via-white to-teal-50/80 border-2 border-indigo-200/90 p-5 rounded-2xl shadow-sm space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-indigo-100 pb-3">
+          <div className="bg-sky-50/70 border-2 border-sky-200 p-5 rounded-2xl shadow-sm space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-sky-100 pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                <div className="w-8 h-8 rounded-lg bg-sky-600 text-white flex items-center justify-center shrink-0 shadow-sm">
                   <FileText size={16} />
                 </div>
                 <div>
                   <h4 className="text-xs font-black text-slate-900 uppercase tracking-wider flex items-center gap-2">
                     <span>Nomor Dokumen Terintegrasi Arsip</span>
-                    <span className="text-[9px] font-black text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full border border-indigo-200">
+                    <span className="text-xs font-black text-sky-700 bg-sky-100 px-2 py-0.5 rounded-full border border-sky-200">
                       MODUL ARSIP DLH
                     </span>
                   </h4>
-                  <p className="text-[11px] text-slate-500 font-semibold mt-0.5">
+                  <p className="text-xs text-slate-500 font-semibold mt-0.5">
                     Nomor BAP terbit otomatis mengikuti nomor urut Nota Dinas pada bagian Arsip.
                   </p>
                 </div>
@@ -1519,7 +1520,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
               <Link
                 href="/arsip/nota-dinas"
                 target="_blank"
-                className="text-xs font-bold text-indigo-700 hover:text-indigo-900 flex items-center gap-1 bg-white border border-indigo-200 px-3 py-1.5 rounded-lg shadow-2xs self-start sm:self-auto hover:bg-indigo-50 transition-colors"
+                className="text-xs font-bold text-sky-700 hover:text-sky-900 flex items-center gap-1 bg-white border border-sky-200 px-3 py-1.5 rounded-lg shadow-2xs self-start sm:self-auto hover:bg-sky-50 transition-colors"
               >
                 <span>Lihat Modul Arsip</span>
                 <ExternalLink size={12} />
@@ -1527,8 +1528,8 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="bg-white p-3.5 rounded-xl border border-indigo-100 shadow-xs">
-                <span className="text-[10px] font-bold text-indigo-600 uppercase tracking-wider block mb-1">
+              <div className="bg-white p-3.5 rounded-xl border border-sky-100 shadow-xs">
+                <span className="text-xs font-bold text-sky-600 uppercase tracking-wider block mb-1">
                   Nomor Nota Dinas Pengawasan (Arsip)
                 </span>
                 <input
@@ -1536,14 +1537,14 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                   name="nomor_nota_dinas"
                   value={formData.nomor_nota_dinas || ''}
                   onChange={handleChange}
-                  className="w-full font-mono text-xs md:text-sm font-black text-slate-900 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                  className="w-full font-mono text-xs md:text-sm font-black text-slate-900 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
                   placeholder="Contoh: 600.4.6/033.11/17/PW/2026"
                 />
-                <span className="text-[10px] text-slate-400 mt-1 block">Tercatat di data Nota Dinas Pengawasan</span>
+                <span className="text-xs text-slate-400 mt-1 block">Tercatat di data Nota Dinas Pengawasan</span>
               </div>
 
               <div className="bg-white p-3.5 rounded-xl border border-teal-100 shadow-xs">
-                <span className="text-[10px] font-bold text-teal-700 uppercase tracking-wider block mb-1">
+                <span className="text-xs font-bold text-teal-700 uppercase tracking-wider block mb-1">
                   Nomor Berita Acara (BAP Tercetak)
                 </span>
                 <div className="flex items-center gap-2">
@@ -1570,7 +1571,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                     /BAP/17/{new Date(agenda?.tanggal_kunjungan || new Date()).getFullYear()}
                   </span>
                 </div>
-                <span className="text-[10px] text-teal-700/80 mt-1 block">
+                <span className="text-xs text-teal-700/80 mt-1 block">
                   Format resmi yang dicetak pada dokumen Berita Acara
                 </span>
               </div>
@@ -1587,7 +1588,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
               </h3>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">
+                <label className="block text-xs font-bold text-slate-600 uppercase mb-1">
                   {isSPPG ? 'Nama Fasilitas / SPPG' : isTokoModern ? 'Nama Toko Modern / Pasar' : isPerumahan ? 'Nama Perumahan / Pengembang' : 'Nama Usaha / Kegiatan'}
                 </label>
                 <input 
@@ -1600,7 +1601,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Kode KBLI</label>
+                  <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Kode KBLI</label>
                   <input 
                     type="text" 
                     name="kbli" 
@@ -1611,7 +1612,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Tahun Operasi</label>
+                  <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Tahun Operasi</label>
                   <input 
                     type="number" 
                     name="tahun_operasi" 
@@ -1624,7 +1625,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Status Permodalan</label>
+                <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Status Permodalan</label>
                 <input 
                   type="text" 
                   name="status_permodalan" 
@@ -1636,7 +1637,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Alamat Lengkap</label>
+                <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Alamat Lengkap</label>
                 <textarea 
                   name="alamat" 
                   value={formData.alamat} 
@@ -1648,12 +1649,12 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
               </div>
 
               <div className="pt-2 border-t border-slate-100">
-                <label className="block text-[11px] font-bold text-slate-600 uppercase mb-2">
+                <label className="block text-xs font-bold text-slate-600 uppercase mb-2">
                   {isSPPG ? 'Penanggung Jawab Fasilitas' : isTokoModern ? 'Penanggung Jawab Usaha' : isPerumahan ? 'Penanggung Jawab Perumahan' : 'Penanggung Jawab'}
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <span className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Nama Lengkap</span>
+                    <span className="block text-xs font-bold text-slate-400 uppercase mb-1">Nama Lengkap</span>
                     <input 
                       type="text" 
                       name="pj_nama" 
@@ -1664,7 +1665,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                     />
                   </div>
                   <div>
-                    <span className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Jabatan</span>
+                    <span className="block text-xs font-bold text-slate-400 uppercase mb-1">Jabatan</span>
                     <input 
                       type="text" 
                       name="pj_jabatan" 
@@ -1676,7 +1677,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                   </div>
                 </div>
                 <div className="mt-3">
-                  <span className="block text-[10px] font-bold text-slate-400 uppercase mb-1">No. Telp / Fax</span>
+                  <span className="block text-xs font-bold text-slate-400 uppercase mb-1">No. Telp / Fax</span>
                   <input 
                     type="text" 
                     name="telepon" 
@@ -1698,7 +1699,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
 
               {/* Koordinat GPS */}
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Koordinat Titik GPS</label>
+                <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Koordinat Titik GPS</label>
                 <div className="flex gap-2">
                   <input 
                     type="text" 
@@ -1711,7 +1712,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                   <button 
                     type="button" 
                     onClick={handleLocation} 
-                    className="bg-indigo-600 hover:bg-indigo-700 text-white w-11 h-11 flex items-center justify-center rounded-xl shadow-sm transition-all shrink-0"
+                    className="bg-sky-600 hover:bg-sky-700 text-white w-11 h-11 flex items-center justify-center rounded-xl shadow-sm transition-all shrink-0"
                     title="Ambil Lokasi GPS Saat Ini"
                   >
                     <MapPin size={18} />
@@ -1721,10 +1722,10 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
 
               {/* Batas Wilayah 2x2 Grid */}
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 uppercase mb-2">Batas Wilayah Sekitar</label>
+                <label className="block text-xs font-bold text-slate-600 uppercase mb-2">Batas Wilayah Sekitar</label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <span className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Batas Utara</span>
+                    <span className="block text-xs font-bold text-slate-400 uppercase mb-1">Batas Utara</span>
                     <input 
                       type="text" 
                       name="batas_utara" 
@@ -1735,7 +1736,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                     />
                   </div>
                   <div>
-                    <span className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Batas Selatan</span>
+                    <span className="block text-xs font-bold text-slate-400 uppercase mb-1">Batas Selatan</span>
                     <input 
                       type="text" 
                       name="batas_selatan" 
@@ -1746,7 +1747,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                     />
                   </div>
                   <div>
-                    <span className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Batas Barat</span>
+                    <span className="block text-xs font-bold text-slate-400 uppercase mb-1">Batas Barat</span>
                     <input 
                       type="text" 
                       name="batas_barat" 
@@ -1757,7 +1758,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                     />
                   </div>
                   <div>
-                    <span className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Batas Timur</span>
+                    <span className="block text-xs font-bold text-slate-400 uppercase mb-1">Batas Timur</span>
                     <input 
                       type="text" 
                       name="batas_timur" 
@@ -1772,10 +1773,10 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
 
               {/* Luas Area */}
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 uppercase mb-2">Luas Area (m²)</label>
+                <label className="block text-xs font-bold text-slate-600 uppercase mb-2">Luas Area (m²)</label>
                 <div className={`grid ${isFasyankes ? 'grid-cols-3' : 'grid-cols-2'} gap-3`}>
                   <div>
-                    <span className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Luas Total Lahan</span>
+                    <span className="block text-xs font-bold text-slate-400 uppercase mb-1">Luas Total Lahan</span>
                     <input 
                       type="text" 
                       name="luas_total" 
@@ -1787,7 +1788,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                   </div>
                   {(isPerumahan || isTokoModern || isSPPG) ? (
                     <div>
-                      <span className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Luas Bangunan</span>
+                      <span className="block text-xs font-bold text-slate-400 uppercase mb-1">Luas Bangunan</span>
                       <input 
                         type="text" 
                         name="luas_bangunan" 
@@ -1799,7 +1800,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                     </div>
                   ) : (
                     <div>
-                      <span className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Luas Terbangun</span>
+                      <span className="block text-xs font-bold text-slate-400 uppercase mb-1">Luas Terbangun</span>
                       <input 
                         type="text" 
                         name="luas_terbangun" 
@@ -1812,7 +1813,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                   )}
                   {isFasyankes && (
                     <div>
-                      <span className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Luas Terbuka Hijau</span>
+                      <span className="block text-xs font-bold text-slate-400 uppercase mb-1">Luas Terbuka Hijau</span>
                       <input 
                         type="text" 
                         name="luas_terbuka" 
@@ -1837,76 +1838,76 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
             {/* Sisi Kiri: Kapasitas, Tenaga Kerja & Proses */}
             <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
               <h3 className="font-black text-slate-900 uppercase tracking-wider text-sm border-b border-slate-100 pb-3 flex items-center gap-2">
-                <FileText size={16} className="text-indigo-600" />
+                <FileText size={16} className="text-sky-600" />
                 <span>1. Kapasitas & Operasional Produksi</span>
               </h3>
 
               {isIndustri ? (
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Kapasitas Produksi</label>
-                    <textarea name="kapasitas_produksi" value={formData.kapasitas_produksi} onChange={handleChange} rows={2} placeholder="Kapasitas Produksi..." className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400"></textarea>
+                    <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Kapasitas Produksi</label>
+                    <textarea name="kapasitas_produksi" value={formData.kapasitas_produksi} onChange={handleChange} rows={2} placeholder="Kapasitas Produksi..." className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Jenis Produk</label>
-                    <textarea name="jenis_produk" value={formData.jenis_produk} onChange={handleChange} rows={2} placeholder="Jenis Produk..." className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400"></textarea>
+                    <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Jenis Produk</label>
+                    <textarea name="jenis_produk" value={formData.jenis_produk} onChange={handleChange} rows={2} placeholder="Jenis Produk..." className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Jumlah Karyawan</label>
-                      <input type="text" name="jumlah_karyawan" value={formData.jumlah_karyawan} onChange={handleChange} placeholder="Total Pekerja" className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+                      <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Jumlah Karyawan</label>
+                      <input type="text" name="jumlah_karyawan" value={formData.jumlah_karyawan} onChange={handleChange} placeholder="Total Pekerja" className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Jam/Shift Kerja</label>
-                      <input type="text" name="shift_kerja" value={formData.shift_kerja} onChange={handleChange} placeholder="Shift Kerja" className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+                      <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Jam/Shift Kerja</label>
+                      <input type="text" name="shift_kerja" value={formData.shift_kerja} onChange={handleChange} placeholder="Shift Kerja" className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
                     </div>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Bahan Baku Utama</label>
-                    <textarea name="bahan_baku_utama" value={formData.bahan_baku_utama} onChange={handleChange} rows={2} placeholder="Bahan Baku Utama..." className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400"></textarea>
+                    <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Bahan Baku Utama</label>
+                    <textarea name="bahan_baku_utama" value={formData.bahan_baku_utama} onChange={handleChange} rows={2} placeholder="Bahan Baku Utama..." className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Bahan Baku Penolong</label>
-                    <textarea name="bahan_penolong" value={formData.bahan_penolong} onChange={handleChange} rows={2} placeholder="Bahan Baku Penolong..." className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400"></textarea>
+                    <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Bahan Baku Penolong</label>
+                    <textarea name="bahan_penolong" value={formData.bahan_penolong} onChange={handleChange} rows={2} placeholder="Bahan Baku Penolong..." className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Proses Produksi</label>
-                    <textarea name="proses_produksi" value={formData.proses_produksi} onChange={handleChange} rows={3} placeholder="Proses Produksi..." className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400"></textarea>
+                    <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Proses Produksi</label>
+                    <textarea name="proses_produksi" value={formData.proses_produksi} onChange={handleChange} rows={3} placeholder="Proses Produksi..." className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Energi yang Digunakan</label>
-                    <textarea name="energi" value={formData.energi} onChange={handleChange} rows={2} placeholder="Energi yang digunakan..." className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400"></textarea>
+                    <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Energi yang Digunakan</label>
+                    <textarea name="energi" value={formData.energi} onChange={handleChange} rows={2} placeholder="Energi yang digunakan..." className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
                   </div>
                 </div>
               ) : isPerumahan ? (
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Kapasitas Sesuai Izin</label>
-                    <textarea name="kapasitas_izin" value={formData.kapasitas_izin} onChange={handleChange} rows={2} placeholder="Misal: 100 Unit Tipe 36..." className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400"></textarea>
+                    <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Kapasitas Sesuai Izin</label>
+                    <textarea name="kapasitas_izin" value={formData.kapasitas_izin} onChange={handleChange} rows={2} placeholder="Misal: 100 Unit Tipe 36..." className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Kondisi Riil Terbangun</label>
-                    <textarea name="kapasitas_riil" value={formData.kapasitas_riil} onChange={handleChange} rows={2} placeholder="Kondisi Riil Terbangun..." className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400"></textarea>
+                    <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Kondisi Riil Terbangun</label>
+                    <textarea name="kapasitas_riil" value={formData.kapasitas_riil} onChange={handleChange} rows={2} placeholder="Kondisi Riil Terbangun..." className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Jumlah Pekerja / Penghuni</label>
-                    <textarea name="jumlah_pekerja" value={formData.jumlah_pekerja} onChange={handleChange} rows={2} placeholder="Jumlah Pekerja Konstruksi / Penghuni..." className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400"></textarea>
+                    <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Jumlah Pekerja / Penghuni</label>
+                    <textarea name="jumlah_pekerja" value={formData.jumlah_pekerja} onChange={handleChange} rows={2} placeholder="Jumlah Pekerja Konstruksi / Penghuni..." className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Hari Kerja / Minggu</label>
-                      <input type="text" name="hari_kerja_minggu" value={formData.hari_kerja_minggu} onChange={handleChange} placeholder="Cth: 6 hari" className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+                      <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Hari Kerja / Minggu</label>
+                      <input type="text" name="hari_kerja_minggu" value={formData.hari_kerja_minggu} onChange={handleChange} placeholder="Cth: 6 hari" className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Shift Kerja Konstruksi</label>
-                      <input type="text" name="shift_kerja_konstruksi" value={formData.shift_kerja_konstruksi} onChange={handleChange} placeholder="Shift Kerja Konstruksi..." className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+                      <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Shift Kerja Konstruksi</label>
+                      <input type="text" name="shift_kerja_konstruksi" value={formData.shift_kerja_konstruksi} onChange={handleChange} placeholder="Shift Kerja Konstruksi..." className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
                     </div>
                   </div>
                 </div>
               ) : (isTokoModern || isSPPG) ? (
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">
+                    <label className="block text-xs font-bold text-slate-600 uppercase mb-1">
                       {isSPPG ? 'Kapasitas Kegiatan (Tangki LPG / Pengisian Tabung)' : 'Kapasitas Kegiatan'}
                     </label>
                     <input 
@@ -1915,28 +1916,28 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                       value={formData.kapasitas_kegiatan} 
                       onChange={handleChange} 
                       placeholder={isSPPG ? "Kapasitas Tangki (Ton) / Pengisian Tabung (tabung/hari)..." : "Kapasitas (Jumlah Kios/Los/Area Belanja)..."} 
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400" 
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" 
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Jumlah Karyawan & Pengunjung</label>
+                    <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Jumlah Karyawan & Pengunjung</label>
                     <input 
                       type="text" 
                       name="jumlah_karyawan_pengunjung" 
                       value={formData.jumlah_karyawan_pengunjung} 
                       onChange={handleChange} 
                       placeholder={isSPPG ? "Pekerja, staf & sopir/pengunjung per hari..." : "Pekerja & pengunjung per hari..."} 
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400" 
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" 
                     />
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Jam Operasional / Shift</label>
-                      <input type="text" name="shift_kerja" value={formData.shift_kerja} onChange={handleChange} placeholder="Jam operasional/hari..." className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+                      <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Jam Operasional / Shift</label>
+                      <input type="text" name="shift_kerja" value={formData.shift_kerja} onChange={handleChange} placeholder="Jam operasional/hari..." className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Hari Kerja / Minggu</label>
-                      <input type="number" name="hari_kerja_minggu" value={formData.hari_kerja_minggu} onChange={handleChange} placeholder="Jumlah hari buka..." className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+                      <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Hari Kerja / Minggu</label>
+                      <input type="number" name="hari_kerja_minggu" value={formData.hari_kerja_minggu} onChange={handleChange} placeholder="Jumlah hari buka..." className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
                     </div>
                   </div>
                 </div>
@@ -1945,32 +1946,32 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                 <div className="space-y-3">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Kapasitas Izin (TT)</label>
-                      <input type="text" name="kapasitas_izin" value={formData.kapasitas_izin} onChange={handleChange} placeholder="Sesuai Izin" className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+                      <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Kapasitas Izin (TT)</label>
+                      <input type="text" name="kapasitas_izin" value={formData.kapasitas_izin} onChange={handleChange} placeholder="Sesuai Izin" className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Kondisi Riil (TT)</label>
-                      <input type="text" name="kapasitas_riil" value={formData.kapasitas_riil} onChange={handleChange} placeholder="Riil" className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400" />
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Total Pekerja</label>
-                      <input type="text" name="jumlah_karyawan" value={formData.jumlah_karyawan} onChange={handleChange} placeholder="Total Pekerja" className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400" />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Pasien / Hari</label>
-                      <input type="text" name="jumlah_pasien" value={formData.jumlah_pasien} onChange={handleChange} placeholder="Pasien/Hari" className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+                      <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Kondisi Riil (TT)</label>
+                      <input type="text" name="kapasitas_riil" value={formData.kapasitas_riil} onChange={handleChange} placeholder="Riil" className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
                     </div>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Jam/Shift Kerja</label>
-                      <input type="text" name="shift_kerja" value={formData.shift_kerja} onChange={handleChange} placeholder="Shift Kerja" className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+                      <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Total Pekerja</label>
+                      <input type="text" name="jumlah_karyawan" value={formData.jumlah_karyawan} onChange={handleChange} placeholder="Total Pekerja" className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Hari Kerja / Minggu</label>
-                      <input type="text" name="hari_kerja_minggu" value={formData.hari_kerja_minggu} onChange={handleChange} placeholder="Jumlah Hari/Minggu" className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+                      <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Pasien / Hari</label>
+                      <input type="text" name="jumlah_pasien" value={formData.jumlah_pasien} onChange={handleChange} placeholder="Pasien/Hari" className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Jam/Shift Kerja</label>
+                      <input type="text" name="shift_kerja" value={formData.shift_kerja} onChange={handleChange} placeholder="Shift Kerja" className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Hari Kerja / Minggu</label>
+                      <input type="text" name="hari_kerja_minggu" value={formData.hari_kerja_minggu} onChange={handleChange} placeholder="Jumlah Hari/Minggu" className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
                     </div>
                   </div>
                 </div>
@@ -1987,54 +1988,54 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
               {isIndustri ? (
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Pembuangan Air Limbah</label>
+                    <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Pembuangan Air Limbah</label>
                     <textarea name="pembuangan_air" value={formData.pembuangan_air} onChange={handleChange} rows={2} placeholder="Pembuangan Air Limbah..." className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-400"></textarea>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Debit Inlet (m³/hari)</label>
+                      <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Debit Inlet (m³/hari)</label>
                       <input type="text" name="debit_inlet" value={formData.debit_inlet} onChange={handleChange} placeholder="Cth: 153,84" className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-400" />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Debit Outlet (m³/hari)</label>
+                      <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Debit Outlet (m³/hari)</label>
                       <input type="text" name="debit_outlet" value={formData.debit_outlet} onChange={handleChange} placeholder="Cth: 100" className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-400" />
                     </div>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Pengelolaan Sampah Domestik</label>
+                    <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Pengelolaan Sampah Domestik</label>
                     <textarea name="pengelolaan_sampah_umum" value={formData.pengelolaan_sampah_umum} onChange={handleChange} rows={2} placeholder="Sampah Domestik..." className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-400"></textarea>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Pengelolaan Limbah B3</label>
+                    <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Pengelolaan Limbah B3</label>
                     <textarea name="pengelolaan_b3_umum" value={formData.pengelolaan_b3_umum} onChange={handleChange} rows={2} placeholder="Limbah B3..." className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-400"></textarea>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Sumber Air Bersih</label>
+                    <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Sumber Air Bersih</label>
                     <textarea name="sumber_air_bersih" value={formData.sumber_air_bersih} onChange={handleChange} rows={2} placeholder="Sumber Air Bersih..." className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-400"></textarea>
                   </div>
                 </div>
               ) : (
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Teknologi IPAL / Septictank</label>
+                    <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Teknologi IPAL / Septictank</label>
                     <textarea name="teknologi_air_limbah" value={formData.teknologi_air_limbah} onChange={handleChange} rows={2} placeholder="Teknologi Pengelolaan Air Limbah..." className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-400"></textarea>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Volume Air Limbah (m³/hari)</label>
+                      <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Volume Air Limbah (m³/hari)</label>
                       <input type="text" name="volume_air_limbah" value={formData.volume_air_limbah} onChange={handleChange} placeholder="Volume Air Limbah..." className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-400" />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Penggunaan Air (L/Hari)</label>
+                      <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Penggunaan Air (L/Hari)</label>
                       <input type="text" name="penggunaan_air_liter" value={formData.penggunaan_air_liter} onChange={handleChange} placeholder="Penggunaan Air..." className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-400" />
                     </div>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Pemanfaatan Air (Sumur / PDAM)</label>
+                    <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Pemanfaatan Air (Sumur / PDAM)</label>
                     <textarea name="pemanfaatan_air_tanah" value={formData.pemanfaatan_air_tanah} onChange={handleChange} rows={2} placeholder="Pemanfaatan Air Tanah/PDAM..." className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-400"></textarea>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Penggunaan Energi (Listrik / Genset)</label>
+                    <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Penggunaan Energi (Listrik / Genset)</label>
                     <textarea name="penggunaan_energi" value={formData.penggunaan_energi} onChange={handleChange} rows={2} placeholder="Energi Listrik / Genset..." className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-400"></textarea>
                   </div>
                 </div>
@@ -2043,16 +2044,16 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
               {/* Dokumen Perizinan Shared */}
               <div className="pt-3 border-t border-slate-100 space-y-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Dokumen Lingkungan Yang Dimiliki</label>
+                  <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Dokumen Lingkungan Yang Dimiliki</label>
                   <textarea name="dokumen_dimiliki" value={formData.dokumen_dimiliki} onChange={handleChange} rows={2} placeholder={(isPerumahan || isSPPG) ? "Dokumen yang dimiliki (UKL-UPL, SPPL)..." : "Dokumen yang dimiliki..."} className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-400"></textarea>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Persetujuan Lingkungan</label>
+                  <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Persetujuan Lingkungan</label>
                   <textarea name="persetujuan_lingkungan" value={formData.persetujuan_lingkungan} onChange={handleChange} rows={2} placeholder="Persetujuan Lingkungan..." className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-400"></textarea>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Riwayat Ketaatan</label>
+                    <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Riwayat Ketaatan</label>
                     <input 
                       type="text" 
                       name="riwayat_ketaatan" 
@@ -2063,7 +2064,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Inspeksi Terakhir</label>
+                    <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Inspeksi Terakhir</label>
                     <input 
                       type="text" 
                       name="inspeksi_terakhir" 
@@ -2095,7 +2096,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                   1. Daftar Dokumen Izin Yang Ditunjukkan
                 </h4>
                 {isBabNA('1. Dokumen Perizinan Lingkungan') && (
-                  <span className="text-[10px] bg-amber-500 text-slate-950 px-2 py-0.5 rounded-md font-black shadow-xs">
+                  <span className="text-xs bg-amber-500 text-slate-950 px-2 py-0.5 rounded-md font-black shadow-xs">
                     STATUS N/A
                   </span>
                 )}
@@ -2122,7 +2123,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                     ? 'bg-amber-100/80 border-amber-300 text-amber-950'
                     : 'bg-slate-800 border-slate-700 focus-within:ring-2 focus-within:ring-teal-400'
                 }`}>
-                  <span className={`text-[10px] font-black uppercase tracking-wider ${
+                  <span className={`text-xs font-black uppercase tracking-wider ${
                     isBabNA('1. Dokumen Perizinan Lingkungan') ? 'text-amber-900' : 'text-slate-300'
                   }`}>
                     Poin (1 - 10):
@@ -2140,12 +2141,12 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                         : 'text-teal-300 placeholder:text-slate-500'
                     }`}
                   />
-                  <span className={`text-[10px] font-black ${
+                  <span className={`text-xs font-black ${
                     isBabNA('1. Dokumen Perizinan Lingkungan') ? 'text-amber-800' : 'text-slate-400'
                   }`}>/ 10</span>
                 </div>
 
-                <span className="text-[10px] bg-white/20 text-white px-2 py-0.5 rounded-md font-bold">
+                <span className="text-xs bg-white/20 text-white px-2 py-0.5 rounded-md font-bold">
                   {listDokumen.length} Dokumen
                 </span>
               </div>
@@ -2160,7 +2161,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                 <button
                   type="button"
                   onClick={() => toggleBabNA('1. Dokumen Perizinan Lingkungan')}
-                  className="text-[11px] font-black text-amber-800 underline hover:text-amber-950 shrink-0"
+                  className="text-xs font-black text-amber-800 underline hover:text-amber-950 shrink-0"
                 >
                   Aktifkan Kembali
                 </button>
@@ -2232,7 +2233,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                     <div className="flex items-center gap-2.5">
                       <h4 className="font-black text-xs sm:text-sm uppercase tracking-wider">{cat.bab}</h4>
                       {babIsNA && (
-                        <span className="text-[10px] bg-amber-500 text-slate-950 px-2 py-0.5 rounded-md font-black shadow-xs">
+                        <span className="text-xs bg-amber-500 text-slate-950 px-2 py-0.5 rounded-md font-black shadow-xs">
                           STATUS N/A
                         </span>
                       )}
@@ -2254,16 +2255,16 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                       </button>
 
                       {!babIsNA && hasScores && (
-                        <span className="text-[10px] bg-teal-500/30 text-teal-200 border border-teal-400/30 px-2.5 py-0.5 rounded-md font-bold">
+                        <span className="text-xs bg-teal-500/30 text-teal-200 border border-teal-400/30 px-2.5 py-0.5 rounded-md font-bold">
                           Rata-rata: {avgPoin}/10 (Skor: {skorBab})
                         </span>
                       )}
                       {!babIsNA && naItems.length > 0 && !hasScores && (
-                        <span className="text-[10px] bg-amber-500/30 text-amber-200 border border-amber-400/30 px-2 py-0.5 rounded-md font-bold">
+                        <span className="text-xs bg-amber-500/30 text-amber-200 border border-amber-400/30 px-2 py-0.5 rounded-md font-bold">
                           {naItems.length} Butir N/A
                         </span>
                       )}
-                      <span className="text-[10px] bg-white/20 text-white px-2 py-0.5 rounded-md font-bold">
+                      <span className="text-xs bg-white/20 text-white px-2 py-0.5 rounded-md font-bold">
                         {cat.items.length} Poin Evaluasi
                       </span>
                     </div>
@@ -2278,7 +2279,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                       <button
                         type="button"
                         onClick={() => toggleBabNA(cat.bab)}
-                        className="text-[11px] font-black text-amber-800 underline hover:text-amber-950 shrink-0"
+                        className="text-xs font-black text-amber-800 underline hover:text-amber-950 shrink-0"
                       >
                         Aktifkan Kembali
                       </button>
@@ -2304,7 +2305,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
 
                             {/* Poin Evaluasi (1 - 10 / N/A) */}
                             <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto pl-10 sm:pl-0">
-                              <span className="text-[11px] font-black uppercase tracking-wider text-slate-500">
+                              <span className="text-xs font-black uppercase tracking-wider text-slate-500">
                                 Poin:
                               </span>
                               <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl border transition-all ${
@@ -2332,7 +2333,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                                 onClick={() => {
                                   handlePoinChange(catIdx, itemIdx, itemIsNA ? '' : 'N/A');
                                 }}
-                                className={`px-2 py-1 rounded-lg text-[10px] font-black border transition-all ${
+                                className={`px-2 py-1 rounded-lg text-xs font-black border transition-all ${
                                   itemIsNA 
                                     ? 'bg-amber-500 text-slate-950 border-amber-600 shadow-xs' 
                                     : 'bg-slate-100 hover:bg-slate-200 text-slate-600 border-slate-200'
@@ -2346,7 +2347,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
 
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pl-0 sm:pl-11">
                             <div>
-                              <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
+                              <label className="block text-xs font-bold text-slate-500 uppercase mb-1">
                                 Kondisi Eksisting Lapangan
                               </label>
                               <textarea 
@@ -2360,7 +2361,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                               />
                             </div>
                             <div>
-                              <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
+                              <label className="block text-xs font-bold text-slate-500 uppercase mb-1">
                                 Keterangan / Catatan Teknis
                               </label>
                               <textarea 
@@ -2412,7 +2413,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                     </button>
                   )}
                   <div>
-                    <label className="block text-[10px] font-black text-slate-500 uppercase mb-1.5">
+                    <label className="block text-xs font-black text-slate-500 uppercase mb-1.5">
                       Pilih Foto #{i + 1}
                     </label>
                     <input 
@@ -2423,7 +2424,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-black text-slate-500 uppercase mb-1">
+                    <label className="block text-xs font-black text-slate-500 uppercase mb-1">
                       Keterangan Foto
                     </label>
                     <input 
@@ -2502,11 +2503,11 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                   <h4 className="text-xs font-black text-slate-700 uppercase tracking-wider">
                     Komponen Penilaian & Skor Ketaatan
                   </h4>
-                  <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-teal-100 text-teal-800 border border-teal-200 flex items-center gap-1">
+                  <span className="text-xs font-black uppercase px-2 py-0.5 rounded-md bg-teal-100 text-teal-800 border border-teal-200 flex items-center gap-1">
                     <Lock size={10} /> Terkunci Otomatis
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-500 font-medium mt-0.5">
+                <p className="text-xs text-slate-500 font-medium mt-0.5">
                   Daftar komponen dan nilai skor terisi otomatis dari Checklist Ketaatan di Tahap 3 (tidak dapat diedit manual).
                 </p>
               </div>
@@ -2557,7 +2558,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
 
                       {/* Info Nilai Otomatis dari Checklist */}
                       {!isNA && stat && stat.hasScore && (
-                        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-teal-700 bg-teal-50 border border-teal-200/80 px-2.5 py-1 rounded-lg ml-0 sm:ml-10 w-fit">
+                        <div className="flex items-center gap-1.5 text-xs font-semibold text-teal-700 bg-teal-50 border border-teal-200/80 px-2.5 py-1 rounded-lg ml-0 sm:ml-10 w-fit">
                           <span className="w-1.5 h-1.5 rounded-full bg-teal-500"></span>
                           <span>
                             {stat.isDokumen ? (
@@ -2569,7 +2570,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                         </div>
                       )}
                       {!isNA && stat && !stat.hasScore && (
-                        <div className="text-[11px] font-medium text-slate-400 ml-0 sm:ml-10">
+                        <div className="text-xs font-medium text-slate-400 ml-0 sm:ml-10">
                           * Belum ada poin di checklist ({stat.totalItems} butir belum dinilai di Tahap 3)
                         </div>
                       )}
@@ -2611,7 +2612,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
             {/* Banner Skor Rata-rata */}
             <div className="bg-slate-900 text-white p-6 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
               <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-1">
+                <span className="text-xs font-black uppercase tracking-wider text-slate-400 block mb-1">
                   Nilai Rata-Rata Ketaatan
                 </span>
                 <div className="flex items-baseline gap-2">
@@ -2625,7 +2626,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                   return (
                     <>
                       {stats.naCount > 0 && (
-                        <p className="text-[11px] text-amber-300 font-semibold mt-1">
+                        <p className="text-xs text-amber-300 font-semibold mt-1">
                           * {stats.naCount} komponen N/A diabaikan. Rata-rata dihitung dari {stats.validCount} komponen bernilai angka.
                         </p>
                       )}
@@ -2635,7 +2636,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
               </div>
 
               <div className="text-center sm:text-right">
-                <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-1">
+                <span className="text-xs font-black uppercase tracking-wider text-slate-400 block mb-1">
                   Status Kesimpulan
                 </span>
                 <span className={`inline-block px-5 py-2.5 rounded-xl font-black text-sm uppercase tracking-wider ${
@@ -2667,17 +2668,17 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                     Penyimpanan Tanda Tangan & Paraf
                   </h4>
                   {saveStatus === 'saving' && (
-                    <span className="text-[10px] font-bold text-amber-400 bg-amber-400/20 px-2 py-0.5 rounded-full animate-pulse flex items-center gap-1">
+                    <span className="text-xs font-bold text-amber-400 bg-amber-400/20 px-2 py-0.5 rounded-full animate-pulse flex items-center gap-1">
                       <Clock size={10} /> Menyimpan...
                     </span>
                   )}
                   {saveStatus === 'saved' && (
-                    <span className="text-[10px] font-bold text-teal-400 bg-teal-400/20 px-2 py-0.5 rounded-full flex items-center gap-1">
+                    <span className="text-xs font-bold text-teal-400 bg-teal-400/20 px-2 py-0.5 rounded-full flex items-center gap-1">
                       <CheckCircle2 size={10} /> Tersimpan Aman
                     </span>
                   )}
                 </div>
-                <p className="text-[11px] text-slate-400 mt-0.5">
+                <p className="text-xs text-slate-400 mt-0.5">
                   Setiap goresan tanda tangan & paraf tersimpan otomatis ke browser dan database agar aman jika halaman ter-refresh.
                 </p>
               </div>
@@ -2707,7 +2708,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
           <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-amber-700 bg-amber-100 px-2.5 py-1 rounded-md inline-block mb-1">
+                <span className="text-xs font-black uppercase tracking-wider text-amber-700 bg-amber-100 px-2.5 py-1 rounded-md inline-block mb-1">
                   Pihak {isSPPG ? 'Fasilitas / SPPG' : isTokoModern ? 'Toko Modern / Pasar' : isPerumahan ? 'Pengembang' : kategori || 'Usaha'}
                 </span>
                 <h4 className="font-black text-sm text-slate-900 uppercase">
@@ -2736,7 +2737,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Nama Lengkap</label>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Nama Lengkap</label>
                     <input 
                       type="text" 
                       value={perw.nama} 
@@ -2748,7 +2749,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Jabatan / Bagian</label>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Jabatan / Bagian</label>
                     <input 
                       type="text" 
                       value={perw.jabatan} 
@@ -2760,7 +2761,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Nomor HP</label>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Nomor HP</label>
                     <input 
                       type="text" 
                       value={perw.telepon} 
@@ -2777,7 +2778,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                 <div className="flex flex-col sm:flex-row gap-4 pt-2 items-start">
                   <div className="flex-1 min-w-0 w-full">
                     <div className="flex items-center justify-between mb-1.5">
-                      <span className="text-[10px] font-black uppercase tracking-wider text-slate-600">
+                      <span className="text-xs font-black uppercase tracking-wider text-slate-600">
                         Tanda Tangan
                       </span>
                       <div className="flex items-center gap-1.5">
@@ -2789,7 +2790,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                               if (l[idx]) l[idx].savedTtd = val;
                               setListPerwakilan(l);
                             })}
-                            className="text-[10px] font-bold text-amber-600 hover:text-amber-800 underline"
+                            className="text-xs font-bold text-amber-600 hover:text-amber-800 underline"
                           >
                             Urungkan
                           </button>
@@ -2801,7 +2802,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                             if (l[idx]) l[idx].savedTtd = null;
                             setListPerwakilan(l);
                           })}
-                          className="text-[10px] font-bold text-rose-600 hover:text-rose-800"
+                          className="text-xs font-bold text-rose-600 hover:text-rose-800"
                         >
                           Hapus / Ulangi
                         </button>
@@ -2810,7 +2811,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                     <div className="relative border border-slate-300 rounded-xl overflow-hidden bg-white h-28 shadow-inner select-none" style={{ touchAction: 'none' }}>
                       <div className="absolute inset-0 pointer-events-none flex flex-col justify-end p-2.5 opacity-25 select-none">
                         <div className="w-full border-b border-dashed border-slate-400"></div>
-                        <span className="text-[9px] text-slate-500 mt-1 uppercase font-bold tracking-wider">Area Tanda Tangan</span>
+                        <span className="text-xs text-slate-500 mt-1 uppercase font-bold tracking-wider">Area Tanda Tangan</span>
                       </div>
                       <SignatureCanvas 
                         ref={(ref) => { 
@@ -2834,7 +2835,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
 
                   <div className="w-full sm:w-48 md:w-56 shrink-0">
                     <div className="flex items-center justify-between mb-1.5">
-                      <span className="text-[10px] font-black uppercase tracking-wider text-slate-600">
+                      <span className="text-xs font-black uppercase tracking-wider text-slate-600">
                         Paraf Singkat
                       </span>
                       <div className="flex items-center gap-1.5">
@@ -2846,7 +2847,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                               if (l[idx]) l[idx].savedParaf = val;
                               setListPerwakilan(l);
                             })}
-                            className="text-[10px] font-bold text-amber-600 hover:text-amber-800 underline"
+                            className="text-xs font-bold text-amber-600 hover:text-amber-800 underline"
                           >
                             Urungkan
                           </button>
@@ -2858,7 +2859,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                             if (l[idx]) l[idx].savedParaf = null;
                             setListPerwakilan(l);
                           })}
-                          className="text-[10px] font-bold text-rose-600 hover:text-rose-800"
+                          className="text-xs font-bold text-rose-600 hover:text-rose-800"
                         >
                           Hapus / Ulangi
                         </button>
@@ -2867,7 +2868,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                     <div className="relative border border-slate-300 rounded-xl overflow-hidden bg-white h-28 shadow-inner select-none" style={{ touchAction: 'none' }}>
                       <div className="absolute inset-0 pointer-events-none flex flex-col justify-end p-2.5 opacity-25 select-none">
                         <div className="w-full border-b border-dashed border-slate-400"></div>
-                        <span className="text-[9px] text-slate-500 mt-1 uppercase font-bold tracking-wider">Area Paraf</span>
+                        <span className="text-xs text-slate-500 mt-1 uppercase font-bold tracking-wider">Area Paraf</span>
                       </div>
                       <SignatureCanvas 
                         ref={(ref) => { 
@@ -2904,7 +2905,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
             <div className="pt-4 border-t border-slate-100">
               <div className="w-full sm:w-56">
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-[10px] font-black uppercase tracking-wider text-slate-700">
+                  <label className="text-xs font-black uppercase tracking-wider text-slate-700">
                     Paraf {isSPPG ? 'Fasilitas' : 'Perusahaan'} (Footer Dokumen)
                   </label>
                   <div className="flex items-center gap-1.5">
@@ -2914,7 +2915,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                         onClick={() => handleUndoClearPad('paraf_pemrakarsa', parafPemrakarsaRef.current, (val) => {
                           if (savedSignaturesRef.current) savedSignaturesRef.current.paraf_pemrakarsa = val;
                         })}
-                        className="text-[10px] font-bold text-amber-600 hover:text-amber-800 underline"
+                        className="text-xs font-bold text-amber-600 hover:text-amber-800 underline"
                       >
                         Urungkan
                       </button>
@@ -2924,7 +2925,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                       onClick={() => handleClearPad('paraf_pemrakarsa', parafPemrakarsaRef.current, () => {
                         if (savedSignaturesRef.current) savedSignaturesRef.current.paraf_pemrakarsa = null;
                       })}
-                      className="text-[10px] font-bold text-rose-600 hover:text-rose-800"
+                      className="text-xs font-bold text-rose-600 hover:text-rose-800"
                     >
                       Hapus / Ulangi
                     </button>
@@ -2933,7 +2934,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                 <div className="relative border border-slate-300 rounded-xl overflow-hidden bg-slate-50 h-24 shadow-inner w-full select-none" style={{ touchAction: 'none' }}>
                   <div className="absolute inset-0 pointer-events-none flex flex-col justify-end p-2 opacity-25 select-none">
                     <div className="w-full border-b border-dashed border-slate-400"></div>
-                    <span className="text-[9px] text-slate-500 mt-0.5 uppercase font-bold tracking-wider">Paraf Footer Dokumen</span>
+                    <span className="text-xs text-slate-500 mt-0.5 uppercase font-bold tracking-wider">Paraf Footer Dokumen</span>
                   </div>
                   <SignatureCanvas 
                     ref={(ref) => {
@@ -2960,7 +2961,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
           {/* Bagian Tim Pengawas DLH */}
           <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
             <div className="border-b border-slate-100 pb-3">
-              <span className="text-[10px] font-black uppercase tracking-wider text-teal-800 bg-teal-100 px-2.5 py-1 rounded-md inline-block mb-1">
+              <span className="text-xs font-black uppercase tracking-wider text-teal-800 bg-teal-100 px-2.5 py-1 rounded-md inline-block mb-1">
                 Tim Pengawas DLH
               </span>
               <h4 className="font-black text-sm text-slate-900 uppercase">
@@ -2978,7 +2979,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                   <div className="flex gap-3 items-start">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-[9px] font-black uppercase text-slate-500">TTD</span>
+                        <span className="text-xs font-black uppercase text-slate-500">TTD</span>
                         <div className="flex items-center gap-1.5">
                           {clearedHistory[`tim_ttd_${idx}`] && (
                             <button
@@ -2986,7 +2987,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                               onClick={() => handleUndoClearPad(`tim_ttd_${idx}`, sigTimRefs.current[idx], (val) => {
                                 if (savedSignaturesRef.current?.ttd_tim) savedSignaturesRef.current.ttd_tim[idx] = val;
                               })}
-                              className="text-[9px] font-bold text-amber-600 hover:text-amber-800 underline"
+                              className="text-xs font-bold text-amber-600 hover:text-amber-800 underline"
                             >
                               Urungkan
                             </button>
@@ -2996,7 +2997,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                             onClick={() => handleClearPad(`tim_ttd_${idx}`, sigTimRefs.current[idx], () => {
                               if (savedSignaturesRef.current?.ttd_tim) savedSignaturesRef.current.ttd_tim[idx] = null;
                             })}
-                            className="text-[9px] font-bold text-rose-600 hover:text-rose-800"
+                            className="text-xs font-bold text-rose-600 hover:text-rose-800"
                           >
                             Hapus
                           </button>
@@ -3005,7 +3006,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                       <div className="relative border border-slate-300 rounded-xl overflow-hidden bg-white h-24 shadow-inner select-none" style={{ touchAction: 'none' }}>
                         <div className="absolute inset-0 pointer-events-none flex flex-col justify-end p-2 opacity-25 select-none">
                           <div className="w-full border-b border-dashed border-slate-400"></div>
-                          <span className="text-[9px] text-slate-500 mt-0.5 uppercase font-bold tracking-wider">TTD Petugas</span>
+                          <span className="text-xs text-slate-500 mt-0.5 uppercase font-bold tracking-wider">TTD Petugas</span>
                         </div>
                         <SignatureCanvas 
                           ref={(ref) => { 
@@ -3029,7 +3030,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
 
                     <div className="w-28 sm:w-32 shrink-0">
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-[9px] font-black uppercase text-slate-500">Paraf</span>
+                        <span className="text-xs font-black uppercase text-slate-500">Paraf</span>
                         <div className="flex items-center gap-1.5">
                           {clearedHistory[`tim_paraf_${idx}`] && (
                             <button
@@ -3037,7 +3038,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                               onClick={() => handleUndoClearPad(`tim_paraf_${idx}`, parafTimRefs.current[idx], (val) => {
                                 if (savedSignaturesRef.current?.paraf_tim) savedSignaturesRef.current.paraf_tim[idx] = val;
                               })}
-                              className="text-[9px] font-bold text-amber-600 hover:text-amber-800 underline"
+                              className="text-xs font-bold text-amber-600 hover:text-amber-800 underline"
                             >
                               Urungkan
                             </button>
@@ -3047,7 +3048,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                             onClick={() => handleClearPad(`tim_paraf_${idx}`, parafTimRefs.current[idx], () => {
                               if (savedSignaturesRef.current?.paraf_tim) savedSignaturesRef.current.paraf_tim[idx] = null;
                             })}
-                            className="text-[9px] font-bold text-rose-600 hover:text-rose-800"
+                            className="text-xs font-bold text-rose-600 hover:text-rose-800"
                           >
                             Hapus
                           </button>
@@ -3056,7 +3057,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                       <div className="relative border border-slate-300 rounded-xl overflow-hidden bg-white h-24 shadow-inner select-none" style={{ touchAction: 'none' }}>
                         <div className="absolute inset-0 pointer-events-none flex flex-col justify-end p-2 opacity-25 select-none">
                           <div className="w-full border-b border-dashed border-slate-400"></div>
-                          <span className="text-[9px] text-slate-500 mt-0.5 uppercase font-bold tracking-wider">Paraf Petugas</span>
+                          <span className="text-xs text-slate-500 mt-0.5 uppercase font-bold tracking-wider">Paraf Petugas</span>
                         </div>
                         <SignatureCanvas 
                           ref={(ref) => { 
@@ -3087,7 +3088,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
           <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
               <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-indigo-800 bg-indigo-100 px-2.5 py-1 rounded-md inline-block mb-1">
+                <span className="text-xs font-black uppercase tracking-wider text-sky-800 bg-sky-100 px-2.5 py-1 rounded-md inline-block mb-1">
                   Pihak Saksi / Pendamping
                 </span>
                 <h4 className="font-black text-sm text-slate-900 uppercase">
@@ -3103,7 +3104,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                   sigSaksiRefs.current.push(null);
                   parafSaksiRefs.current.push(null);
                 }} 
-                className="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors border border-indigo-200 self-start sm:self-auto shadow-sm"
+                className="px-3 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors border border-sky-200 self-start sm:self-auto shadow-sm"
               >
                 <PlusCircle size={14} /> Tambah Saksi
               </button>
@@ -3120,7 +3121,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                     sigSaksiRefs.current.push(null);
                     parafSaksiRefs.current.push(null);
                   }}
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-black inline-flex items-center gap-1.5 shadow-sm"
+                  className="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-black inline-flex items-center gap-1.5 shadow-sm"
                 >
                   <PlusCircle size={14} /> Tambah Saksi / Pendamping
                 </button>
@@ -3141,7 +3142,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                             setSaksiTugas(updated);
                           }}
                           placeholder="Nama Saksi..."
-                          className="w-full text-xs font-black text-slate-900 bg-transparent border-0 border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:ring-0 px-1 py-0.5"
+                          className="w-full text-xs font-black text-slate-900 bg-transparent border-0 border-b border-transparent hover:border-slate-300 focus:border-sky-500 focus:ring-0 px-1 py-0.5"
                         />
                       </div>
                       {saksiTugas.length > 1 && (
@@ -3159,7 +3160,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                               savedSignaturesRef.current.paraf_saksi.splice(idx, 1);
                             }
                           }}
-                          className="text-[10px] font-bold text-rose-500 hover:text-rose-700 shrink-0"
+                          className="text-xs font-bold text-rose-500 hover:text-rose-700 shrink-0"
                         >
                           Hapus Saksi
                         </button>
@@ -3168,7 +3169,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
 
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <label className="block text-[9px] font-bold text-slate-400 uppercase mb-1">Jabatan / Instansi</label>
+                        <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Jabatan / Instansi</label>
                         <input 
                           type="text" 
                           value={saksiDetails[idx]?.jabatan || ''} 
@@ -3178,11 +3179,11 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                             setSaksiDetails(newDetails);
                           }} 
                           placeholder="Jabatan..." 
-                          className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400" 
+                          className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" 
                         />
                       </div>
                       <div>
-                        <label className="block text-[9px] font-bold text-slate-400 uppercase mb-1">Nomor HP</label>
+                        <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Nomor HP</label>
                         <input 
                           type="text" 
                           value={saksiDetails[idx]?.telepon || ''} 
@@ -3192,7 +3193,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                             setSaksiDetails(newDetails);
                           }} 
                           placeholder="08..." 
-                          className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400" 
+                          className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" 
                         />
                       </div>
                     </div>
@@ -3200,7 +3201,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                     <div className="flex gap-3 items-start">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between mb-1">
-                          <span className="text-[9px] font-black uppercase text-slate-500">TTD Saksi</span>
+                          <span className="text-xs font-black uppercase text-slate-500">TTD Saksi</span>
                           <div className="flex items-center gap-1.5">
                             {clearedHistory[`saksi_ttd_${idx}`] && (
                               <button
@@ -3208,7 +3209,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                                 onClick={() => handleUndoClearPad(`saksi_ttd_${idx}`, sigSaksiRefs.current[idx], (val) => {
                                   if (savedSignaturesRef.current?.ttd_saksi) savedSignaturesRef.current.ttd_saksi[idx] = val;
                                 })}
-                                className="text-[9px] font-bold text-amber-600 hover:text-amber-800 underline"
+                                className="text-xs font-bold text-amber-600 hover:text-amber-800 underline"
                               >
                                 Urungkan
                               </button>
@@ -3218,7 +3219,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                               onClick={() => handleClearPad(`saksi_ttd_${idx}`, sigSaksiRefs.current[idx], () => {
                                 if (savedSignaturesRef.current?.ttd_saksi) savedSignaturesRef.current.ttd_saksi[idx] = null;
                               })}
-                              className="text-[9px] font-bold text-rose-600 hover:text-rose-800"
+                              className="text-xs font-bold text-rose-600 hover:text-rose-800"
                             >
                               Hapus
                             </button>
@@ -3227,7 +3228,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                         <div className="relative border border-slate-300 rounded-xl overflow-hidden bg-white h-24 shadow-inner select-none" style={{ touchAction: 'none' }}>
                           <div className="absolute inset-0 pointer-events-none flex flex-col justify-end p-2 opacity-25 select-none">
                             <div className="w-full border-b border-dashed border-slate-400"></div>
-                            <span className="text-[9px] text-slate-500 mt-0.5 uppercase font-bold tracking-wider">TTD Saksi</span>
+                            <span className="text-xs text-slate-500 mt-0.5 uppercase font-bold tracking-wider">TTD Saksi</span>
                           </div>
                           <SignatureCanvas 
                             ref={(ref) => { 
@@ -3251,7 +3252,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
 
                       <div className="w-28 sm:w-32 shrink-0">
                         <div className="flex items-center justify-between mb-1">
-                          <span className="text-[9px] font-black uppercase text-slate-500">Paraf</span>
+                          <span className="text-xs font-black uppercase text-slate-500">Paraf</span>
                           <div className="flex items-center gap-1.5">
                             {clearedHistory[`saksi_paraf_${idx}`] && (
                               <button
@@ -3259,7 +3260,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                                 onClick={() => handleUndoClearPad(`saksi_paraf_${idx}`, parafSaksiRefs.current[idx], (val) => {
                                   if (savedSignaturesRef.current?.paraf_saksi) savedSignaturesRef.current.paraf_saksi[idx] = val;
                                 })}
-                                className="text-[9px] font-bold text-amber-600 hover:text-amber-800 underline"
+                                className="text-xs font-bold text-amber-600 hover:text-amber-800 underline"
                               >
                                 Urungkan
                               </button>
@@ -3269,7 +3270,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                               onClick={() => handleClearPad(`saksi_paraf_${idx}`, parafSaksiRefs.current[idx], () => {
                                 if (savedSignaturesRef.current?.paraf_saksi) savedSignaturesRef.current.paraf_saksi[idx] = null;
                               })}
-                              className="text-[9px] font-bold text-rose-600 hover:text-rose-800"
+                              className="text-xs font-bold text-rose-600 hover:text-rose-800"
                             >
                               Hapus
                             </button>
@@ -3278,7 +3279,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                         <div className="relative border border-slate-300 rounded-xl overflow-hidden bg-white h-24 shadow-inner select-none" style={{ touchAction: 'none' }}>
                           <div className="absolute inset-0 pointer-events-none flex flex-col justify-end p-2 opacity-25 select-none">
                             <div className="w-full border-b border-dashed border-slate-400"></div>
-                            <span className="text-[9px] text-slate-500 mt-0.5 uppercase font-bold tracking-wider">Paraf Saksi</span>
+                            <span className="text-xs text-slate-500 mt-0.5 uppercase font-bold tracking-wider">Paraf Saksi</span>
                           </div>
                           <SignatureCanvas 
                             ref={(ref) => { 
@@ -3315,10 +3316,10 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
           <div className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                <span className="text-[10px] font-black uppercase tracking-wider text-teal-700 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-lg">
+                <span className="text-xs font-black uppercase tracking-wider text-teal-700 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-lg">
                   Tahap 6 • Pratinjau Dokumen BAP
                 </span>
-                <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
+                <span className="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
                   Hasil Otomatis Docx Sesuai Format Resmi
                 </span>
               </div>
@@ -3357,7 +3358,7 @@ export default function BAPFormPage({ params }: { params: Promise<{ id: string }
                 type="button"
                 onClick={handlePrintDocx}
                 disabled={previewLoading}
-                className="px-4 py-2.5 rounded-xl border border-indigo-200 text-xs font-bold text-indigo-800 bg-indigo-50 hover:bg-indigo-100 transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-50"
+                className="px-4 py-2.5 rounded-xl border border-sky-200 text-xs font-bold text-sky-800 bg-sky-50 hover:bg-sky-100 transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-50"
               >
                 <Printer size={14} />
                 <span>Cetak / Simpan PDF</span>

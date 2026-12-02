@@ -524,10 +524,11 @@ export default function FormBAP({ agendaData, setScreen, supabase }: any) {
                     onChange={(e: any) => { const v = e.target.value; updateFormData('koordinat', v) }}
                   />
                   <button 
+                    type="button"
                     onClick={getLocation}
-                    className="bg-indigo-400 justify-center px-4 rounded-xl border border-outline-variant shadow-sm hover:shadow-md transition-shadow active:shadow-sm hover:shadow-md transition-shadow active:translate-y-1 active:translate-x-1"
+                    className="bg-sky-500 hover:bg-sky-600 text-white justify-center px-4 min-h-[44px] rounded-xl border border-outline-variant shadow-sm hover:shadow-md transition-all"
                   >
-                    <span className="text-on-surface font-bold uppercase text-xs tracking-wider">Ambil</span>
+                    <span className="font-bold uppercase text-xs tracking-wider">Ambil</span>
                   </button>
                 </div>
               </div>
@@ -873,7 +874,8 @@ export default function FormBAP({ agendaData, setScreen, supabase }: any) {
           )}
 
           <button 
-            className="w-full ${step === totalSteps ? 'bg-indigo-500' : 'bg-secondary text-on-secondary'} border border-outline-variant rounded-xl py-4 items-center shadow-sm hover:shadow-md transition-shadow active:shadow-sm hover:shadow-md transition-shadow active:translate-y-1 active:translate-x-1 mt-4"
+            type="button"
+            className={`w-full ${step === totalSteps ? 'bg-sky-600 hover:bg-sky-700 text-white' : 'bg-secondary text-on-secondary'} border border-outline-variant rounded-xl py-4 min-h-[48px] items-center shadow-sm hover:shadow-md transition-all mt-4`}
             onClick={step === totalSteps ? submitBAP : nextStep}
             disabled={isSaving}
           >

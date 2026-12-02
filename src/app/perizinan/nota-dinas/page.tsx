@@ -85,7 +85,7 @@ export default function NotaDinasPerizinanPage() {
         
         {/* Header */}
         <div className="flex items-center gap-4 mb-6">
-          <Link href="/perizinan" className="w-12 h-12 shrink-0 bg-white border border-slate-200 text-slate-700 rounded-xl flex items-center justify-center shadow-sm hover:bg-slate-50 transition-all">
+          <Link href="/perizinan" aria-label="Kembali ke Dashboard Perizinan" className="w-12 h-12 shrink-0 bg-white border border-slate-200 text-slate-700 rounded-xl flex items-center justify-center shadow-sm hover:bg-slate-50 transition-all">
             <ArrowLeft size={24} />
           </Link>
           <div>
@@ -107,11 +107,11 @@ export default function NotaDinasPerizinanPage() {
         )}
 
         <form onSubmit={handleSubmit} className="bg-white rounded-3xl shadow-lg border border-slate-200 overflow-hidden">
-          <div className="bg-purple-600 p-6 text-white flex items-center gap-4">
+          <div className="bg-emerald-600 p-6 text-white flex items-center gap-4">
             <FileText size={32} />
             <div>
               <h2 className="text-xl font-black uppercase tracking-widest">Formulir Isian Surat</h2>
-              <p className="text-purple-200 font-medium text-sm">Penomoran menggunakan format 600.4.1/...</p>
+              <p className="text-emerald-100 font-medium text-sm">Penomoran menggunakan format 600.4.1/...</p>
             </div>
           </div>
 
@@ -123,24 +123,24 @@ export default function NotaDinasPerizinanPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Hal / Perihal</label>
-                  <input type="text" name="hal" required placeholder="Contoh: Laporan Hasil Verifikasi / Pemeriksaan..." className="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 outline-none transition-all" />
+                  <input type="text" name="hal" required placeholder="Contoh: Laporan Hasil Verifikasi / Pemeriksaan..." className="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 outline-none transition-all" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Yth. Tujuan</label>
-                  <input type="text" name="yth" required defaultValue="Kepala Dinas Lingkungan Hidup Kab. Sragen" className="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 outline-none transition-all" />
+                  <input type="text" name="yth" required defaultValue="Kepala Dinas Lingkungan Hidup Kab. Sragen" className="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 outline-none transition-all" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Dari</label>
-                  <input type="text" name="dari" required defaultValue="Tim Teknis Perizinan" className="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 outline-none transition-all" />
+                  <input type="text" name="dari" required defaultValue="Tim Teknis Perizinan" className="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 outline-none transition-all" />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Sifat</label>
-                    <input type="text" name="sifat" required defaultValue="Biasa" className="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 outline-none transition-all" />
+                    <input type="text" name="sifat" required defaultValue="Biasa" className="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 outline-none transition-all" />
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Lampiran</label>
-                    <input type="text" name="lampiran" required defaultValue="1 (Satu) Berkas" className="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 outline-none transition-all" />
+                    <input type="text" name="lampiran" required defaultValue="1 (Satu) Berkas" className="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 outline-none transition-all" />
                   </div>
                 </div>
               </div>
@@ -158,17 +158,17 @@ export default function NotaDinasPerizinanPage() {
                       value={p}
                       onChange={(e) => updatePetugas(idx, e.target.value)}
                       placeholder="Nama Petugas" 
-                      className="w-full bg-slate-50 border-2 border-slate-200 rounded-xl pl-10 pr-4 py-3 text-sm font-bold text-slate-900 focus:border-purple-500 outline-none transition-all" 
+                      className="w-full bg-slate-50 border-2 border-slate-200 rounded-xl pl-10 pr-4 py-3 text-sm font-bold text-slate-900 focus:border-emerald-500 outline-none transition-all" 
                     />
                   </div>
                   {petugasList.length > 1 && (
-                    <button type="button" onClick={() => removePetugas(idx)} className="p-3 text-rose-500 hover:bg-rose-50 rounded-xl transition-all border-2 border-transparent hover:border-rose-200">
+                    <button type="button" aria-label="Hapus petugas" onClick={() => removePetugas(idx)} className="w-11 h-11 flex items-center justify-center text-rose-500 hover:bg-rose-50 rounded-xl transition-all border-2 border-transparent hover:border-rose-200">
                       <X size={20} />
                     </button>
                   )}
                 </div>
               ))}
-              <button type="button" onClick={addPetugas} className="flex items-center gap-2 text-sm font-black text-purple-600 hover:text-purple-700 bg-purple-50 px-4 py-2 rounded-xl transition-all uppercase tracking-widest">
+              <button type="button" onClick={addPetugas} className="flex items-center gap-2 text-sm font-black text-emerald-700 hover:text-emerald-800 bg-emerald-50 border border-emerald-200 px-4 py-2.5 min-h-[42px] rounded-xl transition-all uppercase tracking-widest">
                 <Plus size={16} /> Tambah Petugas
               </button>
             </div>
@@ -179,7 +179,7 @@ export default function NotaDinasPerizinanPage() {
             <button 
               type="submit" 
               disabled={loading}
-              className="px-8 py-4 bg-purple-600 hover:bg-purple-700 disabled:opacity-70 disabled:hover:translate-y-0 text-white font-black text-sm uppercase tracking-widest rounded-xl shadow-lg hover:-translate-y-1 hover:shadow-xl transition-all flex items-center gap-3"
+              className="px-8 py-4 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-70 disabled:hover:translate-y-0 text-white font-black text-sm uppercase tracking-widest rounded-xl shadow-lg hover:-translate-y-1 hover:shadow-xl transition-all flex items-center gap-3"
             >
               {loading ? <LottieLoader size={24} /> : <Send size={20} />}
               {loading ? 'Memproses...' : 'Generate Surat'}

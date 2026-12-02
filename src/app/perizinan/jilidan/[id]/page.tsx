@@ -252,7 +252,7 @@ export default function JilidanPage({ params }: { params: Promise<{ id: string }
                 <label className="block text-xs font-bold text-on-surface mb-2 uppercase tracking-wider">Tanggal Penerimaan Jilidan</label>
                 <input type="date" name="tanggal_penerimaan_jilidan" defaultValue={doc.tanggal_penerimaan_jilidan || new Date().toISOString().split('T')[0]}
                   className="w-full bg-surface border border-outline-variant text-on-surface text-sm font-bold rounded-xl p-3 focus:shadow-sm hover:shadow-md transition-shadow transition-all outline-none" />
-                <p className="text-[10px] text-on-surface-variant mt-2 font-bold uppercase">* Kosongkan jika belum menyerahkan jilidan buku final.</p>
+                <p className="text-xs text-on-surface-variant mt-2 font-bold uppercase">* Kosongkan jika belum menyerahkan jilidan buku final.</p>
               </div>
 
               <div>
@@ -275,7 +275,7 @@ export default function JilidanPage({ params }: { params: Promise<{ id: string }
           <div className="pt-8 border-t border-outline-variant flex flex-col sm:flex-row justify-between items-center gap-4 mt-8">
             <Link
               href={`/perizinan/arsip/${doc.id}`}
-              className="w-full sm:w-auto px-6 py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl border border-indigo-700 shadow-sm hover:-translate-y-1 transition-all flex items-center justify-center gap-2 uppercase tracking-wider text-sm"
+              className="w-full sm:w-auto px-6 py-4 min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl border border-emerald-700 shadow-sm hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 uppercase tracking-wider text-sm"
             >
               Lanjut ke Tahap 12: Arsip Perizinan <ArrowRight size={18} />
             </Link>

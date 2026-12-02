@@ -12,7 +12,6 @@ import {
   Calendar, 
   MapPin, 
   Image as ImageIcon, 
-  ExternalLink,
   Users,
   Paperclip
 } from 'lucide-react';
@@ -139,9 +138,9 @@ export default function DaftarArsipBidangPage() {
   const getTimBadgeClass = (tim: string) => {
     const t = (tim || '').toLowerCase();
     if (t.includes('perizinan')) return 'bg-emerald-50 text-emerald-800 border-emerald-200';
-    if (t.includes('pengawasan')) return 'bg-blue-50 text-blue-800 border-blue-200';
-    if (t.includes('pengaduan') || t.includes('aduan')) return 'bg-purple-50 text-purple-800 border-purple-200';
-    return 'bg-amber-50 text-amber-800 border-amber-200';
+    if (t.includes('pengawasan')) return 'bg-sky-50 text-sky-800 border-sky-200';
+    if (t.includes('pengaduan') || t.includes('aduan')) return 'bg-orange-50 text-orange-800 border-orange-200';
+    return 'bg-slate-100 text-slate-800 border-slate-200';
   };
 
   if (loading) {
@@ -151,17 +150,17 @@ export default function DaftarArsipBidangPage() {
   return (
     <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 space-y-6 pb-20">
       
-      {/* Header NeoBrutalism */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-md text-slate-900 relative overflow-hidden">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-xs text-slate-900 relative overflow-hidden">
         <div className="flex items-center gap-4 relative z-10">
           <Link 
             href="/arsip" 
-            className="w-12 h-12 rounded-2xl bg-slate-50 text-slate-700 border border-slate-200 flex items-center justify-center hover:bg-slate-100 hover:text-slate-900 transition-all shrink-0"
+            className="w-12 h-12 rounded-2xl bg-slate-50 text-slate-700 border border-slate-200 flex items-center justify-center hover:bg-slate-100 hover:text-slate-900 transition-colors shrink-0"
             title="Kembali ke Hub Pusat Arsip"
+            aria-label="Kembali ke Hub Pusat Arsip"
           >
             <ArrowLeft size={22} />
           </Link>
-          <div className="w-14 h-14 shrink-0 rounded-2xl bg-amber-400 text-amber-950 flex items-center justify-center shadow-sm">
+          <div className="w-14 h-14 shrink-0 rounded-2xl bg-slate-800 text-white flex items-center justify-center shadow-xs">
             <FolderOpen size={28} />
           </div>
           <div>
@@ -175,13 +174,13 @@ export default function DaftarArsipBidangPage() {
         </div>
         
         <div className="flex items-center flex-wrap gap-3 relative z-10">
-          <div className="bg-slate-100 px-4 py-2.5 rounded-xl border border-slate-200 flex items-center gap-2 text-xs font-bold text-slate-700">
-            <FileText size={16} className="text-amber-500" />
+          <div className="bg-slate-100 px-4 min-h-[42px] rounded-xl border border-slate-200 flex items-center gap-2 text-xs font-bold text-slate-700 tabular-nums">
+            <FileText size={16} className="text-slate-600" />
             Total {docs.length} Kegiatan
           </div>
           <Link 
             href="/arsip/bidang/tambah" 
-            className="bg-amber-400 hover:bg-amber-500 text-amber-950 px-5 py-2.5 rounded-xl text-xs font-bold shadow-sm transition-all border border-amber-300 flex items-center gap-2 uppercase tracking-wider"
+            className="bg-emerald-600 hover:bg-emerald-700 text-white px-5 min-h-[42px] rounded-xl text-xs font-bold shadow-xs transition-colors flex items-center gap-2 uppercase tracking-wider"
           >
             <Plus size={16} /> Tambah Arsip
           </Link>
@@ -242,7 +241,7 @@ export default function DaftarArsipBidangPage() {
         </div>
 
         {/* Quick Count */}
-        <div className="text-xs font-bold text-slate-500 whitespace-nowrap px-3 py-2 bg-slate-100 rounded-xl">
+        <div className="text-xs font-bold text-slate-500 whitespace-nowrap px-3 py-2 bg-slate-100 rounded-xl tabular-nums">
           Hasil: <span className="text-slate-900">{filteredDocs.length}</span> Arsip
         </div>
       </div>
@@ -313,10 +312,10 @@ export default function DaftarArsipBidangPage() {
                               href={resolveFileUrl(dokUrls[0])}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 px-2 py-0.5 bg-blue-50 text-blue-700 border border-blue-200 rounded-md text-[11px] font-bold hover:bg-blue-100 transition-colors"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 bg-sky-50 text-sky-700 border border-sky-200 rounded-md text-xs font-bold hover:bg-sky-100 transition-colors"
                               title="Buka Dokumentasi Foto"
                             >
-                              <ImageIcon size={11} /> Foto ({dokUrls.length})
+                              <ImageIcon size={12} /> Foto ({dokUrls.length})
                             </a>
                           )}
                           {undUrls.length > 0 && (
@@ -324,10 +323,10 @@ export default function DaftarArsipBidangPage() {
                               href={resolveFileUrl(undUrls[0])}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 px-2 py-0.5 bg-purple-50 text-purple-700 border border-purple-200 rounded-md text-[11px] font-bold hover:bg-purple-100 transition-colors"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 bg-orange-50 text-orange-700 border border-orange-200 rounded-md text-xs font-bold hover:bg-orange-100 transition-colors"
                               title="Buka Undangan Acara"
                             >
-                              <FileText size={11} /> Undangan ({undUrls.length})
+                              <FileText size={12} /> Undangan ({undUrls.length})
                             </a>
                           )}
                           {berkasUrls.length > 0 && (
@@ -335,23 +334,25 @@ export default function DaftarArsipBidangPage() {
                               href={resolveFileUrl(berkasUrls[0])}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-md text-[11px] font-bold hover:bg-emerald-100 transition-colors"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-md text-xs font-bold hover:bg-emerald-100 transition-colors"
                               title="Buka Berkas Lain"
                             >
-                              <Paperclip size={11} /> Berkas ({berkasUrls.length})
+                              <Paperclip size={12} /> Berkas ({berkasUrls.length})
                             </a>
                           )}
                           {dokUrls.length === 0 && undUrls.length === 0 && berkasUrls.length === 0 && (
-                            <span className="text-xs text-slate-300 italic">Tanpa Lampiran</span>
+                            <span className="text-xs text-slate-400 italic">Tanpa Lampiran</span>
                           )}
                         </div>
                       </td>
 
                       <td className="px-5 py-4 text-center">
                         <button 
+                          type="button"
                           onClick={() => handleDelete(d.id)}
                           disabled={deletingId === d.id}
-                          className="px-2.5 py-1.5 text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg transition-colors inline-flex items-center gap-1 disabled:opacity-50"
+                          aria-label={`Hapus arsip ${d.nama_kegiatan}`}
+                          className="px-3 min-h-[36px] text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition-colors inline-flex items-center gap-1.5 disabled:opacity-50"
                           title="Hapus Arsip Kegiatan"
                         >
                           <Trash2 size={13} />
@@ -382,24 +383,25 @@ export default function DaftarArsipBidangPage() {
           </table>
         </div>
 
-        {/* Pagination */}
         {totalPages > 1 && (
           <div className="bg-slate-50 border-t border-slate-200 p-4 md:p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <span className="text-xs font-bold text-slate-600 uppercase">
+            <span className="text-xs font-bold text-slate-600 uppercase tabular-nums">
               Menampilkan {paginatedDocs.length} dari {filteredDocs.length} kegiatan (Halaman {currentPage} dari {totalPages})
             </span>
             <div className="flex gap-2">
               <button 
+                type="button"
                 onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
-                className="px-4 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 uppercase shadow-sm hover:bg-slate-100 disabled:opacity-40 disabled:hover:bg-white transition-all"
+                className="px-4 min-h-[42px] bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 uppercase shadow-xs hover:bg-slate-100 disabled:opacity-40 disabled:hover:bg-white transition-colors"
               >
                 Sebelumnya
               </button>
               <button 
+                type="button"
                 onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages}
-                className="px-4 py-2 bg-amber-400 text-amber-950 border border-amber-300 rounded-xl text-xs font-bold uppercase shadow-sm hover:bg-amber-500 disabled:opacity-40 disabled:hover:bg-amber-400 transition-all"
+                className="px-4 min-h-[42px] bg-slate-800 text-white rounded-xl text-xs font-bold uppercase shadow-xs hover:bg-slate-900 disabled:opacity-40 disabled:hover:bg-slate-800 transition-colors"
               >
                 Selanjutnya
               </button>

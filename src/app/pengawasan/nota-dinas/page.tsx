@@ -4,8 +4,8 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { 
   ArrowLeft, FileText, Send, Building2, User, Plus, X, 
-  Archive, Sparkles, CheckCircle2, Download, Search, Calendar, 
-  MapPin, Check, ExternalLink, Zap
+  Archive, CheckCircle2, Search, Calendar, 
+  MapPin, Check, Zap
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 const supabase = createClient();
@@ -68,6 +68,18 @@ export default function NotaDinasPengawasanPage() {
         }
       });
   }, []);
+
+  useEffect(() => {
+    if (!showPickerModal && !generatedDoc) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (showPickerModal) setShowPickerModal(false);
+        else if (generatedDoc) setGeneratedDoc(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [showPickerModal, generatedDoc]);
 
   // Kegiatan Helpers
   const addKegiatan = () => setKegiatanList(prev => [...prev, { nama_usaha: '', hasil_pengawasan: '' }]);
@@ -245,18 +257,19 @@ export default function NotaDinasPengawasanPage() {
         {/* HEADER CARD - SAMA DENGAN GAYA DASHBOARD PENGAWASAN */}
         <div className="bg-white border border-slate-200 rounded-[2rem] p-6 md:p-8 shadow-lg relative overflow-hidden">
           {/* Decorative Circle */}
-          <div className="absolute -top-10 -right-10 w-40 h-40 bg-fuchsia-50 rounded-full border border-slate-200 opacity-60 pointer-events-none"></div>
+          <div className="absolute -top-10 -right-10 w-40 h-40 bg-sky-50 rounded-full border border-slate-200 opacity-60 pointer-events-none"></div>
 
           <div className="flex flex-col md:flex-row gap-5 items-start relative z-10">
             <Link 
               href="/pengawasan" 
-              className="w-16 h-16 shrink-0 bg-indigo-500 text-white rounded-2xl border border-slate-200 flex items-center justify-center shadow-md hover:bg-indigo-600 hover:-translate-y-1 hover:shadow-md transition-all"
+              aria-label="Kembali ke Dashboard Pengawasan"
+              className="w-16 h-16 shrink-0 bg-sky-600 text-white rounded-2xl border border-slate-200 flex items-center justify-center shadow-md hover:bg-sky-700 hover:-translate-y-1 hover:shadow-md transition-all"
               title="Kembali ke Dashboard Pengawasan"
             >
               <ArrowLeft size={32} />
             </Link>
 
-            <div className="w-16 h-16 rounded-2xl bg-fuchsia-100 text-fuchsia-700 border-[3px] border-slate-200 flex items-center justify-center shadow-sm shrink-0">
+            <div className="w-16 h-16 rounded-2xl bg-sky-100 text-sky-700 border-[3px] border-slate-200 flex items-center justify-center shadow-sm shrink-0">
               <FileText size={32} strokeWidth={2.5} />
             </div>
 
@@ -269,14 +282,14 @@ export default function NotaDinasPengawasanPage() {
               </p>
 
               <div className="flex flex-wrap gap-3 mt-6">
-                <div className="inline-flex items-center gap-2 px-4 py-2 bg-slate-50 text-slate-700 font-black text-xs uppercase tracking-wider border-[2px] border-slate-200 rounded-xl shadow-sm">
-                  <Sparkles size={15} className="text-fuchsia-600" />
+                <div className="inline-flex items-center gap-2 px-4 py-2 min-h-[42px] bg-slate-50 text-slate-700 font-black text-xs uppercase tracking-wider border-[2px] border-slate-200 rounded-xl shadow-sm tabular-nums">
+                  <FileText size={15} className="text-sky-600" />
                   <span>Pola Nomor: 600.4.6 / [No] / [Bulan] / 17 / PW / 2026</span>
                 </div>
 
                 <Link
                   href="/arsip/nota-dinas"
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 font-black text-xs uppercase tracking-wider border-[2px] border-slate-200 rounded-xl shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all"
+                  className="inline-flex items-center gap-2 px-4 py-2 min-h-[42px] bg-white hover:bg-slate-50 text-slate-700 font-black text-xs uppercase tracking-wider border-[2px] border-slate-200 rounded-xl shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all"
                 >
                   <Archive size={15} />
                   <span>Lihat Arsip Nota Dinas</span>
@@ -289,7 +302,7 @@ export default function NotaDinasPengawasanPage() {
         {errorMsg && (
           <div className="bg-rose-50 text-rose-800 p-4 rounded-2xl font-bold border-2 border-rose-200 text-xs md:text-sm shadow-sm flex items-center justify-between gap-3">
             <span>{errorMsg}</span>
-            <button onClick={() => setErrorMsg('')} className="p-1 hover:bg-rose-100 rounded-lg">
+            <button type="button" aria-label="Tutup pesan error" onClick={() => setErrorMsg('')} className="w-9 h-9 flex items-center justify-center hover:bg-rose-100 rounded-lg shrink-0">
               <X size={16} />
             </button>
           </div>
@@ -301,7 +314,7 @@ export default function NotaDinasPengawasanPage() {
           {/* TOOLBAR ATAS: TARIK DATA CEPAT */}
           <div className="p-5 md:p-6 bg-slate-50/80 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <span className="text-[10px] font-black uppercase tracking-widest text-fuchsia-700 bg-fuchsia-100 px-2.5 py-1 rounded-md border border-fuchsia-200">
+              <span className="text-xs font-black uppercase tracking-widest text-sky-700 bg-sky-100 px-2.5 py-1 rounded-md border border-sky-200">
                 Otomasi Data
               </span>
               <h3 className="text-sm font-black text-slate-800 uppercase tracking-wide mt-1">
@@ -312,7 +325,7 @@ export default function NotaDinasPengawasanPage() {
             <button
               type="button"
               onClick={() => setShowPickerModal(true)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-500 hover:bg-indigo-600 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-md hover:-translate-y-0.5 hover:shadow-lg transition-all"
+              className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[42px] bg-sky-600 hover:bg-sky-700 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-md hover:-translate-y-0.5 hover:shadow-lg transition-all"
             >
               <Zap size={16} />
               <span>Pilih Dari Agenda Lapangan</span>
@@ -324,7 +337,7 @@ export default function NotaDinasPengawasanPage() {
             {/* SEKSI 1: INFORMASI KEPALA SURAT */}
             <div className="space-y-4">
               <div className="flex items-center gap-2.5 border-b-2 border-slate-100 pb-3">
-                <span className="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-black text-xs flex items-center justify-center border border-indigo-200">
+                <span className="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 font-black text-xs flex items-center justify-center border border-sky-200 tabular-nums">
                   1
                 </span>
                 <h3 className="font-black text-slate-900 uppercase tracking-widest text-sm">
@@ -344,7 +357,7 @@ export default function NotaDinasPengawasanPage() {
                     value={formData.hal}
                     onChange={e => setFormData({ ...formData, hal: e.target.value })}
                     placeholder="Contoh: Laporan Hasil Pengawasan Lingkungan Hidup terhadap PT..." 
-                    className="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:border-indigo-500 focus:bg-white outline-none transition-all" 
+                    className="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:border-sky-500 focus:bg-white outline-none transition-all" 
                   />
                 </div>
 
@@ -358,7 +371,7 @@ export default function NotaDinasPengawasanPage() {
                     required 
                     value={formData.yth}
                     onChange={e => setFormData({ ...formData, yth: e.target.value })}
-                    className="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:border-indigo-500 focus:bg-white outline-none transition-all" 
+                    className="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:border-sky-500 focus:bg-white outline-none transition-all" 
                   />
                 </div>
 
@@ -372,7 +385,7 @@ export default function NotaDinasPengawasanPage() {
                     required 
                     value={formData.dari}
                     onChange={e => setFormData({ ...formData, dari: e.target.value })}
-                    className="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:border-indigo-500 focus:bg-white outline-none transition-all" 
+                    className="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:border-sky-500 focus:bg-white outline-none transition-all" 
                   />
                 </div>
 
@@ -386,9 +399,9 @@ export default function NotaDinasPengawasanPage() {
                         key={s}
                         type="button"
                         onClick={() => setFormData({ ...formData, sifat: s })}
-                        className={`flex-1 py-2.5 text-xs font-black uppercase tracking-wider rounded-xl border transition-all ${
+                        className={`flex-1 py-2.5 min-h-[42px] text-xs font-black uppercase tracking-wider rounded-xl border transition-all ${
                           formData.sifat === s
-                            ? 'bg-indigo-50 text-indigo-700 border-indigo-300 shadow-sm'
+                            ? 'bg-sky-50 text-sky-700 border-sky-300 shadow-sm'
                             : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-white'
                         }`}
                       >
@@ -409,7 +422,7 @@ export default function NotaDinasPengawasanPage() {
                     value={formData.lampiran}
                     onChange={e => setFormData({ ...formData, lampiran: e.target.value })}
                     placeholder="Contoh: 1 (Satu) Berkas" 
-                    className="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:border-indigo-500 focus:bg-white outline-none transition-all" 
+                    className="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:border-sky-500 focus:bg-white outline-none transition-all" 
                   />
                 </div>
               </div>
@@ -419,7 +432,7 @@ export default function NotaDinasPengawasanPage() {
             <div className="space-y-4">
               <div className="flex items-center justify-between border-b-2 border-slate-100 pb-3">
                 <div className="flex items-center gap-2.5">
-                  <span className="w-7 h-7 rounded-lg bg-teal-100 text-teal-700 font-black text-xs flex items-center justify-center border border-teal-200">
+                  <span className="w-7 h-7 rounded-lg bg-teal-100 text-teal-700 font-black text-xs flex items-center justify-center border border-teal-200 tabular-nums">
                     2
                   </span>
                   <h3 className="font-black text-slate-900 uppercase tracking-widest text-sm">
@@ -430,7 +443,7 @@ export default function NotaDinasPengawasanPage() {
                 <button 
                   type="button" 
                   onClick={addKegiatan} 
-                  className="inline-flex items-center gap-1.5 text-xs font-black text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3 py-1.5 rounded-xl transition-all uppercase tracking-wider shadow-sm"
+                  className="inline-flex items-center gap-1.5 text-xs font-black text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-3 py-2 min-h-[38px] rounded-xl transition-all uppercase tracking-wider shadow-sm"
                 >
                   <Plus size={14} /> Tambah Objek
                 </button>
@@ -440,15 +453,16 @@ export default function NotaDinasPengawasanPage() {
                 {kegiatanList.map((keg, idx) => (
                   <div key={idx} className="bg-slate-50 p-5 rounded-2xl border-2 border-slate-200 relative space-y-4 shadow-sm">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-black uppercase tracking-wider text-slate-700 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-xs flex items-center gap-1.5">
+                      <span className="text-xs font-black uppercase tracking-wider text-slate-700 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-xs flex items-center gap-1.5 tabular-nums">
                         <Building2 size={13} className="text-teal-600" /> Objek Pengawasan #{idx + 1}
                       </span>
 
                       {kegiatanList.length > 1 && (
                         <button 
                           type="button" 
+                          aria-label="Hapus objek ini"
                           onClick={() => removeKegiatan(idx)} 
-                          className="text-rose-500 hover:text-rose-700 hover:bg-rose-50 p-1.5 rounded-lg border border-transparent hover:border-rose-200 transition-all"
+                          className="w-9 h-9 flex items-center justify-center text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg border border-transparent hover:border-rose-200 transition-all"
                           title="Hapus objek ini"
                         >
                           <X size={16} />
@@ -466,7 +480,7 @@ export default function NotaDinasPengawasanPage() {
                         value={keg.nama_usaha} 
                         onChange={(e) => updateKegiatan(idx, 'nama_usaha', e.target.value)} 
                         placeholder="Contoh: PT. Sumber Makmur Abadi / RSUD Sragen"
-                        className="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition-all" 
+                        className="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-900 focus:border-sky-500 focus:ring-2 focus:ring-sky-100 outline-none transition-all" 
                       />
                     </div>
 
@@ -480,7 +494,7 @@ export default function NotaDinasPengawasanPage() {
                         value={keg.hasil_pengawasan} 
                         onChange={(e) => updateKegiatan(idx, 'hasil_pengawasan', e.target.value)} 
                         placeholder="Tuliskan temuan atau hasil inspeksi lapangan..."
-                        className="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition-all resize-y"
+                        className="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-900 focus:border-sky-500 focus:ring-2 focus:ring-sky-100 outline-none transition-all resize-y"
                       ></textarea>
                     </div>
                   </div>
@@ -492,7 +506,7 @@ export default function NotaDinasPengawasanPage() {
             <div className="space-y-4">
               <div className="flex items-center justify-between border-b-2 border-slate-100 pb-3">
                 <div className="flex items-center gap-2.5">
-                  <span className="w-7 h-7 rounded-lg bg-violet-100 text-violet-700 font-black text-xs flex items-center justify-center border border-violet-200">
+                  <span className="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 font-black text-xs flex items-center justify-center border border-sky-200 tabular-nums">
                     3
                   </span>
                   <h3 className="font-black text-slate-900 uppercase tracking-widest text-sm">
@@ -503,7 +517,7 @@ export default function NotaDinasPengawasanPage() {
                 <button 
                   type="button" 
                   onClick={addPetugas} 
-                  className="inline-flex items-center gap-1.5 text-xs font-black text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3 py-1.5 rounded-xl transition-all uppercase tracking-wider shadow-sm"
+                  className="inline-flex items-center gap-1.5 text-xs font-black text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-3 py-2 min-h-[38px] rounded-xl transition-all uppercase tracking-wider shadow-sm"
                 >
                   <Plus size={14} /> Tambah Petugas Manual
                 </button>
@@ -512,7 +526,7 @@ export default function NotaDinasPengawasanPage() {
               {/* QUICK CHIPS MASTER TIM PENGAWAS */}
               {officers.length > 0 && (
                 <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 block">
+                  <span className="text-xs font-black uppercase tracking-wider text-slate-500 block">
                     Klik untuk memilih cepat petugas dari Master DLH:
                   </span>
                   <div className="flex flex-wrap gap-2">
@@ -523,7 +537,7 @@ export default function NotaDinasPengawasanPage() {
                           key={officer.id}
                           type="button"
                           onClick={() => handleToggleOfficer(officer.nama)}
-                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl border transition-all ${
+                          className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] text-xs font-bold rounded-xl border transition-all ${
                             isSelected
                               ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
                               : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
@@ -542,7 +556,7 @@ export default function NotaDinasPengawasanPage() {
               <div className="space-y-2.5">
                 {petugasList.map((p, idx) => (
                   <div key={idx} className="flex items-center gap-2">
-                    <span className="w-8 h-8 shrink-0 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center border border-slate-200">
+                    <span className="w-8 h-8 shrink-0 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center border border-slate-200 tabular-nums">
                       {idx + 1}
                     </span>
                     <div className="flex-1 relative">
@@ -552,14 +566,15 @@ export default function NotaDinasPengawasanPage() {
                         value={p}
                         onChange={(e) => updatePetugas(idx, e.target.value)}
                         placeholder="Nama Lengkap Petugas & Gelar" 
-                        className="w-full bg-slate-50 border-2 border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm font-bold text-slate-900 focus:bg-white focus:border-indigo-500 outline-none transition-all" 
+                        className="w-full bg-slate-50 border-2 border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm font-bold text-slate-900 focus:bg-white focus:border-sky-500 outline-none transition-all" 
                       />
                     </div>
                     {petugasList.length > 1 && (
                       <button 
                         type="button" 
+                        aria-label="Hapus baris petugas"
                         onClick={() => removePetugas(idx)} 
-                        className="p-2.5 text-rose-500 hover:bg-rose-50 rounded-xl transition-all border border-transparent hover:border-rose-200"
+                        className="w-9 h-9 flex items-center justify-center text-rose-500 hover:bg-rose-50 rounded-xl transition-all border border-transparent hover:border-rose-200 shrink-0"
                         title="Hapus baris ini"
                       >
                         <X size={18} />
@@ -582,7 +597,7 @@ export default function NotaDinasPengawasanPage() {
               <button
                 type="button"
                 onClick={resetForm}
-                className="px-5 py-3.5 bg-white hover:bg-slate-100 text-slate-700 font-black text-xs uppercase tracking-widest rounded-xl border border-slate-200 transition-all shadow-sm"
+                className="px-5 py-3.5 min-h-[44px] bg-white hover:bg-slate-100 text-slate-700 font-black text-xs uppercase tracking-widest rounded-xl border border-slate-200 transition-all shadow-sm"
               >
                 Reset Form
               </button>
@@ -590,7 +605,7 @@ export default function NotaDinasPengawasanPage() {
               <button 
                 type="submit" 
                 disabled={loading || !formData.hal.trim()}
-                className="px-8 py-3.5 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white font-black text-xs uppercase tracking-widest rounded-xl shadow-md hover:-translate-y-0.5 hover:shadow-lg transition-all flex items-center gap-2.5"
+                className="px-8 py-3.5 min-h-[44px] bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white font-black text-xs uppercase tracking-widest rounded-xl shadow-md hover:-translate-y-0.5 hover:shadow-lg transition-all flex items-center gap-2.5"
               >
                 {loading ? (
                   <>
@@ -612,13 +627,21 @@ export default function NotaDinasPengawasanPage() {
 
       {/* MODAL 1: PICKER AGENDA PENGAWASAN */}
       {showPickerModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white border border-slate-200 rounded-[2rem] w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150">
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setShowPickerModal(false)}
+        >
+          <div
+            className="bg-white border border-slate-200 rounded-[2rem] w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150"
+            onClick={(e) => e.stopPropagation()}
+          >
             
             {/* Modal Header */}
             <div className="p-6 border-b border-slate-200 flex items-center justify-between bg-slate-50">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-700 border border-slate-200 flex items-center justify-center shadow-xs">
+                <div className="w-12 h-12 rounded-xl bg-sky-100 text-sky-700 border border-slate-200 flex items-center justify-center shadow-xs">
                   <Zap size={24} />
                 </div>
                 <div>
@@ -633,8 +656,9 @@ export default function NotaDinasPengawasanPage() {
 
               <button
                 type="button"
+                aria-label="Tutup modal pilih agenda"
                 onClick={() => setShowPickerModal(false)}
-                className="p-2 hover:bg-slate-200 rounded-xl transition-all"
+                className="w-9 h-9 flex items-center justify-center hover:bg-slate-200 rounded-xl transition-all"
               >
                 <X size={20} />
               </button>
@@ -649,7 +673,7 @@ export default function NotaDinasPengawasanPage() {
                   placeholder="Cari nama kegiatan atau pemrakarsa..."
                   value={searchAgendaQuery}
                   onChange={e => setSearchAgendaQuery(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2 text-xs font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-100 focus:border-indigo-500"
+                  className="w-full min-h-[42px] bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2 text-xs font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-100 focus:border-sky-500"
                 />
               </div>
             </div>
@@ -670,29 +694,29 @@ export default function NotaDinasPengawasanPage() {
                     key={item.id}
                     type="button"
                     onClick={() => handleSelectAgenda(item)}
-                    className="w-full p-4 text-left bg-white hover:bg-indigo-50/60 border border-slate-200 hover:border-indigo-300 rounded-2xl transition-all shadow-xs group"
+                    className="w-full p-4 text-left bg-white hover:bg-sky-50/60 border border-slate-200 hover:border-sky-300 rounded-2xl transition-all shadow-xs group"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 group-hover:bg-indigo-100 group-hover:text-indigo-800">
+                        <span className="text-xs font-black uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 group-hover:bg-sky-100 group-hover:text-sky-800">
                           {item.kategori || 'Umum'}
                         </span>
-                        <h4 className="font-black text-sm text-slate-900 mt-1 uppercase group-hover:text-indigo-600 transition-colors">
+                        <h4 className="font-black text-sm text-slate-900 mt-1 group-hover:text-sky-700 transition-colors">
                           {item.nama_kegiatan}
                         </h4>
-                        <p className="text-xs font-bold text-slate-600 uppercase">
+                        <p className="text-xs font-bold text-slate-600">
                           Pemrakarsa: {item.nama_pemrakarsa || '—'}
                         </p>
                       </div>
 
-                      <span className="text-[11px] font-bold text-slate-500 shrink-0 flex items-center gap-1">
-                        <Calendar size={13} className="text-indigo-500" />
+                      <span className="text-xs font-bold text-slate-500 shrink-0 flex items-center gap-1 tabular-nums">
+                        <Calendar size={13} className="text-sky-600" />
                         {item.tanggal_kunjungan ? new Date(item.tanggal_kunjungan).toLocaleDateString('id-ID', { dateStyle: 'medium' }) : '—'}
                       </span>
                     </div>
 
                     {item.alamat_lokasi && (
-                      <p className="text-[11px] text-slate-500 font-medium mt-2 flex items-start gap-1 line-clamp-1">
+                      <p className="text-xs text-slate-500 font-medium mt-2 flex items-start gap-1 line-clamp-1">
                         <MapPin size={12} className="text-rose-500 shrink-0 mt-0.5" />
                         {item.alamat_lokasi}
                       </p>
@@ -701,7 +725,7 @@ export default function NotaDinasPengawasanPage() {
                     {Array.isArray(item.tim_tugas) && item.tim_tugas.length > 0 && (
                       <div className="mt-2.5 flex flex-wrap gap-1.5 pt-2 border-t border-slate-100">
                         {item.tim_tugas.map((t: string, idx: number) => (
-                          <span key={idx} className="text-[10px] font-bold px-2 py-0.5 bg-slate-100 text-slate-700 rounded-md">
+                          <span key={idx} className="text-xs font-bold px-2 py-0.5 bg-slate-100 text-slate-700 rounded-md">
                             {t}
                           </span>
                         ))}
@@ -717,7 +741,7 @@ export default function NotaDinasPengawasanPage() {
               <button
                 type="button"
                 onClick={() => setShowPickerModal(false)}
-                className="px-5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 font-black text-xs uppercase tracking-wider rounded-xl transition-all"
+                className="px-5 py-2.5 min-h-[42px] bg-slate-200 hover:bg-slate-300 text-slate-800 font-black text-xs uppercase tracking-wider rounded-xl transition-all"
               >
                 Tutup
               </button>
@@ -728,15 +752,23 @@ export default function NotaDinasPengawasanPage() {
 
       {/* MODAL 2: SUKSES TERBIT SURAT */}
       {generatedDoc && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white border border-slate-200 rounded-[2rem] w-full max-w-md p-7 text-center shadow-2xl space-y-5 animate-in zoom-in-95 duration-200 relative overflow-hidden">
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setGeneratedDoc(null)}
+        >
+          <div
+            className="bg-white border border-slate-200 rounded-[2rem] w-full max-w-md p-7 text-center shadow-2xl space-y-5 animate-in zoom-in-95 duration-200 relative overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
             
             <div className="w-16 h-16 bg-emerald-100 text-emerald-700 border-[3px] border-slate-200 rounded-2xl flex items-center justify-center mx-auto shadow-sm">
               <CheckCircle2 size={36} strokeWidth={2.5} />
             </div>
 
             <div>
-              <span className="text-[10px] font-black uppercase tracking-widest text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-md border border-emerald-300">
+              <span className="text-xs font-black uppercase tracking-widest text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-md border border-emerald-300">
                 Surat Berhasil Diterbitkan
               </span>
               <h3 className="text-2xl font-black text-slate-900 tracking-tight uppercase mt-2">
@@ -749,7 +781,7 @@ export default function NotaDinasPengawasanPage() {
 
             <div className="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 text-left space-y-2">
               <div>
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">
                   Nomor Otomatis
                 </span>
                 <span className="font-mono text-xs font-black text-slate-900">
@@ -757,7 +789,7 @@ export default function NotaDinasPengawasanPage() {
                 </span>
               </div>
               <div className="border-t border-slate-200 pt-2">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">
                   Perihal
                 </span>
                 <p className="text-xs font-bold text-slate-700 leading-snug">
@@ -769,7 +801,7 @@ export default function NotaDinasPengawasanPage() {
             <div className="space-y-2.5 pt-2">
               <Link
                 href="/arsip/nota-dinas"
-                className="w-full bg-slate-900 hover:bg-slate-800 text-white font-black text-xs uppercase tracking-widest py-3.5 rounded-xl shadow-md hover:-translate-y-0.5 hover:shadow-lg transition-all flex items-center justify-center gap-2"
+                className="w-full min-h-[44px] bg-slate-900 hover:bg-slate-800 text-white font-black text-xs uppercase tracking-widest py-3.5 rounded-xl shadow-md hover:-translate-y-0.5 hover:shadow-lg transition-all flex items-center justify-center gap-2"
               >
                 <Archive size={16} />
                 <span>Buka di Arsip Nota Dinas</span>
@@ -778,7 +810,7 @@ export default function NotaDinasPengawasanPage() {
               <button
                 type="button"
                 onClick={resetForm}
-                className="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-xs uppercase tracking-widest py-3 rounded-xl transition-all"
+                className="w-full min-h-[44px] bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-xs uppercase tracking-widest py-3 rounded-xl transition-all"
               >
                 Buat Nota Dinas Lainnya
               </button>

@@ -277,20 +277,20 @@ export default function DaftarPerizinanPage() {
               <h4 className="text-xs font-black text-slate-400 uppercase tracking-wider mb-2">Riwayat Tanggal Penting</h4>
               <ul className="space-y-1.5">
                 <li className="flex justify-between items-center border-b border-slate-100 pb-1">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase">Tgl Masuk</span>
-                  <span className="text-[10px] font-black text-slate-900">{d.tanggal_masuk_dokumen || '-'}</span>
+                  <span className="text-xs font-bold text-slate-500 uppercase">Tgl Masuk</span>
+                  <span className="text-xs font-black text-slate-900 tabular-nums">{d.tanggal_masuk_dokumen || '-'}</span>
                 </li>
                 <li className="flex justify-between items-center border-b border-slate-100 pb-1">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase">Tgl Uji Admin</span>
-                  <span className="text-[10px] font-black text-slate-900">{d.tanggal_uji_berkas || '-'}</span>
+                  <span className="text-xs font-bold text-slate-500 uppercase">Tgl Uji Admin</span>
+                  <span className="text-xs font-black text-slate-900 tabular-nums">{d.tanggal_uji_berkas || '-'}</span>
                 </li>
                 <li className="flex justify-between items-center border-b border-slate-100 pb-1">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase">Tgl Verlap</span>
-                  <span className="text-[10px] font-black text-slate-900">{d.tanggal_verlap || d.tanggal_ba_verlap || '-'}</span>
+                  <span className="text-xs font-bold text-slate-500 uppercase">Tgl Verlap</span>
+                  <span className="text-xs font-black text-slate-900 tabular-nums">{d.tanggal_verlap || d.tanggal_ba_verlap || '-'}</span>
                 </li>
                 <li className="flex justify-between items-center border-b border-slate-100 pb-1">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase">Tgl Sidang</span>
-                  <span className="text-[10px] font-black text-slate-900">{d.tanggal_pemeriksaan || d.tanggal_ba_pemeriksaan || '-'}</span>
+                  <span className="text-xs font-bold text-slate-500 uppercase">Tgl Sidang</span>
+                  <span className="text-xs font-black text-slate-900 tabular-nums">{d.tanggal_pemeriksaan || d.tanggal_ba_pemeriksaan || '-'}</span>
                 </li>
               </ul>
            </div>
@@ -306,28 +306,29 @@ export default function DaftarPerizinanPage() {
                       <div className="bg-white/60 px-2 py-1.5 rounded border border-slate-200/60 min-h-7 flex items-center justify-between gap-2">
                          {s.number ? (
                            <>
-                             <p className="text-[10px] font-bold text-slate-700 uppercase break-all">{s.number}</p>
+                             <p className="text-xs font-bold text-slate-700 uppercase break-all">{s.number}</p>
                              <button
                                type="button"
                                onClick={(e) => handleCopyText(s.number, `acc-${d.id}-${s.title}`, e)}
-                               className="shrink-0 p-1 rounded hover:bg-slate-200 text-slate-500 hover:text-slate-900 transition-colors"
+                               className="shrink-0 p-1.5 rounded hover:bg-slate-200 text-slate-500 hover:text-slate-900 transition-colors"
                                title="Salin Nomor"
+                               aria-label="Salin Nomor"
                              >
                                {copiedKey === `acc-${d.id}-${s.title}` ? <Check size={12} className="text-emerald-600" /> : <Copy size={12} />}
                              </button>
                            </>
                          ) : (
-                           <p className="text-[10px] font-bold text-slate-400 uppercase">BELUM ADA NOMOR</p>
+                           <p className="text-xs font-bold text-slate-400 uppercase">BELUM ADA NOMOR</p>
                          )}
                       </div>
                       
                       <div className="mt-3 pt-3 border-t border-slate-200/50">
                         {s.url ? (
-                          <a href={s.url} onClick={e => e.stopPropagation()} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-[10px] font-black bg-emerald-100 text-emerald-800 px-3 py-1.5 rounded-lg hover:bg-emerald-200 transition-colors border border-emerald-200 shadow-sm w-fit">
+                          <a href={s.url} onClick={e => e.stopPropagation()} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs font-black bg-emerald-100 text-emerald-800 px-3 py-1.5 rounded-lg hover:bg-emerald-200 transition-colors border border-emerald-200 shadow-sm w-fit">
                              <FileText size={12}/> LIHAT DOKUMEN
                           </a>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-slate-400 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200 w-fit">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-400 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200 w-fit">
                              <FileText size={12}/> BELUM UPLOAD
                           </span>
                         )}
@@ -645,7 +646,7 @@ export default function DaftarPerizinanPage() {
             <select 
               value={filterTahun}
               onChange={(e) => { setFilterTahun(e.target.value); setCurrentPage(1); }}
-              className="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-700 focus:outline-none focus:border-indigo-400 cursor-pointer shadow-xs shrink-0"
+              className="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-700 focus:outline-none focus:border-emerald-500 cursor-pointer shadow-xs shrink-0"
             >
               <option value="">Semua Tahun</option>
               <option value="2026">2026</option>
@@ -656,7 +657,7 @@ export default function DaftarPerizinanPage() {
             <select 
               value={filterJenis}
               onChange={(e) => { setFilterJenis(e.target.value); setCurrentPage(1); }}
-              className="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-700 focus:outline-none focus:border-indigo-400 cursor-pointer shadow-xs md:max-w-[260px] truncate"
+              className="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-700 focus:outline-none focus:border-emerald-500 cursor-pointer shadow-xs md:max-w-[260px] truncate"
             >
               <option value="">Semua Jenis</option>
               <option value="SPPL">SPPL</option>
@@ -676,7 +677,7 @@ export default function DaftarPerizinanPage() {
                 placeholder="Cari kegiatan, pemrakarsa, nomor surat/SK..." 
                 value={searchQuery}
                 onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
-                className="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:border-indigo-400 shadow-xs transition-colors"
+                className="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:border-emerald-500 shadow-xs transition-colors"
               />
             </div>
           </div>
@@ -714,19 +715,19 @@ export default function DaftarPerizinanPage() {
                             <div className="flex items-center gap-2 flex-wrap">
                               <p className="font-black text-slate-900 text-sm uppercase">{paket.title}</p>
                               {paket.isManual && (
-                                <span className="text-[10px] font-black uppercase bg-amber-100 text-amber-800 border border-amber-200 px-2 py-0.5 rounded">
+                                <span className="text-xs font-black uppercase bg-amber-100 text-amber-800 border border-amber-200 px-2 py-0.5 rounded">
                                   Paket Manual
                                 </span>
                               )}
                             </div>
                             <div className="flex items-center gap-1.5 flex-wrap mt-1.5">
                               {jenisList.map((j: any) => (
-                                <span key={String(j)} className="text-[10px] font-black uppercase bg-slate-100 text-slate-700 border border-slate-200 px-2 py-0.5 rounded">
+                                <span key={String(j)} className="text-xs font-black uppercase bg-slate-100 text-slate-700 border border-slate-200 px-2 py-0.5 rounded">
                                   {String(j)}
                                 </span>
                               ))}
                               {tahunList.length > 0 && (
-                                <span className="text-[10px] font-bold text-slate-500 ml-1">
+                                <span className="text-xs font-bold text-slate-500 ml-1 tabular-nums">
                                   ({tahunList.join(', ')})
                                 </span>
                               )}
@@ -757,7 +758,7 @@ export default function DaftarPerizinanPage() {
                                         <span className="shrink-0 bg-emerald-100 text-emerald-800 font-black px-2 py-0.5 rounded border border-emerald-200 text-xs">
                                           #{String(d.no_urut || d.id).padStart(3, '0')} / {d.tahun || '2026'}
                                         </span>
-                                        <span className="bg-slate-100 text-slate-800 font-black px-2 py-0.5 rounded border border-slate-200 text-[11px] uppercase">
+                                        <span className="bg-slate-100 text-slate-800 font-black px-2 py-0.5 rounded border border-slate-200 text-xs uppercase">
                                           {d.jenis_dokumen || '-'}
                                         </span>
                                       </div>
@@ -919,14 +920,14 @@ export default function DaftarPerizinanPage() {
                                                   } transition-colors`}>
                                                       {stageData && <stageData.icon size={16} />}
                                                   </div>
-                                                  <div className={`absolute top-12 text-center text-[11px] w-24 leading-tight font-bold flex flex-col items-center gap-1 ${
+                                                  <div className={`absolute top-12 text-center text-xs w-24 leading-tight font-bold flex flex-col items-center gap-1 ${
                                                     isCurrent ? 'text-emerald-700' : 
                                                     isSkipped ? 'text-slate-400' :
                                                     isPast ? 'text-slate-700' : 
                                                     'text-slate-400'
                                                   }`}>
                                                       <span>{stageData?.shortTitle?.replace(' (MPP)', '').replace(' (DLH)', '')}</span>
-                                                      <span className={`text-[10px] px-1.5 py-0.5 rounded leading-none border ${stageData?.shortTitle?.includes('(MPP)') ? 'bg-sky-50 text-sky-700 border-sky-200' : 'bg-orange-50 text-orange-700 border-orange-200'}`}>
+                                                      <span className={`text-xs px-1.5 py-0.5 rounded leading-none border ${stageData?.shortTitle?.includes('(MPP)') ? 'bg-sky-50 text-sky-700 border-sky-200' : 'bg-orange-50 text-orange-700 border-orange-200'}`}>
                                                           {stageData?.shortTitle?.includes('(MPP)') ? 'MPP' : 'DLH'}
                                                       </span>
                                                   </div>
@@ -972,7 +973,7 @@ export default function DaftarPerizinanPage() {
                       <tr onClick={() => toggleRow(d.id)} className="hover:bg-slate-50 transition-colors cursor-pointer group">
                         <td className="px-6 py-4 border-r-2 border-slate-200">
                           <div className="flex items-center gap-2">
-                            <button type="button" aria-label="Lihat detail progress" className="w-11 h-11 shrink-0 rounded-full bg-slate-200 flex items-center justify-center group-hover:bg-indigo-200 group-hover:text-indigo-700 transition-colors">
+                            <button type="button" aria-label="Lihat detail progress" className="w-11 h-11 shrink-0 rounded-full bg-slate-200 flex items-center justify-center group-hover:bg-emerald-200 group-hover:text-emerald-700 transition-colors">
                               {expandedRows.includes(d.id) ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                             </button>
                             <span className="bg-emerald-100 text-emerald-800 font-black px-2 py-1 rounded border border-emerald-200 text-xs shadow-sm">
@@ -1053,7 +1054,7 @@ export default function DaftarPerizinanPage() {
               <button 
                 onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages}
-                className="px-5 py-2.5 bg-indigo-400 border border-slate-200 rounded-xl text-sm font-black text-slate-900 uppercase shadow-md hover:-translate-y-1 hover:shadow-md disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-md transition-all"
+                className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 border border-emerald-700 rounded-xl text-sm font-black text-white uppercase shadow-md hover:-translate-y-1 hover:shadow-md disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-md transition-all"
               >
                 Selanjutnya
               </button>
@@ -1116,7 +1117,7 @@ export default function DaftarPerizinanPage() {
 
                   const iconBg = isCurrent ? 'bg-emerald-100 text-emerald-600 border-emerald-200' : 
                                isDisabled ? 'bg-slate-50 text-slate-300 border-slate-200' : 
-                               'bg-slate-100 text-slate-500 border-slate-200 group-hover:bg-indigo-100 group-hover:text-indigo-600 group-hover:border-indigo-200 shadow-sm';
+                               'bg-slate-100 text-slate-500 border-slate-200 group-hover:bg-emerald-100 group-hover:text-emerald-600 group-hover:border-emerald-200 shadow-sm';
                                
                   const content = (
                     <>
@@ -1128,11 +1129,11 @@ export default function DaftarPerizinanPage() {
                           <h4 className={`text-xs sm:text-sm font-black uppercase leading-tight truncate ${
                             isCurrent ? 'text-emerald-700' : 
                             isDisabled ? 'text-slate-300' :
-                            'text-slate-700 group-hover:text-indigo-700 transition-colors'
+                            'text-slate-700 group-hover:text-emerald-700 transition-colors'
                           }`} title={cleanTitle}>
                             {cleanTitle}
                           </h4>
-                          <span className={`px-1.5 py-0.5 rounded text-[9px] font-black tracking-wider uppercase border shrink-0 ${
+                          <span className={`px-1.5 py-0.5 rounded text-xs font-black tracking-wider uppercase border shrink-0 ${
                              isMPP 
                                ? 'bg-sky-100 text-sky-700 border-sky-200' 
                                : 'bg-orange-100 text-orange-700 border-orange-200'
@@ -1143,18 +1144,18 @@ export default function DaftarPerizinanPage() {
                         
                         {docNumber ? (
                           <div className="space-y-1.5 bg-slate-100/80 px-2.5 py-1.5 rounded-lg border border-slate-200/80">
-                            <p className="text-[11px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5 truncate" title={docNumber}>
-                              <FileText size={12} className="shrink-0 text-indigo-500" />
+                            <p className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5 truncate" title={docNumber}>
+                              <FileText size={12} className="shrink-0 text-emerald-600" />
                               <span className="truncate font-mono">{docNumber}</span>
                             </p>
                             <div className="flex items-center gap-1.5">
                               <button
                                 type="button"
                                 onClick={(e) => handleCopyText(docNumber, `stage-${stage.id}`, e)}
-                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-black uppercase border transition-colors ${
+                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-black uppercase border transition-colors ${
                                   isCopiedThis
                                     ? 'bg-emerald-500 text-white border-emerald-600'
-                                    : 'bg-white hover:bg-indigo-50 text-indigo-700 border-indigo-200'
+                                    : 'bg-white hover:bg-emerald-50 text-emerald-700 border-emerald-200'
                                 }`}
                                 title="Salin Nomor"
                               >
@@ -1166,7 +1167,7 @@ export default function DaftarPerizinanPage() {
                                   type="button"
                                   onClick={(e) => handleDownloadStageDoc(selectedDoc, stage.id, e)}
                                   disabled={isDownloadingThis}
-                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-black uppercase border bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-700 transition-colors disabled:opacity-60"
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-black uppercase border bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-700 transition-colors disabled:opacity-60"
                                   title="Unduh Berkas Word (.docx)"
                                 >
                                   {isDownloadingThis ? <Loader2 size={11} className="animate-spin" /> : <Download size={11} />}
@@ -1177,7 +1178,7 @@ export default function DaftarPerizinanPage() {
                             {isUjiAdminUploaded && (
                               <div className="pt-1.5 border-t border-slate-200/60 space-y-1">
                                 <div className="flex items-center justify-between gap-1">
-                                  <span className="text-[10px] font-black text-emerald-700 flex items-center gap-1">
+                                  <span className="text-xs font-black text-emerald-700 flex items-center gap-1">
                                     <CheckCircle size={11} className="text-emerald-600 shrink-0" />
                                     <span>Sudah upload hasil uji admin {isAmdalnetStage ? '(AMDALNET)' : ''}</span>
                                   </span>
@@ -1187,14 +1188,14 @@ export default function DaftarPerizinanPage() {
                                       target="_blank"
                                       rel="noreferrer"
                                       onClick={(e) => e.stopPropagation()}
-                                      className="text-[9px] font-black text-indigo-600 hover:text-indigo-800 underline uppercase shrink-0"
+                                      className="text-xs font-black text-emerald-700 hover:text-emerald-900 underline uppercase shrink-0"
                                     >
                                       Lihat
                                     </a>
                                   )}
                                 </div>
                                 {ujiAdminDate && (
-                                  <div className="text-[9px] font-bold text-slate-500 flex items-center gap-1">
+                                  <div className="text-xs font-bold text-slate-500 flex items-center gap-1 tabular-nums">
                                     <Calendar size={10} className="shrink-0 text-slate-400" />
                                     <span>
                                       Tgl: {new Date(ujiAdminDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
@@ -1207,7 +1208,7 @@ export default function DaftarPerizinanPage() {
                         ) : isUjiAdminUploaded ? (
                           <div className="space-y-1 bg-emerald-50/90 px-2.5 py-1.5 rounded-lg border border-emerald-200">
                             <div className="flex items-center justify-between gap-1.5">
-                              <span className="text-[10px] font-black text-emerald-800 flex items-center gap-1 leading-snug">
+                              <span className="text-xs font-black text-emerald-800 flex items-center gap-1 leading-snug">
                                 <CheckCircle size={12} className="text-emerald-600 shrink-0" />
                                 <span>Sudah upload hasil uji admin {isAmdalnetStage ? '(AMDALNET)' : ''}</span>
                               </span>
@@ -1217,14 +1218,14 @@ export default function DaftarPerizinanPage() {
                                   target="_blank"
                                   rel="noreferrer"
                                   onClick={(e) => e.stopPropagation()}
-                                  className="inline-flex items-center gap-1 text-[9px] font-black bg-emerald-200/80 hover:bg-emerald-300 text-emerald-900 px-2 py-0.5 rounded border border-emerald-300 transition-colors uppercase shrink-0"
+                                  className="inline-flex items-center gap-1 text-xs font-black bg-emerald-200/80 hover:bg-emerald-300 text-emerald-900 px-2 py-0.5 rounded border border-emerald-300 transition-colors uppercase shrink-0"
                                 >
                                   <Eye size={10} /> Lihat
                                 </a>
                               )}
                             </div>
                             {ujiAdminDate && (
-                              <div className="text-[9px] font-bold text-emerald-700/90 flex items-center gap-1 pt-0.5 border-t border-emerald-200/60">
+                              <div className="text-xs font-bold text-emerald-700/90 flex items-center gap-1 pt-0.5 border-t border-emerald-200/60 tabular-nums">
                                 <Calendar size={10} className="shrink-0 text-emerald-600" />
                                 <span>
                                   Tgl: {new Date(ujiAdminDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
@@ -1234,12 +1235,12 @@ export default function DaftarPerizinanPage() {
                           </div>
                         ) : templateCfg ? (
                           <div className="flex items-center justify-between gap-1.5 bg-slate-100/80 px-2 py-1 rounded-lg border border-slate-200/80">
-                            <p className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Tersedia</p>
+                            <p className="text-xs font-bold text-emerald-700 uppercase tracking-wider">Tersedia</p>
                             <button
                               type="button"
                               onClick={(e) => handleDownloadStageDoc(selectedDoc, stage.id, e)}
                               disabled={isDownloadingThis}
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-black uppercase border bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-700 transition-colors disabled:opacity-60"
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-black uppercase border bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-700 transition-colors disabled:opacity-60"
                               title="Unduh Berkas Word (.docx)"
                             >
                               {isDownloadingThis ? <Loader2 size={11} className="animate-spin" /> : <Download size={11} />}
@@ -1247,7 +1248,7 @@ export default function DaftarPerizinanPage() {
                             </button>
                           </div>
                         ) : (
-                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                          <p className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
                             <CircleDashed size={10} /> Belum Ada Nomor
                           </p>
                         )}
@@ -1262,7 +1263,7 @@ export default function DaftarPerizinanPage() {
                       className={`group p-4 bg-white rounded-xl border-2 transition-all flex items-center gap-3 shadow-sm hover:shadow-md hover:-translate-y-0.5 ${
                         isCurrent 
                           ? 'border-emerald-400 bg-emerald-50/50 ring-2 ring-emerald-400/20' 
-                          : 'border-slate-200 hover:border-indigo-300'
+                          : 'border-slate-200 hover:border-emerald-300'
                       }`}
                     >
                       {content}
@@ -1381,17 +1382,17 @@ export default function DaftarPerizinanPage() {
                               <span className="text-xs font-black text-emerald-700">
                                 #{String(d.no_urut || d.id).padStart(3, '0')} / {d.tahun || '2026'}
                               </span>
-                              <span className="text-[10px] font-black uppercase bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded">
+                              <span className="text-xs font-black uppercase bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded">
                                 {d.jenis_dokumen || '-'}
                               </span>
                               {d.paket_nama && (
-                                <span className="text-[10px] font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">
+                                <span className="text-xs font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">
                                   Paket: {d.paket_nama}
                                 </span>
                               )}
                             </div>
                             <p className="text-xs font-bold text-slate-900 uppercase truncate mt-0.5">{d.nama_kegiatan}</p>
-                            <p className="text-[11px] font-semibold text-slate-500 truncate">{d.nama_pemrakarsa || '-'}</p>
+                            <p className="text-xs font-semibold text-slate-500 truncate">{d.nama_pemrakarsa || '-'}</p>
                           </div>
                         </label>
                       );

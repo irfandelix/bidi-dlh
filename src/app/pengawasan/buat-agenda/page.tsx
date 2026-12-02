@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { 
   ArrowLeft, Save, Calendar, MapPin, Building2, User, 
   Edit3, Database, CalendarPlus, CheckCircle2, Copy, Check, 
-  ExternalLink, Search, X, AlertCircle, Sparkles, Shield, UserCheck,
+  ExternalLink, Search, X, AlertCircle, Shield, UserCheck,
   FileText, Archive, Plus, Trash2, Navigation, Layers
 } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
@@ -139,6 +139,15 @@ export default function BuatAgenda() {
       .order('urutan_hierarki', { ascending: true })
       .then(({ data }) => setPegawai(data || []));
   }, []);
+
+  useEffect(() => {
+    if (!createdAgenda) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setCreatedAgenda(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [createdAgenda]);
 
   // Category detection helper
   const detectKategori = (nama: string, pemrakarsa: string, jenisKegiatan?: string) => {
@@ -390,12 +399,13 @@ export default function BuatAgenda() {
 
         {/* HEADER CARD */}
         <div className="bg-white border border-slate-200 rounded-[2rem] p-6 md:p-8 shadow-sm relative overflow-hidden">
-          <div className="absolute -top-10 -right-10 w-44 h-44 bg-indigo-50/70 rounded-full border border-indigo-100 opacity-60"></div>
+          <div className="absolute -top-10 -right-10 w-44 h-44 bg-sky-50/70 rounded-full border border-sky-100 opacity-60"></div>
           
           <div className="flex flex-col md:flex-row gap-5 items-start relative z-10">
             <Link 
               href="/pengawasan" 
-              className="w-14 h-14 md:w-16 md:h-16 shrink-0 bg-indigo-600 text-white rounded-2xl border border-indigo-500 flex items-center justify-center shadow-md hover:bg-indigo-700 hover:-translate-y-0.5 transition-all"
+              aria-label="Kembali ke Dashboard Pengawasan"
+              className="w-14 h-14 md:w-16 md:h-16 shrink-0 bg-sky-600 text-white rounded-2xl border border-sky-500 flex items-center justify-center shadow-md hover:bg-sky-700 hover:-translate-y-0.5 transition-all"
               title="Kembali ke Dashboard Pengawasan"
             >
               <ArrowLeft size={30} />
@@ -410,8 +420,8 @@ export default function BuatAgenda() {
                 <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">
                   Buat Agenda Pengawasan
                 </h1>
-                <span className="text-[11px] font-black px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 uppercase shadow-xs flex items-center gap-1.5">
-                  <Sparkles size={12} className="text-emerald-600" /> Multi-Lokasi (1-5 Stop)
+                <span className="text-xs font-black px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 uppercase shadow-xs flex items-center gap-1.5 tabular-nums">
+                  <Layers size={13} className="text-emerald-600" /> Multi-Lokasi (1-5 Stop)
                 </span>
               </div>
               <p className="text-xs md:text-sm font-bold text-slate-600 mt-1.5">
@@ -434,7 +444,7 @@ export default function BuatAgenda() {
           {/* SEKSI 1: INFORMASI PERJALANAN & NOTA DINAS (BERSAMA) */}
           <div className="bg-white border border-slate-200 rounded-[2rem] p-6 md:p-8 shadow-sm space-y-6">
             <div className="flex items-center gap-2.5 pb-4 border-b border-slate-100">
-              <div className="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-black text-xs">
+              <div className="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-black text-xs tabular-nums">
                 1
               </div>
               <div>
@@ -458,25 +468,25 @@ export default function BuatAgenda() {
                 required
                 value={formData.tanggal_kunjungan}
                 onChange={e => setFormData({...formData, tanggal_kunjungan: e.target.value})}
-                className="w-full md:w-72 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 font-bold text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-sm"
+                className="w-full md:w-72 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 font-bold text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition-all text-sm tabular-nums"
               />
             </div>
 
             {/* INTEGRASI NOTA DINAS (BAGIAN ARSIP) */}
-            <div className="p-5 bg-gradient-to-br from-indigo-50/70 via-white to-teal-50/70 border-2 border-indigo-200/80 rounded-2xl space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-indigo-100 pb-3">
+            <div className="p-5 bg-sky-50/70 border-2 border-sky-200 rounded-2xl space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-sky-200/80 pb-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-xs shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center shadow-xs shrink-0">
                     <FileText size={18} />
                   </div>
                   <div>
-                    <h4 className="text-xs font-black text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                    <h4 className="text-xs font-black text-slate-900 uppercase tracking-wider flex items-center gap-2 flex-wrap">
                       <span>Integrasi Nota Dinas & Nomor BAP</span>
-                      <span className="text-[10px] font-bold text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full border border-indigo-200">
+                      <span className="text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded-full border border-sky-200">
                         Modul Arsip
                       </span>
                     </h4>
-                    <p className="text-[11px] text-slate-500 font-semibold mt-0.5">
+                    <p className="text-xs text-slate-500 font-semibold mt-0.5 tabular-nums">
                       1 Nota Dinas bersama menaungi {locations.length} lokasi kunjungan pada agenda ini.
                     </p>
                   </div>
@@ -487,9 +497,9 @@ export default function BuatAgenda() {
                   <button
                     type="button"
                     onClick={() => { setNotaMode('auto'); setSelectedNota(null); }}
-                    className={`px-3 py-1 rounded-lg text-[11px] font-black uppercase tracking-wider transition-all ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all ${
                       notaMode === 'auto'
-                        ? 'bg-white text-indigo-700 shadow-xs'
+                        ? 'bg-white text-sky-700 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -498,9 +508,9 @@ export default function BuatAgenda() {
                   <button
                     type="button"
                     onClick={() => setNotaMode('pilih')}
-                    className={`px-3 py-1 rounded-lg text-[11px] font-black uppercase tracking-wider transition-all ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all ${
                       notaMode === 'pilih'
-                        ? 'bg-white text-indigo-700 shadow-xs'
+                        ? 'bg-white text-sky-700 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -511,60 +521,60 @@ export default function BuatAgenda() {
 
               {notaMode === 'auto' ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                  <div className="bg-white p-3.5 rounded-xl border border-indigo-100 shadow-xs space-y-1">
-                    <span className="text-[10px] font-bold text-indigo-600 uppercase tracking-widest block">
+                  <div className="bg-white p-3.5 rounded-xl border border-sky-100 shadow-xs space-y-1">
+                    <span className="text-xs font-bold text-sky-700 uppercase tracking-widest block">
                       Nomor Nota Dinas Pengawasan (Arsip)
                     </span>
-                    <div className="font-mono text-sm md:text-base font-black text-slate-900 tracking-wide flex items-center gap-2">
+                    <div className="font-mono text-sm md:text-base font-black text-slate-900 tracking-wide flex items-center gap-2 tabular-nums">
                       {loadingNota ? (
                         <span className="text-xs text-slate-400 font-sans font-semibold">Memuat nomor urut...</span>
                       ) : (
                         <span>{previewNota?.nomor_otomatis || '600.4.6/....../17/PW/2026'}</span>
                       )}
                     </div>
-                    <p className="text-[10px] text-slate-400">
+                    <p className="text-xs text-slate-500">
                       Tercatat otomatis di Bagian Arsip • Seksi Pengawasan
                     </p>
                   </div>
 
                   <div className="bg-white p-3.5 rounded-xl border border-teal-100 shadow-xs space-y-1">
-                    <span className="text-[10px] font-bold text-teal-700 uppercase tracking-widest block">
+                    <span className="text-xs font-bold text-teal-700 uppercase tracking-widest block">
                       Nomor Berita Acara (BAP Terintegrasi)
                     </span>
-                    <div className="font-mono text-sm md:text-base font-black text-slate-900 tracking-wide flex items-center gap-2">
+                    <div className="font-mono text-sm md:text-base font-black text-slate-900 tracking-wide flex items-center gap-2 tabular-nums">
                       {loadingNota ? (
                         <span className="text-xs text-slate-400 font-sans font-semibold">Memuat nomor BAP...</span>
                       ) : (
                         <span>{previewNota?.nomor_bap || '600.4/....../BAP/17/2026'}</span>
                       )}
                     </div>
-                    <p className="text-[10px] text-slate-400">
+                    <p className="text-xs text-slate-500">
                       Otomatis dicetak pada setiap dokumen Berita Acara Lapangan
                     </p>
                   </div>
                 </div>
               ) : (
                 <div className="space-y-3 pt-1">
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase">
+                  <label className="block text-xs font-bold text-slate-700 uppercase">
                     Pilih Nota Dinas Yang Sudah Terdaftar di Arsip:
                   </label>
                   {selectedNota ? (
-                    <div className="p-3.5 bg-white border-2 border-indigo-200 rounded-xl flex items-center justify-between gap-3">
+                    <div className="p-3.5 bg-white border-2 border-sky-200 rounded-xl flex items-center justify-between gap-3">
                       <div>
-                        <span className="font-mono text-xs font-black text-indigo-900 block">
+                        <span className="font-mono text-xs font-black text-sky-900 block">
                           {selectedNota.nomor_otomatis}
                         </span>
                         <p className="text-xs text-slate-700 font-bold mt-0.5">
                           {selectedNota.nama_nota}
                         </p>
-                        <p className="text-[10px] text-slate-400 mt-0.5">
+                        <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
                           Tanggal: {selectedNota.tanggal_nota} • Bagian: {selectedNota.dari_bagian}
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => setSelectedNota(null)}
-                        className="px-2.5 py-1 bg-rose-50 text-rose-700 border border-rose-200 rounded-lg text-xs font-black uppercase hover:bg-rose-100 transition-colors"
+                        className="px-3 py-1.5 min-h-[36px] bg-rose-50 text-rose-700 border border-rose-200 rounded-lg text-xs font-black uppercase hover:bg-rose-100 transition-colors"
                       >
                         Ganti
                       </button>
@@ -576,7 +586,7 @@ export default function BuatAgenda() {
                         placeholder="Ketik untuk mencari nomor atau perihal nota dinas di arsip..."
                         value={searchNotaQuery}
                         onChange={e => setSearchNotaQuery(e.target.value)}
-                        className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-bold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                        className="w-full min-h-[42px] bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-bold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500"
                       />
                       <div className="max-h-48 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100 bg-white shadow-inner">
                         {arsipNotaList
@@ -587,23 +597,24 @@ export default function BuatAgenda() {
                           })
                           .slice(0, 10)
                           .map(item => (
-                            <div
+                            <button
                               key={item.id}
+                              type="button"
                               onClick={() => setSelectedNota(item)}
-                              className="p-3 hover:bg-indigo-50/60 cursor-pointer transition-colors"
+                              className="w-full text-left p-3 hover:bg-sky-50/60 cursor-pointer transition-colors"
                             >
                               <div className="flex items-center justify-between gap-2">
-                                <span className="font-mono text-xs font-black text-indigo-700">
+                                <span className="font-mono text-xs font-black text-sky-700">
                                   {item.nomor_otomatis}
                                 </span>
-                                <span className="text-[10px] font-bold text-slate-400">
+                                <span className="text-xs font-bold text-slate-500 tabular-nums">
                                   {item.tanggal_nota}
                                 </span>
                               </div>
                               <p className="text-xs text-slate-800 font-semibold mt-0.5 truncate">
                                 {item.nama_nota}
                               </p>
-                            </div>
+                            </button>
                           ))}
                       </div>
                     </div>
@@ -617,13 +628,13 @@ export default function BuatAgenda() {
           <div className="bg-white border border-slate-200 rounded-[2rem] p-6 md:p-8 shadow-sm space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-teal-100 text-teal-800 flex items-center justify-center font-black text-xs">
+                <div className="w-8 h-8 rounded-xl bg-teal-100 text-teal-800 flex items-center justify-center font-black text-xs tabular-nums">
                   2
                 </div>
                 <div>
-                  <h3 className="text-base font-black text-slate-900 uppercase tracking-wide flex items-center gap-2">
+                  <h3 className="text-base font-black text-slate-900 uppercase tracking-wide flex items-center gap-2 flex-wrap">
                     <span>Sasaran Lokasi Kunjungan Lapangan</span>
-                    <span className="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+                    <span className="text-xs font-black px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 tabular-nums">
                       {locations.length} / 5 Lokasi
                     </span>
                   </h3>
@@ -637,7 +648,7 @@ export default function BuatAgenda() {
                 <button
                   type="button"
                   onClick={addLocation}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-black uppercase tracking-wider shadow-sm transition-all hover:-translate-y-0.5 self-start sm:self-auto"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-black uppercase tracking-wider shadow-sm transition-all hover:-translate-y-0.5 self-start sm:self-auto"
                 >
                   <Plus size={16} />
                   <span>Tambah Lokasi Lain ({locations.length + 1})</span>
@@ -667,15 +678,15 @@ export default function BuatAgenda() {
                     {/* Header Card Lokasi */}
                     <div className="bg-slate-50/80 px-4 md:px-6 py-3.5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="flex items-center gap-2.5">
-                        <span className="w-7 h-7 rounded-lg bg-slate-900 text-white font-black text-xs flex items-center justify-center shrink-0">
+                        <span className="w-7 h-7 rounded-lg bg-slate-900 text-white font-black text-xs flex items-center justify-center shrink-0 tabular-nums">
                           {idx + 1}
                         </span>
                         <div>
-                          <span className="text-xs font-black text-slate-900 uppercase tracking-wider block">
+                          <span className="text-xs font-black text-slate-900 block">
                             Lokasi {idx + 1} {loc.nama_kegiatan ? `• ${loc.nama_kegiatan}` : '(Pemberhentian ' + (idx + 1) + ')'}
                           </span>
                           {loc.kategori && (
-                            <span className="text-[10px] font-bold text-teal-700 uppercase">
+                            <span className="text-xs font-bold text-teal-700">
                               Kategori: {loc.kategori}
                             </span>
                           )}
@@ -688,7 +699,7 @@ export default function BuatAgenda() {
                           <button
                             type="button"
                             onClick={() => updateLocation(idx, { mode: 'manual', selectedDoc: null, docSearchQuery: '' })}
-                            className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1 ${
+                            className={`px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1 ${
                               loc.mode === 'manual'
                                 ? 'bg-slate-900 text-white shadow-xs'
                                 : 'text-slate-600 hover:text-slate-900'
@@ -700,9 +711,9 @@ export default function BuatAgenda() {
                           <button
                             type="button"
                             onClick={() => updateLocation(idx, { mode: 'db' })}
-                            className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1 ${
+                            className={`px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1 ${
                               loc.mode === 'db'
-                                ? 'bg-indigo-600 text-white shadow-xs'
+                                ? 'bg-sky-600 text-white shadow-xs'
                                 : 'text-slate-600 hover:text-slate-900'
                             }`}
                           >
@@ -715,8 +726,9 @@ export default function BuatAgenda() {
                         {locations.length > 1 && (
                           <button
                             type="button"
+                            aria-label="Hapus Lokasi Ini"
                             onClick={() => removeLocation(idx)}
-                            className="p-1.5 rounded-xl text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors"
+                            className="w-9 h-9 flex items-center justify-center rounded-xl text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors"
                             title="Hapus Lokasi Ini"
                           >
                             <Trash2 size={16} />
@@ -730,36 +742,36 @@ export default function BuatAgenda() {
                       
                       {/* PENCARIAN & AUTOCOMPLETE DOKUMEN PERIZINAN JIKA MODE DB */}
                       {loc.mode === 'db' && (
-                        <div className="p-4 bg-indigo-50/60 border border-indigo-200 rounded-xl space-y-2.5">
-                          <div className="flex items-center justify-between">
-                            <label className="text-[11px] font-black text-indigo-950 uppercase tracking-wider flex items-center gap-1.5">
-                              <Database size={14} className="text-indigo-600" />
+                        <div className="p-4 bg-sky-50/60 border border-sky-200 rounded-xl space-y-2.5">
+                          <div className="flex items-center justify-between gap-2 flex-wrap">
+                            <label className="text-xs font-black text-sky-950 uppercase tracking-wider flex items-center gap-1.5">
+                              <Database size={14} className="text-sky-600" />
                               Pilih Dari Database Dokumen Lingkungan
                             </label>
-                            <span className="text-[10px] font-bold text-indigo-600">
+                            <span className="text-xs font-bold text-sky-700 tabular-nums">
                               {dokumens.length} Dokumen Tersedia
                             </span>
                           </div>
 
                           {loc.selectedDoc ? (
-                            <div className="p-3 bg-white border border-indigo-200 rounded-xl flex items-center justify-between gap-3 shadow-xs">
+                            <div className="p-3 bg-white border border-sky-200 rounded-xl flex items-center justify-between gap-3 shadow-xs">
                               <div className="space-y-0.5">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                  <span className="text-xs font-black text-indigo-900 uppercase">
+                                  <span className="text-xs font-black text-sky-900">
                                     {loc.selectedDoc.nama_kegiatan}
                                   </span>
-                                  <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200 uppercase">
+                                  <span className="text-xs font-black px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200 uppercase">
                                     {loc.selectedDoc.jenis_dokumen || 'Dokumen'} {loc.selectedDoc.tahun ? `(${loc.selectedDoc.tahun})` : ''}
                                   </span>
                                 </div>
-                                <p className="text-[11px] font-bold text-slate-600 uppercase">
+                                <p className="text-xs font-bold text-slate-600">
                                   Pemrakarsa: <span className="text-slate-900">{loc.selectedDoc.nama_pemrakarsa || '—'}</span>
                                 </p>
                               </div>
                               <button
                                 type="button"
                                 onClick={() => handleClearSelectedDoc(idx)}
-                                className="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center gap-1 shrink-0"
+                                className="px-3 py-1.5 min-h-[36px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-xs font-black uppercase tracking-wider flex items-center gap-1 shrink-0"
                               >
                                 <X size={12} /> Ganti
                               </button>
@@ -773,7 +785,7 @@ export default function BuatAgenda() {
                                 value={loc.docSearchQuery}
                                 onChange={e => updateLocation(idx, { docSearchQuery: e.target.value, isDropdownOpen: true })}
                                 onFocus={() => updateLocation(idx, { isDropdownOpen: true })}
-                                className="w-full bg-white border border-indigo-200 rounded-xl pl-10 pr-4 py-2.5 text-xs font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 uppercase"
+                                className="w-full min-h-[42px] bg-white border border-sky-200 rounded-xl pl-10 pr-4 py-2.5 text-xs font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500"
                               />
 
                               {loc.isDropdownOpen && (
@@ -782,9 +794,9 @@ export default function BuatAgenda() {
                                     className="fixed inset-0 z-10" 
                                     onClick={() => updateLocation(idx, { isDropdownOpen: false })}
                                   />
-                                  <div className="absolute left-0 right-0 top-full mt-1 bg-white border border-indigo-200 rounded-xl shadow-xl max-h-60 overflow-y-auto z-20 divide-y divide-slate-100">
+                                  <div className="absolute left-0 right-0 top-full mt-1 bg-white border border-sky-200 rounded-xl shadow-xl max-h-60 overflow-y-auto z-20 divide-y divide-slate-100">
                                     {filteredDocs.length === 0 ? (
-                                      <div className="p-3 text-center text-xs font-bold text-slate-500 uppercase">
+                                      <div className="p-3 text-center text-xs font-bold text-slate-500">
                                         Tidak ditemukan hasil untuk &quot;{loc.docSearchQuery}&quot;
                                       </div>
                                     ) : (
@@ -793,17 +805,17 @@ export default function BuatAgenda() {
                                           key={d.id}
                                           type="button"
                                           onClick={() => handleSelectDoc(idx, d)}
-                                          className="w-full text-left p-3 hover:bg-indigo-50/70 transition-colors flex flex-col gap-0.5"
+                                          className="w-full text-left p-3 hover:bg-sky-50/70 transition-colors flex flex-col gap-0.5"
                                         >
                                           <div className="flex items-center justify-between gap-2">
-                                            <span className="text-xs font-black text-slate-900 uppercase">
+                                            <span className="text-xs font-black text-slate-900">
                                               {d.nama_kegiatan}
                                             </span>
-                                            <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-slate-100 text-slate-700 shrink-0 uppercase">
+                                            <span className="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 shrink-0 uppercase">
                                               {d.jenis_dokumen || 'Dokumen'}
                                             </span>
                                           </div>
-                                          <span className="text-[10px] font-bold text-slate-500 uppercase">
+                                          <span className="text-xs font-bold text-slate-500">
                                             Pemrakarsa: {d.nama_pemrakarsa || '—'}
                                           </span>
                                         </button>
@@ -820,8 +832,8 @@ export default function BuatAgenda() {
                       {/* BARIS FORM LOKASI: NAMA KEGIATAN & PEMRAKARSA */}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-[11px] font-black text-slate-900 uppercase tracking-widest mb-1.5 flex items-center gap-1.5">
-                            <Building2 size={13} className="text-indigo-600" />
+                          <label className="block text-xs font-black text-slate-900 uppercase tracking-widest mb-1.5 flex items-center gap-1.5">
+                            <Building2 size={13} className="text-sky-600" />
                             Nama Kegiatan / Objek Pengawasan <span className="text-rose-500">*</span>
                           </label>
                           <input 
@@ -829,14 +841,14 @@ export default function BuatAgenda() {
                             required
                             value={loc.nama_kegiatan}
                             onChange={e => updateLocation(idx, { nama_kegiatan: e.target.value })}
-                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 uppercase text-xs md:text-sm"
-                            placeholder="Contoh: PEMBANGUNAN KLINIK SEHAT PRATAMA"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 text-xs md:text-sm"
+                            placeholder="Contoh: Pembangunan Klinik Sehat Pratama"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[11px] font-black text-slate-900 uppercase tracking-widest mb-1.5 flex items-center gap-1.5">
-                            <User size={13} className="text-indigo-600" />
+                          <label className="block text-xs font-black text-slate-900 uppercase tracking-widest mb-1.5 flex items-center gap-1.5">
+                            <User size={13} className="text-sky-600" />
                             Nama Pemrakarsa / Penanggung Jawab <span className="text-rose-500">*</span>
                           </label>
                           <input 
@@ -844,8 +856,8 @@ export default function BuatAgenda() {
                             required
                             value={loc.nama_pemrakarsa}
                             onChange={e => updateLocation(idx, { nama_pemrakarsa: e.target.value })}
-                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 uppercase text-xs md:text-sm"
-                            placeholder="Contoh: PT. MEDIKA KARYA SEJAHTERA / SUGIMIN"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 text-xs md:text-sm"
+                            placeholder="Contoh: PT. Medika Karya Sejahtera / Sugimin"
                           />
                         </div>
                       </div>
@@ -853,7 +865,7 @@ export default function BuatAgenda() {
                       {/* BARIS KATEGORI & ALAMAT */}
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div>
-                          <label className="block text-[11px] font-black text-slate-900 uppercase tracking-widest mb-1.5 flex items-center gap-1.5">
+                          <label className="block text-xs font-black text-slate-900 uppercase tracking-widest mb-1.5 flex items-center gap-1.5">
                             <Layers size={13} className="text-teal-600" />
                             Kategori Sasaran Pengawasan <span className="text-rose-500">*</span>
                           </label>
@@ -861,7 +873,7 @@ export default function BuatAgenda() {
                             required
                             value={loc.kategori}
                             onChange={e => updateLocation(idx, { kategori: e.target.value })}
-                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 font-black text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 uppercase text-xs"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 font-black text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 uppercase text-xs"
                           >
                             <option value="" disabled>-- PILIH KATEGORI --</option>
                             <option value="Fasyankes">Fasyankes (Rumah Sakit / Klinik / Puskesmas)</option>
@@ -874,7 +886,7 @@ export default function BuatAgenda() {
                         </div>
 
                         <div className="md:col-span-2">
-                          <label className="block text-[11px] font-black text-slate-900 uppercase tracking-widest mb-1.5 flex items-center gap-1.5">
+                          <label className="block text-xs font-black text-slate-900 uppercase tracking-widest mb-1.5 flex items-center gap-1.5">
                             <MapPin size={13} className="text-rose-500" />
                             Alamat / Lokasi Kunjungan Lapangan
                           </label>
@@ -882,7 +894,7 @@ export default function BuatAgenda() {
                             type="text"
                             value={loc.alamat_lokasi}
                             onChange={e => updateLocation(idx, { alamat_lokasi: e.target.value })}
-                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 text-xs"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 text-xs"
                             placeholder="Alamat, kelurahan, kecamatan, atau patokan..."
                           />
                         </div>
@@ -891,7 +903,7 @@ export default function BuatAgenda() {
                       {/* KOORDINAT (OPSIONAL) */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                         <div>
-                          <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                          <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
                             Titik Latitude (Opsional)
                           </label>
                           <input
@@ -899,12 +911,12 @@ export default function BuatAgenda() {
                             value={loc.latitude}
                             onChange={e => updateLocation(idx, { latitude: e.target.value })}
                             placeholder="-7.4249"
-                            className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 font-mono text-xs font-bold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-indigo-500"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-mono text-xs font-bold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-sky-500 tabular-nums"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                          <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
                             Titik Longitude (Opsional)
                           </label>
                           <input
@@ -912,7 +924,7 @@ export default function BuatAgenda() {
                             value={loc.longitude}
                             onChange={e => updateLocation(idx, { longitude: e.target.value })}
                             placeholder="111.0366"
-                            className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 font-mono text-xs font-bold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-indigo-500"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-mono text-xs font-bold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-sky-500 tabular-nums"
                           />
                         </div>
                       </div>
@@ -977,7 +989,7 @@ export default function BuatAgenda() {
                     placeholder="Cari nama pengawas..."
                     value={pegawaiSearch}
                     onChange={e => setPegawaiSearch(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 text-xs font-bold text-slate-900 placeholder:text-slate-400 outline-none focus:bg-white focus:border-indigo-500"
+                    className="w-full min-h-[38px] bg-slate-50 border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 text-xs font-bold text-slate-900 placeholder:text-slate-400 outline-none focus:bg-white focus:border-sky-500"
                   />
                 </div>
               </div>
@@ -1008,20 +1020,20 @@ export default function BuatAgenda() {
                         />
                         <div className="flex flex-col flex-1 min-w-0">
                           <div className="flex items-center justify-between gap-1">
-                            <span className="font-black text-xs text-slate-900 uppercase leading-snug truncate">
+                            <span className="font-black text-xs text-slate-900 leading-snug truncate">
                               {p.nama}
                             </span>
                             {isLeader && (
-                              <span className="text-[9px] font-black px-1.5 py-0.2 rounded bg-amber-200 text-amber-900 uppercase shrink-0">
+                              <span className="text-xs font-black px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 uppercase shrink-0">
                                 Ketua
                               </span>
                             )}
                           </div>
-                          <span className="text-[10px] uppercase font-bold text-slate-500 mt-0.5 line-clamp-1">
+                          <span className="text-xs font-bold text-slate-500 mt-0.5 line-clamp-1">
                             {p.jabatan_dinas || 'Pengawas Lingkungan Hidup'}
                           </span>
                           {p.nip && p.nip !== '-' && (
-                            <span className="text-[9px] text-slate-400 font-mono mt-0.5">
+                            <span className="text-xs text-slate-400 font-mono mt-0.5 tabular-nums">
                               NIP. {p.nip}
                             </span>
                           )}
@@ -1036,10 +1048,10 @@ export default function BuatAgenda() {
             <div className="pt-4 border-t border-slate-100 space-y-3">
               <div>
                 <label className="block text-xs font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
-                  <UserCheck size={15} className="text-indigo-600" />
+                  <UserCheck size={15} className="text-sky-600" />
                   Pilih Saksi Kunjungan (Opsional)
                 </label>
-                <p className="text-[11px] font-bold text-slate-500 mt-0.5">
+                <p className="text-xs font-bold text-slate-500 mt-0.5">
                   Pilih staf pendamping atau saksi perwakilan jika diperlukan.
                 </p>
               </div>
@@ -1055,21 +1067,21 @@ export default function BuatAgenda() {
                           key={`saksi-${p.id || p.nama}`} 
                           className={`flex items-start gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition-all ${
                             isSelected 
-                              ? 'bg-indigo-50/80 border-indigo-500 shadow-xs' 
+                              ? 'bg-sky-50/80 border-sky-500 shadow-xs' 
                               : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/50'
                           }`}
                         >
                           <input 
                             type="checkbox" 
-                            className="w-4 h-4 mt-0.5 accent-indigo-600 rounded border-slate-300" 
+                            className="w-4 h-4 mt-0.5 accent-sky-600 rounded border-slate-300" 
                             checked={isSelected}
                             onChange={() => handleSaksiChange(p.nama)}
                           />
                           <div className="flex flex-col flex-1 min-w-0">
-                            <span className="font-black text-xs text-slate-900 uppercase leading-snug truncate">
+                            <span className="font-black text-xs text-slate-900 leading-snug truncate">
                               {p.nama}
                             </span>
-                            <span className="text-[10px] uppercase font-bold text-slate-500 mt-0.5 line-clamp-1">
+                            <span className="text-xs font-bold text-slate-500 mt-0.5 line-clamp-1">
                               {p.jabatan_dinas || 'Saksi Lapangan'}
                             </span>
                           </div>
@@ -1086,7 +1098,7 @@ export default function BuatAgenda() {
 
             {/* TOMBOL SIMPAN AGENDA */}
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-slate-200">
-              <span className="text-xs font-bold text-slate-500 uppercase">
+              <span className="text-xs font-bold text-slate-500 uppercase tabular-nums">
                 {formData.tim_tugas.length === 0 ? (
                   <span className="text-rose-600 font-black">⚠️ Wajib pilih minimal 1 pengawas</span>
                 ) : (
@@ -1097,7 +1109,7 @@ export default function BuatAgenda() {
               <div className="flex items-center gap-3 w-full sm:w-auto">
                 <Link
                   href="/pengawasan/agenda"
-                  className="w-full sm:w-auto px-5 py-3 rounded-xl border border-slate-200 text-slate-700 font-black text-xs uppercase tracking-wider text-center hover:bg-slate-50 transition-colors"
+                  className="w-full sm:w-auto px-5 py-3 min-h-[44px] flex items-center justify-center rounded-xl border border-slate-200 text-slate-700 font-black text-xs uppercase tracking-wider text-center hover:bg-slate-50 transition-colors"
                 >
                   Batal
                 </Link>
@@ -1105,7 +1117,7 @@ export default function BuatAgenda() {
                 <button 
                   type="submit" 
                   disabled={loading || formData.tim_tugas.length === 0}
-                  className="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white px-8 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all shadow-md hover:-translate-y-0.5 flex items-center justify-center gap-2"
+                  className="w-full sm:w-auto min-h-[44px] bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white px-8 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all shadow-md hover:-translate-y-0.5 flex items-center justify-center gap-2"
                 >
                   {loading ? <LottieLoader size={20} /> : <Save size={16} />}
                   <span>{loading ? 'Menyimpan...' : `Simpan Agenda (${locations.length} Lokasi)`}</span>
@@ -1120,8 +1132,16 @@ export default function BuatAgenda() {
 
       {/* SUCCESS MODAL POP-UP */}
       {createdAgenda && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150">
-          <div className="bg-white border-2 border-slate-200 rounded-[2rem] max-w-lg w-full p-6 md:p-8 shadow-2xl text-center space-y-5 animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150"
+          onClick={() => setCreatedAgenda(null)}
+        >
+          <div
+            className="bg-white border-2 border-slate-200 rounded-[2rem] max-w-lg w-full p-6 md:p-8 shadow-2xl text-center space-y-5 animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
             
             <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-xs">
               <CheckCircle2 size={36} strokeWidth={2.5} />
@@ -1131,27 +1151,27 @@ export default function BuatAgenda() {
               <h3 className="text-xl md:text-2xl font-black text-slate-900 tracking-tight">
                 Agenda Rombongan Berhasil Dibuat!
               </h3>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-slate-500 mt-1 tabular-nums">
                 Kunjungan: {new Date(createdAgenda.tanggal_kunjungan).toLocaleDateString('id-ID', { dateStyle: 'long' })}
               </p>
             </div>
 
             {/* Token Card */}
             <div className="p-4 bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl space-y-2">
-              <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest block">
+              <span className="text-xs font-black text-slate-500 uppercase tracking-widest block">
                 Kode Token Kunjungan Lapangan (Bersama)
               </span>
               <div className="font-mono text-2xl md:text-3xl font-black text-slate-900 tracking-wider">
                 {createdAgenda.token}
               </div>
-              <p className="text-[10px] text-slate-400">
+              <p className="text-xs text-slate-500">
                 1 kode token ini dapat digunakan tim pengawas di lapangan untuk membuka seluruh {createdAgenda.locations.length} lokasi kunjungan.
               </p>
               
               <button
                 type="button"
                 onClick={copyTokenLink}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg text-xs font-black uppercase tracking-wider transition-colors mt-2"
+                className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[38px] bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-lg text-xs font-black uppercase tracking-wider transition-colors mt-2"
               >
                 {copiedLink ? <Check size={14} /> : <Copy size={14} />}
                 <span>{copiedLink ? 'Tautan Disalin!' : 'Salin Tautan Dashboard Lapangan'}</span>
@@ -1160,21 +1180,21 @@ export default function BuatAgenda() {
 
             {/* Daftar Lokasi Dalam Token */}
             <div className="p-3.5 bg-slate-50/80 border border-slate-200 rounded-2xl text-left space-y-2">
-              <span className="text-[10px] font-black text-slate-500 uppercase tracking-wider block">
+              <span className="text-xs font-black text-slate-500 uppercase tracking-wider block">
                 Daftar Lokasi Terdaftar ({createdAgenda.locations.length} Lokasi):
               </span>
               <div className="space-y-1.5">
                 {createdAgenda.locations.map((loc, i) => (
                   <div key={i} className="flex items-center justify-between gap-2 p-2 bg-white rounded-xl border border-slate-200 text-xs">
                     <div className="flex items-center gap-2 min-w-0">
-                      <span className="w-5 h-5 rounded-md bg-teal-100 text-teal-800 font-black text-[10px] flex items-center justify-center shrink-0">
+                      <span className="w-5 h-5 rounded-md bg-teal-100 text-teal-800 font-black text-xs flex items-center justify-center shrink-0 tabular-nums">
                         {i + 1}
                       </span>
-                      <span className="font-bold text-slate-800 truncate uppercase">
+                      <span className="font-bold text-slate-800 truncate">
                         {loc.nama_kegiatan}
                       </span>
                     </div>
-                    <span className="text-[9px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 uppercase shrink-0">
+                    <span className="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 uppercase shrink-0">
                       {loc.kategori}
                     </span>
                   </div>
@@ -1184,29 +1204,29 @@ export default function BuatAgenda() {
 
             {/* Integrasi Arsip & BAP Card */}
             {(createdAgenda.nomor_nota_dinas || createdAgenda.nomor_bap) && (
-              <div className="p-3.5 bg-indigo-50/70 border border-indigo-200 rounded-2xl text-left space-y-2">
+              <div className="p-3.5 bg-sky-50/70 border border-sky-200 rounded-2xl text-left space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-black text-indigo-900 uppercase tracking-wider flex items-center gap-1.5">
-                    <Archive size={13} className="text-indigo-600" />
+                  <span className="text-xs font-black text-sky-900 uppercase tracking-wider flex items-center gap-1.5">
+                    <Archive size={13} className="text-sky-600" />
                     Terintegrasi Arsip
                   </span>
                   <Link
                     href="/arsip/nota-dinas"
-                    className="text-[10px] font-bold text-indigo-700 hover:text-indigo-900 flex items-center gap-1 underline"
+                    className="text-xs font-bold text-sky-700 hover:text-sky-900 flex items-center gap-1 underline"
                   >
                     <span>Buka Arsip</span>
-                    <ExternalLink size={10} />
+                    <ExternalLink size={12} />
                   </Link>
                 </div>
                 {createdAgenda.nomor_nota_dinas && (
                   <div>
-                    <span className="text-[9px] font-bold text-slate-500 uppercase block">Nomor Nota Dinas</span>
+                    <span className="text-xs font-bold text-slate-500 uppercase block">Nomor Nota Dinas</span>
                     <span className="font-mono text-xs font-black text-slate-900">{createdAgenda.nomor_nota_dinas}</span>
                   </div>
                 )}
                 {createdAgenda.nomor_bap && (
                   <div>
-                    <span className="text-[9px] font-bold text-slate-500 uppercase block">Nomor Berita Acara (BAP)</span>
+                    <span className="text-xs font-bold text-slate-500 uppercase block">Nomor Berita Acara (BAP)</span>
                     <span className="font-mono text-xs font-black text-teal-900">{createdAgenda.nomor_bap}</span>
                   </div>
                 )}
@@ -1217,7 +1237,7 @@ export default function BuatAgenda() {
             <div className="space-y-2 pt-2">
               <Link
                 href={`/pengawasan/token?token=${createdAgenda.token}`}
-                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all shadow-md"
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all shadow-md"
               >
                 <span>Buka Dashboard Lapangan Token Ini</span>
                 <ExternalLink size={14} />
@@ -1225,7 +1245,7 @@ export default function BuatAgenda() {
 
               <Link
                 href="/pengawasan/agenda"
-                className="w-full inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all"
+                className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all"
               >
                 <span>Lihat di Agenda Aktif</span>
                 <ExternalLink size={14} />
@@ -1237,7 +1257,7 @@ export default function BuatAgenda() {
                   setCreatedAgenda(null);
                   resetAll();
                 }}
-                className="w-full inline-flex items-center justify-center gap-2 px-6 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors"
+                className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 px-6 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors"
               >
                 + Buat Agenda Baru
               </button>

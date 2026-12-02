@@ -22,7 +22,6 @@ import {
   FileCheck,
   Eye,
   Clock,
-  Sparkles,
   ChevronDown,
   ChevronUp
 } from 'lucide-react';
@@ -55,12 +54,13 @@ export default function CetakClient({ doc, timPenilai = [] }: { doc: any; timPen
         <button
           type="button"
           onClick={() => handleCopy(text, key)}
-          className={`shrink-0 px-2 py-0.5 rounded text-[11px] font-bold border transition-colors inline-flex items-center gap-1 uppercase ${
+          className={`shrink-0 px-2 py-0.5 rounded text-xs font-bold border transition-colors inline-flex items-center gap-1 uppercase ${
             isCopied
               ? 'bg-emerald-500 text-white border-emerald-600 shadow-sm'
               : 'bg-surface hover:bg-surface-container-high text-on-surface border-outline-variant shadow-sm'
           }`}
           title="Salin Nomor"
+          aria-label="Salin Nomor"
         >
           {isCopied ? <Check size={12} /> : <Copy size={12} />}
           <span>{isCopied ? 'Tersalin' : 'Salin'}</span>
@@ -277,7 +277,7 @@ export default function CetakClient({ doc, timPenilai = [] }: { doc: any; timPen
       <div className="bg-white border border-outline-variant rounded-3xl p-6 shadow-sm hover:shadow-md transition-shadow">
         <div className="flex flex-col md:flex-row gap-6 items-start md:items-center justify-between">
           <div>
-            <div className="bg-indigo-200 text-on-surface text-xs font-bold px-3 py-1 rounded uppercase border border-outline-variant shadow-sm hover:shadow-md transition-shadow inline-block mb-3">
+            <div className="bg-emerald-100 text-emerald-900 text-xs font-bold px-3 py-1 rounded uppercase border border-emerald-200 shadow-sm inline-block mb-3 tabular-nums">
               NO URUT: #{String(doc.no_urut || doc.id).padStart(3, '0')}/{doc.tahun || new Date().getFullYear()}
             </div>
             <h3 className="text-xl font-bold text-on-surface uppercase">{doc.nama_kegiatan}</h3>
@@ -311,7 +311,7 @@ export default function CetakClient({ doc, timPenilai = [] }: { doc: any; timPen
 
         {/* Stepper Progress 12 Tahapan */}
         <div className="p-4 bg-surface-container-low border-b border-outline-variant">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-2.5 flex items-center gap-1.5">
+          <p className="text-xs font-bold uppercase tracking-wider text-on-surface-variant mb-2.5 flex items-center gap-1.5">
             <Clock size={13} /> Alur Perjalanan Dokumen (12 Tahap):
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2">
@@ -322,15 +322,15 @@ export default function CetakClient({ doc, timPenilai = [] }: { doc: any; timPen
                   st.done
                     ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-900 font-bold'
                     : st.active
-                    ? 'bg-indigo-500/15 border-indigo-500/40 text-indigo-900 font-black shadow-sm ring-1 ring-indigo-400'
+                    ? 'bg-emerald-50 border-emerald-500 text-emerald-900 font-black shadow-sm ring-1 ring-emerald-400'
                     : 'bg-surface border-outline-variant text-on-surface-variant/70 font-medium'
                 }`}
               >
-                <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] shrink-0 font-bold ${
+                <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs shrink-0 font-bold ${
                   st.done
                     ? 'bg-emerald-600 text-white'
                     : st.active
-                    ? 'bg-indigo-600 text-white animate-pulse'
+                    ? 'bg-emerald-600 text-white'
                     : 'bg-surface-container text-on-surface-variant'
                 }`}>
                   {st.done ? '✓' : st.id}
@@ -442,7 +442,7 @@ export default function CetakClient({ doc, timPenilai = [] }: { doc: any; timPen
                 <th className="py-3 px-6 font-bold text-on-surface-variant w-1/3 uppercase text-xs align-top">Klasifikasi & Buku Kendali</th>
                 <td className="py-3 px-6 font-bold text-on-surface text-sm">
                   <div className="space-y-1">
-                    <p><span className="text-on-surface-variant font-medium">Jenis Dokumen Lingkungan:</span> <span className="bg-indigo-100 text-indigo-900 px-2 py-0.5 rounded font-mono text-xs uppercase">{doc.jenis_dokumen || '-'}</span></p>
+                    <p><span className="text-on-surface-variant font-medium">Jenis Dokumen Lingkungan:</span> <span className="bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded font-mono text-xs uppercase">{doc.jenis_dokumen || '-'}</span></p>
                     <p><span className="text-on-surface-variant font-medium">Buku Kendali:</span> #{String(doc.no_urut || doc.id).padStart(3, '0')}/{doc.tahun || new Date().getFullYear()}</p>
                     <p><span className="text-on-surface-variant font-medium">Jalur Pendaftaran:</span> {doc.sumber_data || (isAmdalnet ? 'AMDALNET' : 'MANUAL (LOKET MPP / DLH)')}</p>
                     {doc.nomor_registrasi_amdalnet && (
@@ -513,7 +513,7 @@ export default function CetakClient({ doc, timPenilai = [] }: { doc: any; timPen
                         <Layers size={14} className="text-primary shrink-0" />
                         <span>Tahap 2: Uji Kelengkapan Administrasi (BA HUA)</span>
                         {isAmdalnet && (
-                          <span className="ml-2 px-2 py-0.5 rounded text-[10px] font-black bg-emerald-200 text-emerald-900 border border-emerald-300 uppercase">
+                          <span className="ml-2 px-2 py-0.5 rounded text-xs font-black bg-emerald-200 text-emerald-900 border border-emerald-300 uppercase">
                             AMDALNET
                           </span>
                         )}
@@ -654,10 +654,10 @@ export default function CetakClient({ doc, timPenilai = [] }: { doc: any; timPen
               {/* 8. TAHAP 6 s/d 9 - RIWAYAT PERBAIKAN DOKUMEN (REVISI 1 - 5) */}
               {(doc.nomor_php || doc.nomor_php1 || doc.nomor_revisi_1 || doc.nomor_revisi || doc.tanggal_php_1 || doc.tanggal_revisi_1 || showAllStages) && (
                 <>
-                  <tr className="bg-primary-container text-on-primary-container">
-                    <td colSpan={2} className="w-full py-2.5 px-6 font-black text-indigo-900 text-xs uppercase tracking-wider bg-indigo-100">
+                  <tr className="bg-emerald-50 text-emerald-900">
+                    <td colSpan={2} className="w-full py-2.5 px-6 font-black text-emerald-900 text-xs uppercase tracking-wider bg-emerald-100">
                       <div className="flex items-center gap-2">
-                        <Layers size={14} className="text-indigo-900 shrink-0" />
+                        <Layers size={14} className="text-emerald-900 shrink-0" />
                         <span>Tahap 6–9: Riwayat Perbaikan Dokumen (Revisi)</span>
                       </div>
                     </td>
@@ -673,16 +673,16 @@ export default function CetakClient({ doc, timPenilai = [] }: { doc: any; timPen
                     if (!phpNum && !baNum && !phpDate && !baDate && !showAllStages) return null;
                     
                     return (
-                      <tr key={rev} className="hover:bg-white bg-primary-container/20">
+                      <tr key={rev} className="hover:bg-white bg-emerald-50/30">
                         <th className="py-3 px-6 font-bold text-on-surface-variant w-1/3 uppercase text-xs align-top">
                           Revisi Putaran {rev}
                         </th>
                         <td className="py-3 px-6 font-bold text-on-surface text-sm">
                           <div className="space-y-2">
                             {/* Baris PHP */}
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pb-1 border-b border-indigo-100">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pb-1 border-b border-emerald-100">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className="text-xs font-bold text-indigo-800 uppercase">Tanda Terima PHP{rev}:</span>
+                                <span className="text-xs font-bold text-emerald-800 uppercase">Tanda Terima PHP{rev}:</span>
                                 {renderCopyableNumber(phpNum, `tbl-php-${rev}`)}
                                 {renderFileLink(phpFile, `Berkas PHP${rev}`)}
                               </div>
@@ -892,8 +892,8 @@ export default function CetakClient({ doc, timPenilai = [] }: { doc: any; timPen
             <div className="bg-surface p-6 rounded-2xl border border-outline-variant shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
               <div>
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 rounded-lg bg-indigo-200 border border-outline-variant flex items-center justify-center">
-                    <FileText size={20} className="text-on-surface" />
+                  <div className="w-10 h-10 rounded-lg bg-emerald-100 border border-emerald-200 flex items-center justify-center">
+                    <FileText size={20} className="text-emerald-700" />
                   </div>
                   <h5 className="font-bold text-on-surface uppercase">BA Uji Administrasi</h5>
                 </div>
@@ -912,9 +912,10 @@ export default function CetakClient({ doc, timPenilai = [] }: { doc: any; timPen
               </div>
               {doc.nomor_uji_berkas ? (
                 <button 
+                  type="button"
                   onClick={() => handleDownload('template_ba_uji_admin', 'uji-administrasi')}
                   disabled={downloading === 'template_ba_uji_admin'}
-                  className="w-full px-4 py-3 bg-indigo-400 hover:bg-indigo-300 text-on-surface border border-outline-variant font-bold rounded-xl text-sm shadow-sm hover:shadow-md transition-shadow hover:-translate-y-1 transition-all flex items-center justify-center gap-2 uppercase disabled:opacity-70 disabled:hover:translate-y-0"
+                  className="w-full px-4 py-3 min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-700 font-bold rounded-xl text-sm shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 uppercase disabled:opacity-70 disabled:hover:translate-y-0"
                 >
                   {downloading === 'template_ba_uji_admin' ? <LottieLoader size={24} /> : <Printer size={18} />}
                   Cetak Dokumen
