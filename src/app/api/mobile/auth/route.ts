@@ -24,14 +24,24 @@ export async function POST(request: Request) {
     const supabase = getSupabaseAdmin();
     const formattedToken = token.trim().toUpperCase();
 
-    // 1. Check pengawasan_lapangans
-    let { data, error } = await supabase
+    // 1. Check pengawasan_lapangans (mendukung 1 token untuk multi lokasi)
+    const { data: pengawasanRows, error: wasErr } = await supabase
       .from('pengawasan_lapangans')
       .select('*')
-      .eq('token', formattedToken)
-      .maybeSingle();
+      .eq('token', formattedToken);
 
+    if (wasErr) {
+      return NextResponse.json({ error: wasErr.message }, { status: 500 });
+    }
+
+    let data: any = null;
+    let items: any[] = [];
     let tipe = 'pengawasan';
+
+    if (pengawasanRows && pengawasanRows.length > 0) {
+      data = pengawasanRows[0];
+      items = pengawasanRows;
+    }
 
     // 2. Check pengaduans if not found
     if (!data) {
@@ -46,6 +56,7 @@ export async function POST(request: Request) {
       }
       if (aduanData) {
         data = aduanData;
+        items = [aduanData];
         tipe = 'pengaduan';
       }
     }
@@ -56,7 +67,7 @@ export async function POST(request: Request) {
 
     data._bidi_type = tipe;
     
-    return NextResponse.json({ data }, { status: 200 });
+    return NextResponse.json({ data, items, type: tipe }, { status: 200 });
 
   } catch (error: any) {
     return NextResponse.json({ error: error.message || 'Server error' }, { status: 500 });
