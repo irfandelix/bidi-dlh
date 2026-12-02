@@ -45,12 +45,14 @@ export default function PetaSebaranPage() {
   const [ketaatanFilter, setKetaatanFilter] = useState<'semua' | 'taat' | 'kurang_taat' | 'tidak_taat'>('semua');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string | number | null>(null);
+  const [basemap, setBasemap] = useState<'light' | 'osm' | 'satellite'>('light');
 
   // Leaflet refs
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<any>(null);
+  const tileLayerRef = useRef<any>(null);
   const markersLayerGroup = useRef<any>(null);
-  const markersRef = useRef<{ [key: string]: any }>({});
+  const markersRef = useRef<{ [key: string]: { marker: any; color: string; isSquare: boolean } }>({});
   const [leafletLoaded, setLeafletLoaded] = useState(false);
   const [mapReady, setMapReady] = useState(false);
 
@@ -156,11 +158,12 @@ export default function PetaSebaranPage() {
       // Custom Zoom Control di kanan atas
       L.control.zoom({ position: 'topright' }).addTo(map);
 
-      // OpenStreetMap Tile Layer
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      // Default Basemap (CartoDB Positron - bersih untuk visualisasi titik)
+      const initialTile = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
         maxZoom: 19,
-        attribution: '&copy; OpenStreetMap'
+        attribution: '&copy; OpenStreetMap &copy; CARTO'
       }).addTo(map);
+      tileLayerRef.current = initialTile;
 
       // LayerGroup untuk marker
       const layerGroup = L.layerGroup().addTo(map);
@@ -175,11 +178,43 @@ export default function PetaSebaranPage() {
       if (mapInstance.current) {
         mapInstance.current.remove();
         mapInstance.current = null;
+        tileLayerRef.current = null;
         markersLayerGroup.current = null;
         setMapReady(false);
       }
     };
   }, [leafletLoaded]);
+
+  // 3b. Ganti Basemap saat pilihan berubah
+  useEffect(() => {
+    if (!mapReady || !mapInstance.current) return;
+    const L = (window as any).L;
+    if (!L) return;
+
+    const tileConfigs: Record<'light' | 'osm' | 'satellite', { url: string; attr: string }> = {
+      light: {
+        url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+        attr: '&copy; OpenStreetMap &copy; CARTO',
+      },
+      osm: {
+        url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+        attr: '&copy; OpenStreetMap',
+      },
+      satellite: {
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        attr: '&copy; Esri',
+      },
+    };
+
+    const cfg = tileConfigs[basemap];
+    if (tileLayerRef.current) {
+      mapInstance.current.removeLayer(tileLayerRef.current);
+    }
+    tileLayerRef.current = L.tileLayer(cfg.url, {
+      maxZoom: 19,
+      attribution: cfg.attr,
+    }).addTo(mapInstance.current);
+  }, [basemap, mapReady]);
 
   // 4. Perhitungan Metrik Statistik
   const metrics = useMemo(() => {
@@ -251,6 +286,7 @@ export default function PetaSebaranPage() {
 
       let markerColor = '#64748b';
       let badgeLabel = 'Pengawasan';
+      const isSquare = item.tipe === 'perizinan';
 
       if (item.tipe === 'pengawasan') {
         if (item.status_ketaatan === 'Taat') {
@@ -263,32 +299,34 @@ export default function PetaSebaranPage() {
           markerColor = '#ef4444';
           badgeLabel = 'Tidak Taat';
         } else {
-          markerColor = '#94a3b8';
+          markerColor = '#64748b';
           badgeLabel = 'Belum Dinilai';
         }
       } else if (item.tipe === 'perizinan') {
-        markerColor = '#10b981';
+        markerColor = '#0d9488';
         badgeLabel = 'Perizinan Terbit';
       } else if (item.tipe === 'pengaduan') {
         markerColor = '#f97316';
         badgeLabel = 'Pengaduan';
       }
 
+      const isSelected = selectedId === item.uniqueKey;
+      const pinSize = isSelected ? 22 : 18;
       const customIcon = L.divIcon({
         className: 'custom-pin-marker',
         html: `
           <div style="
             background-color: ${markerColor};
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
+            width: ${pinSize}px;
+            height: ${pinSize}px;
+            border-radius: ${isSquare ? '5px' : '50%'};
             border: 3px solid #ffffff;
-            box-shadow: 0 3px 6px rgba(0,0,0,0.35);
+            box-shadow: ${isSelected ? `0 0 0 6px ${markerColor}38, 0 4px 10px rgba(0,0,0,0.35)` : '0 3px 6px rgba(0,0,0,0.35)'};
           "></div>
         `,
-        iconSize: [18, 18],
-        iconAnchor: [9, 9],
-        popupAnchor: [0, -11]
+        iconSize: [pinSize, pinSize],
+        iconAnchor: [pinSize / 2, pinSize / 2],
+        popupAnchor: [0, -(pinSize / 2 + 2)]
       });
 
       const gmapsUrl = `https://www.google.com/maps?q=${lat},${lng}`;
@@ -299,21 +337,26 @@ export default function PetaSebaranPage() {
       const safePelapor = item.nama_pelapor ? escapeHtml(item.nama_pelapor) : '';
       const safeBapUrl = safeUrl(item.file_bap);
 
+      const pinSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`;
+      const navSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>`;
+      const docSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>`;
+
       const popupHtml = `
-        <div style="font-family: inherit; width: 245px; padding: 2px;">
+        <div style="font-family: inherit; width: 252px; padding: 2px;">
+          <div style="height: 4px; background: ${markerColor}; border-radius: 9999px; margin-bottom: 8px;"></div>
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px;">
-            <span style="font-size: 11px; font-weight: 700; background: ${markerColor}20; color: ${markerColor}; padding: 2px 8px; border-radius: 9999px; border: 1px solid ${markerColor}40;">
+            <span style="font-size: 11px; font-weight: 700; background: ${markerColor}1a; color: ${markerColor}; padding: 2px 8px; border-radius: 9999px; border: 1px solid ${markerColor}40;">
               ${escapeHtml(badgeLabel)}
             </span>
             ${safeToken ? `<span style="font-size: 11px; font-family: monospace; font-weight: 700; color: #475569; font-variant-numeric: tabular-nums;">${safeToken}</span>` : ''}
           </div>
 
-          <h4 style="font-size: 13px; font-weight: 800; color: #0f172a; margin: 0 0 4px 0; line-height: 1.35;">
+          <h4 style="font-size: 13px; font-weight: 800; color: #0f172a; margin: 0 0 5px 0; line-height: 1.35;">
             ${safeTitle}
           </h4>
 
-          <p style="font-size: 12px; font-weight: 500; color: #475569; margin: 0 0 8px 0; line-height: 1.35;">
-            📍 ${safeLokasi}
+          <p style="display: flex; align-items: flex-start; gap: 5px; font-size: 12px; font-weight: 500; color: #475569; margin: 0 0 8px 0; line-height: 1.35;">
+            ${pinSvg}<span>${safeLokasi}</span>
           </p>
 
           <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px; margin-bottom: 8px; font-size: 12px; line-height: 1.4;">
@@ -327,7 +370,7 @@ export default function PetaSebaranPage() {
               display: flex;
               align-items: center;
               justify-content: center;
-              gap: 4px;
+              gap: 6px;
               background: #0f172a;
               color: #ffffff;
               font-weight: 700;
@@ -337,12 +380,15 @@ export default function PetaSebaranPage() {
               border-radius: 8px;
               text-align: center;
             ">
-              🧭 Buka di Google Maps
+              ${navSvg}<span>Buka di Google Maps</span>
             </a>
 
             ${safeBapUrl ? `
               <a href="${safeBapUrl}" target="_blank" rel="noopener noreferrer" style="
-                display: block;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
                 background: #059669;
                 color: #ffffff;
                 font-weight: 700;
@@ -352,14 +398,17 @@ export default function PetaSebaranPage() {
                 border-radius: 8px;
                 text-align: center;
               ">
-                📄 Unduh Dokumen BAP
+                ${docSvg}<span>Unduh Dokumen BAP</span>
               </a>
             ` : ''}
 
             ${item.tipe === 'perizinan' ? `
               <a href="/perizinan/arsip/${escapeHtml(item.id)}" target="_blank" rel="noopener noreferrer" style="
-                display: block;
-                background: #059669;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
+                background: #0d9488;
                 color: #ffffff;
                 font-weight: 700;
                 font-size: 12px;
@@ -368,13 +417,16 @@ export default function PetaSebaranPage() {
                 border-radius: 8px;
                 text-align: center;
               ">
-                📂 Buka Arsip Perizinan
+                ${docSvg}<span>Buka Arsip Perizinan</span>
               </a>
             ` : ''}
 
             ${item.tipe === 'pengaduan' ? `
               <a href="/pengaduan/detail/${escapeHtml(item.id)}" target="_blank" rel="noopener noreferrer" style="
-                display: block;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
                 background: #ea580c;
                 color: #ffffff;
                 font-weight: 700;
@@ -384,7 +436,7 @@ export default function PetaSebaranPage() {
                 border-radius: 8px;
                 text-align: center;
               ">
-                🔍 Detail Pengaduan
+                ${docSvg}<span>Detail Pengaduan</span>
               </a>
             ` : ''}
           </div>
@@ -395,9 +447,40 @@ export default function PetaSebaranPage() {
         .addTo(markersLayerGroup.current)
         .bindPopup(popupHtml);
 
-      markersRef.current[item.uniqueKey] = marker;
+      marker.on('click', () => setSelectedId(item.uniqueKey));
+      markersRef.current[item.uniqueKey] = { marker, color: markerColor, isSquare };
     });
   }, [filteredLokasi, mapReady]);
+
+  // 6b. Perbarui efek halo marker saat titik dipilih tanpa menutup popup
+  useEffect(() => {
+    if (!mapReady) return;
+    const L = (window as any).L;
+    if (!L) return;
+
+    Object.entries(markersRef.current).forEach(([key, entry]) => {
+      const active = key === selectedId;
+      const size = active ? 22 : 18;
+      entry.marker.setIcon(
+        L.divIcon({
+          className: 'custom-pin-marker',
+          html: `
+            <div style="
+              background-color: ${entry.color};
+              width: ${size}px;
+              height: ${size}px;
+              border-radius: ${entry.isSquare ? '5px' : '50%'};
+              border: 3px solid #ffffff;
+              box-shadow: ${active ? `0 0 0 6px ${entry.color}38, 0 4px 10px rgba(0,0,0,0.35)` : '0 3px 6px rgba(0,0,0,0.35)'};
+            "></div>
+          `,
+          iconSize: [size, size],
+          iconAnchor: [size / 2, size / 2],
+          popupAnchor: [0, -(size / 2 + 2)]
+        })
+      );
+    });
+  }, [selectedId, mapReady]);
 
   // Helper Fit All Bounds
   const handleFitAllBounds = () => {
@@ -425,9 +508,9 @@ export default function PetaSebaranPage() {
 
     if (mapInstance.current) {
       mapInstance.current.flyTo([lat, lng], 15, { duration: 0.8 });
-      const marker = markersRef.current[item.uniqueKey];
-      if (marker) {
-        marker.openPopup();
+      const entry = markersRef.current[item.uniqueKey];
+      if (entry?.marker) {
+        entry.marker.openPopup();
       }
     }
   };
@@ -533,19 +616,60 @@ export default function PetaSebaranPage() {
           {/* Top Controls: Metrik + Filter + Search (Shrink-0) */}
           <div className="shrink-0 space-y-2.5 mb-2">
             
-            {/* Metrik Mini Ketaatan */}
-            <div className="grid grid-cols-3 gap-1.5">
-              <div className="bg-emerald-50 border border-emerald-200 rounded-xl py-1.5 px-2 text-center">
-                <span className="text-xs font-bold text-emerald-700 block">Taat</span>
-                <span className="text-sm font-black text-emerald-800 tabular-nums">{metrics.taat}</span>
+            {/* Metrik Mini Ketaatan (Interaktif sebagai Filter Ketaatan) */}
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="text-xs font-bold text-slate-500">Status Ketaatan</span>
+                {ketaatanFilter !== 'semua' && (
+                  <button
+                    type="button"
+                    onClick={() => setKetaatanFilter('semua')}
+                    className="text-xs font-bold text-sky-600 hover:text-sky-700"
+                  >
+                    Reset filter
+                  </button>
+                )}
               </div>
-              <div className="bg-amber-50 border border-amber-200 rounded-xl py-1.5 px-2 text-center">
-                <span className="text-xs font-bold text-amber-700 block">Kurang Taat</span>
-                <span className="text-sm font-black text-amber-800 tabular-nums">{metrics.kurangTaat}</span>
-              </div>
-              <div className="bg-rose-50 border border-rose-200 rounded-xl py-1.5 px-2 text-center">
-                <span className="text-xs font-bold text-rose-700 block">Tidak Taat</span>
-                <span className="text-sm font-black text-rose-800 tabular-nums">{metrics.tidakTaat}</span>
+              <div className="grid grid-cols-3 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setKetaatanFilter(prev => (prev === 'taat' ? 'semua' : 'taat'))}
+                  aria-pressed={ketaatanFilter === 'taat'}
+                  className={`rounded-xl py-2 px-2 text-center border border-t-2 border-t-emerald-500 transition-all cursor-pointer ${
+                    ketaatanFilter === 'taat'
+                      ? 'bg-emerald-100 border-emerald-500 ring-2 ring-emerald-200'
+                      : 'bg-emerald-50/70 border-emerald-200 hover:bg-emerald-100/70'
+                  }`}
+                >
+                  <span className="text-xs font-bold text-emerald-700 block">Taat</span>
+                  <span className="text-sm font-black text-emerald-800 tabular-nums">{metrics.taat}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setKetaatanFilter(prev => (prev === 'kurang_taat' ? 'semua' : 'kurang_taat'))}
+                  aria-pressed={ketaatanFilter === 'kurang_taat'}
+                  className={`rounded-xl py-2 px-2 text-center border border-t-2 border-t-amber-500 transition-all cursor-pointer ${
+                    ketaatanFilter === 'kurang_taat'
+                      ? 'bg-amber-100 border-amber-500 ring-2 ring-amber-200'
+                      : 'bg-amber-50/70 border-amber-200 hover:bg-amber-100/70'
+                  }`}
+                >
+                  <span className="text-xs font-bold text-amber-700 block">Kurang Taat</span>
+                  <span className="text-sm font-black text-amber-800 tabular-nums">{metrics.kurangTaat}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setKetaatanFilter(prev => (prev === 'tidak_taat' ? 'semua' : 'tidak_taat'))}
+                  aria-pressed={ketaatanFilter === 'tidak_taat'}
+                  className={`rounded-xl py-2 px-2 text-center border border-t-2 border-t-rose-500 transition-all cursor-pointer ${
+                    ketaatanFilter === 'tidak_taat'
+                      ? 'bg-rose-100 border-rose-500 ring-2 ring-rose-200'
+                      : 'bg-rose-50/70 border-rose-200 hover:bg-rose-100/70'
+                  }`}
+                >
+                  <span className="text-xs font-bold text-rose-700 block">Tidak Taat</span>
+                  <span className="text-sm font-black text-rose-800 tabular-nums">{metrics.tidakTaat}</span>
+                </button>
               </div>
             </div>
 
@@ -577,7 +701,7 @@ export default function PetaSebaranPage() {
                   type="button"
                   onClick={() => setKategoriFilter('perizinan')}
                   className={`py-2 px-1.5 min-h-[38px] rounded-lg text-xs font-bold tabular-nums transition-colors ${
-                    kategoriFilter === 'perizinan' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                    kategoriFilter === 'perizinan' ? 'bg-teal-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   Izin ({metrics.perizinan})
@@ -593,48 +717,6 @@ export default function PetaSebaranPage() {
                 </button>
               </div>
             </div>
-
-            {/* Sub-Filter Ketaatan */}
-            {(kategoriFilter === 'semua' || kategoriFilter === 'pengawasan') && (
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-                <button
-                  type="button"
-                  onClick={() => setKetaatanFilter('semua')}
-                  className={`px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-bold border shrink-0 transition-colors ${
-                    ketaatanFilter === 'semua' ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-                  }`}
-                >
-                  Semua
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setKetaatanFilter('taat')}
-                  className={`px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-bold border shrink-0 transition-colors ${
-                    ketaatanFilter === 'taat' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
-                  }`}
-                >
-                  Taat
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setKetaatanFilter('kurang_taat')}
-                  className={`px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-bold border shrink-0 transition-colors ${
-                    ketaatanFilter === 'kurang_taat' ? 'bg-amber-500 text-white border-amber-500' : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
-                  }`}
-                >
-                  Kurang
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setKetaatanFilter('tidak_taat')}
-                  className={`px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-bold border shrink-0 transition-colors ${
-                    ketaatanFilter === 'tidak_taat' ? 'bg-rose-600 text-white border-rose-600' : 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100'
-                  }`}
-                >
-                  Tidak
-                </button>
-              </div>
-            )}
 
             {/* Search Input */}
             <div className="relative">
@@ -687,24 +769,36 @@ export default function PetaSebaranPage() {
                 filteredLokasi.map((item) => {
                   const isSelected = selectedId === item.uniqueKey;
                   let colorClass = 'bg-slate-400';
+                  let badgeClass = 'bg-slate-100 text-slate-700 border-slate-200';
+                  let accentBorderClass = 'border-l-slate-400';
                   let statusText = 'Belum Dinilai';
 
                   if (item.tipe === 'pengawasan') {
                     if (item.status_ketaatan === 'Taat') {
                       colorClass = 'bg-emerald-500';
+                      badgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                      accentBorderClass = 'border-l-emerald-500';
                       statusText = 'Taat';
                     } else if (item.status_ketaatan === 'Kurang Taat' || item.status_ketaatan === 'Taat Bersyarat') {
                       colorClass = 'bg-amber-500';
+                      badgeClass = 'bg-amber-50 text-amber-700 border-amber-200';
+                      accentBorderClass = 'border-l-amber-500';
                       statusText = 'Kurang Taat';
                     } else if (item.status_ketaatan === 'Tidak Taat') {
                       colorClass = 'bg-rose-500';
+                      badgeClass = 'bg-rose-50 text-rose-700 border-rose-200';
+                      accentBorderClass = 'border-l-rose-500';
                       statusText = 'Tidak Taat';
                     }
                   } else if (item.tipe === 'perizinan') {
-                    colorClass = 'bg-emerald-500';
+                    colorClass = 'bg-teal-600 rounded-sm';
+                    badgeClass = 'bg-teal-50 text-teal-700 border-teal-200';
+                    accentBorderClass = 'border-l-teal-600';
                     statusText = 'Perizinan';
                   } else if (item.tipe === 'pengaduan') {
                     colorClass = 'bg-orange-500';
+                    badgeClass = 'bg-orange-50 text-orange-700 border-orange-200';
+                    accentBorderClass = 'border-l-orange-500';
                     statusText = 'Aduan';
                   }
 
@@ -715,7 +809,7 @@ export default function PetaSebaranPage() {
                       onClick={() => handleFocusItem(item)}
                       className={`w-full text-left p-3 rounded-xl border transition-colors cursor-pointer ${
                         isSelected
-                          ? 'border-sky-600 bg-sky-50/70 shadow-xs'
+                          ? `border-sky-500 border-l-4 ${accentBorderClass} bg-sky-50/70 shadow-xs`
                           : 'border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50'
                       }`}
                     >
@@ -725,12 +819,13 @@ export default function PetaSebaranPage() {
                           <h2 className="text-xs font-bold text-slate-900 truncate leading-snug">
                             {item.nama_kegiatan || item.perihal || 'Kegiatan Tanpa Judul'}
                           </h2>
-                          <p className="text-xs font-medium text-slate-500 truncate mt-0.5">
-                            📍 {item.lokasi_kegiatan || item.lokasi_aduan || 'Lokasi belum dicantumkan'}
+                          <p className="flex items-center gap-1 text-xs font-medium text-slate-500 truncate mt-1">
+                            <MapPin size={12} className="text-slate-400 shrink-0" />
+                            <span className="truncate">{item.lokasi_kegiatan || item.lokasi_aduan || 'Lokasi belum dicantumkan'}</span>
                           </p>
-                          <div className="flex items-center justify-between mt-1.5 pt-1.5 border-t border-slate-100 text-xs font-semibold">
+                          <div className="flex items-center justify-between mt-2 pt-1.5 border-t border-slate-100 text-xs">
                             <span className="text-slate-500 font-mono">{item.kategori || item.tipe}</span>
-                            <span className="font-bold text-slate-700">{statusText}</span>
+                            <span className={`px-2 py-0.5 rounded-full border font-bold ${badgeClass}`}>{statusText}</span>
                           </div>
                         </div>
                       </div>
@@ -750,6 +845,54 @@ export default function PetaSebaranPage() {
           <div className="absolute top-4 left-4 z-[400] bg-white/95 border border-slate-200 px-3 py-1.5 rounded-xl shadow-sm pointer-events-none hidden sm:flex items-center gap-2 text-xs font-semibold text-slate-700">
             <Compass size={14} className="text-sky-600" />
             <span>Klik titik untuk membuka rincian & rute Google Maps</span>
+          </div>
+
+          {/* Legenda Ringkas Pojok Kiri Bawah */}
+          <div className="absolute bottom-4 left-4 z-[400] bg-white/95 border border-slate-200 px-3.5 py-2.5 rounded-2xl shadow-sm hidden sm:block">
+            <p className="text-xs font-bold text-slate-700 mb-1.5">Legenda Titik</p>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs font-medium text-slate-600">
+              <span className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>Taat
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>Kurang Taat
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0"></span>Tidak Taat
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-sm bg-teal-600 shrink-0"></span>Perizinan
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-orange-500 shrink-0"></span>Pengaduan
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0"></span>Belum Dinilai
+              </span>
+            </div>
+          </div>
+
+          {/* Basemap Switcher Pojok Kanan Bawah */}
+          <div className="absolute bottom-4 right-4 z-[400] bg-white/95 border border-slate-200 p-1 rounded-xl shadow-sm flex items-center gap-1">
+            {([
+              { id: 'light', label: 'Bersih' },
+              { id: 'osm', label: 'Standar' },
+              { id: 'satellite', label: 'Satelit' },
+            ] as const).map((layer) => (
+              <button
+                key={layer.id}
+                type="button"
+                onClick={() => setBasemap(layer.id)}
+                aria-pressed={basemap === layer.id}
+                className={`px-2.5 py-1.5 min-h-[34px] rounded-lg text-xs font-bold transition-colors ${
+                  basemap === layer.id
+                    ? 'bg-sky-600 text-white shadow-xs'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }`}
+              >
+                {layer.label}
+              </button>
+            ))}
           </div>
 
           {/* Wadah Peta Leaflet (100% Height & Flex) */}
