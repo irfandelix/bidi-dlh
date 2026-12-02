@@ -304,7 +304,7 @@ export default function JadwalMPPPage() {
         
         {/* Header */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-xs text-slate-900 relative overflow-hidden">
-          <div className="flex items-center gap-4 relative z-10">
+          <div className="flex items-center gap-4 relative z-10 min-w-0">
             <Link 
               href="/arsip" 
               className="w-12 h-12 rounded-2xl bg-slate-50 text-slate-700 border border-slate-200 flex items-center justify-center hover:bg-slate-100 hover:text-slate-900 transition-colors shrink-0"
@@ -316,7 +316,7 @@ export default function JadwalMPPPage() {
             <div className="w-14 h-14 shrink-0 rounded-2xl bg-slate-800 text-white flex items-center justify-center shadow-xs">
               <CalendarIcon size={28} />
             </div>
-            <div>
+            <div className="min-w-0">
               <h1 className="text-2xl md:text-3xl font-black tracking-tight text-slate-900">
                 Jadwal Jaga Petugas MPP
               </h1>
@@ -327,10 +327,10 @@ export default function JadwalMPPPage() {
           </div>
           
           {/* Quick Action Buttons */}
-          <div className="flex items-center flex-wrap gap-2.5 relative z-10">
+          <div className="flex items-center flex-wrap sm:flex-nowrap gap-2.5 relative z-10 shrink-0">
             <Link 
               href="/pengaturan/petugas-mpp" 
-              className="bg-slate-50 hover:bg-slate-100 text-slate-700 hover:text-slate-900 px-4 min-h-[42px] rounded-xl text-xs font-bold border border-slate-200 shadow-xs transition-colors flex items-center gap-2"
+              className="bg-slate-50 hover:bg-slate-100 text-slate-700 hover:text-slate-900 px-4 min-h-[42px] rounded-xl text-xs font-bold border border-slate-200 shadow-xs transition-colors flex items-center gap-2 whitespace-nowrap shrink-0"
             >
               <Settings size={15} /> Atur Petugas
             </Link>
@@ -338,14 +338,14 @@ export default function JadwalMPPPage() {
               type="button"
               onClick={saveToDatabase}
               disabled={saving || isTableLoading}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 min-h-[42px] rounded-xl text-xs font-bold shadow-xs transition-colors flex items-center gap-2 disabled:opacity-50"
+              className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 min-h-[42px] rounded-xl text-xs font-bold shadow-xs transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 disabled:opacity-50"
             >
               {saving ? <LottieLoader size={16} /> : <Save size={15} />} Simpan Jadwal
             </button>
             <button 
               type="button"
               onClick={() => window.print()}
-              className="bg-slate-800 hover:bg-slate-900 text-white px-5 min-h-[42px] rounded-xl text-xs font-bold shadow-xs transition-colors flex items-center gap-2"
+              className="bg-slate-800 hover:bg-slate-900 text-white px-5 min-h-[42px] rounded-xl text-xs font-bold shadow-xs transition-colors flex items-center gap-2 whitespace-nowrap shrink-0"
             >
               <Printer size={15} /> Cetak Jadwal
             </button>
