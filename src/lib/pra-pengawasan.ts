@@ -232,7 +232,6 @@ export function extractPraPengawasanMeta(agendaRow: any): {
       : null;
 
   const isFinal =
-    agendaRow?.status_tahapan === 'Tindak Lanjut' ||
     Boolean(validasi?.validated_at) ||
     matriks?.sumber === 'android' ||
     hasNonEmptySignature(matriks?.ttd_tim) ||

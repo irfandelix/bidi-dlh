@@ -98,9 +98,7 @@ export async function POST(request: Request) {
       mergedMatriks?.validasi_dlh?.status_ketaatan ||
       null;
 
-    const agendaUpdates: Record<string, any> = {
-      status_tahapan: 'Tindak Lanjut',
-    };
+    const agendaUpdates: Record<string, any> = {};
     if (typeof statusKetaatan === 'string' && statusKetaatan.trim() !== '') {
       agendaUpdates.status_ketaatan = statusKetaatan.trim();
     }
@@ -111,13 +109,15 @@ export async function POST(request: Request) {
       agendaUpdates.longitude = formDataLng;
     }
 
-    // 2. Update pengawasan_lapangans
-    const { error: dbError } = await supabase
-      .from('pengawasan_lapangans')
-      .update(agendaUpdates)
-      .eq('id', agendaDataId);
+    // 2. Update pengawasan_lapangans only when valid columns are provided
+    if (Object.keys(agendaUpdates).length > 0) {
+      const { error: dbError } = await supabase
+        .from('pengawasan_lapangans')
+        .update(agendaUpdates)
+        .eq('id', agendaDataId);
 
-    if (dbError) throw dbError;
+      if (dbError) throw dbError;
+    }
 
     const finalBapPayload = {
       ...dbBapPayload,

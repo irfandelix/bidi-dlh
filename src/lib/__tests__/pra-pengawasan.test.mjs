@@ -56,7 +56,6 @@ test('validatePraPengawasanSubmission normalizes valid self-assessment submissio
 test('extractPraPengawasanMeta keeps Pra-Pengawasan filled agenda active before DLH validation', () => {
   const row = {
     id: 42,
-    status_tahapan: 'Pra-Pengawasan Terisi',
     bap_pengawasans: [
       {
         id: 7,

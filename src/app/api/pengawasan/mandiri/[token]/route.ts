@@ -35,7 +35,7 @@ export async function GET(
     const { data, error } = await supabase
       .from('pengawasan_lapangans')
       .select(
-        'id, token, nama_kegiatan, nama_pemrakarsa, kategori, alamat_lokasi, status_tahapan, file_bap, bap_pengawasans(id, data_matriks_c, ttd_tim)'
+        'id, token, nama_kegiatan, nama_pemrakarsa, kategori, alamat_lokasi, file_bap, bap_pengawasans(id, data_matriks_c, ttd_tim)'
       )
       .eq('token', cleanToken)
       .order('id', { ascending: true });
@@ -105,7 +105,7 @@ export async function POST(
     const supabase = getSupabaseAdmin();
     const { data: agendaRow, error: agendaErr } = await supabase
       .from('pengawasan_lapangans')
-      .select('id, token, status_tahapan, file_bap, bap_pengawasans(id, data_matriks_c, ttd_tim)')
+      .select('id, token, file_bap, bap_pengawasans(id, data_matriks_c, ttd_tim)')
       .eq('id', validation.pengawasan_id)
       .eq('token', cleanToken)
       .maybeSingle();
@@ -150,19 +150,16 @@ export async function POST(
       if (insBapErr) throw insBapErr;
     }
 
-    const agendaUpdate: Record<string, any> = {
-      status_tahapan: 'Pra-Pengawasan Terisi',
-    };
     if (validation.data.latitude !== null && validation.data.longitude !== null) {
-      agendaUpdate.latitude = validation.data.latitude;
-      agendaUpdate.longitude = validation.data.longitude;
+      const { error: updAgendaErr } = await supabase
+        .from('pengawasan_lapangans')
+        .update({
+          latitude: validation.data.latitude,
+          longitude: validation.data.longitude,
+        })
+        .eq('id', validation.pengawasan_id);
+      if (updAgendaErr) throw updAgendaErr;
     }
-
-    const { error: updAgendaErr } = await supabase
-      .from('pengawasan_lapangans')
-      .update(agendaUpdate)
-      .eq('id', validation.pengawasan_id);
-    if (updAgendaErr) throw updAgendaErr;
 
     return NextResponse.json(
       {

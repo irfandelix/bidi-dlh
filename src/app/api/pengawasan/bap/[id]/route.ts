@@ -32,13 +32,9 @@ export async function PUT(
       incomingBap.validasi_dlh = prevMatriks.validasi_dlh;
     }
 
-    const hasSignature = Array.isArray(incomingBap.ttd_tim) && incomingBap.ttd_tim.some(Boolean);
     const pengawasanUpdate: Record<string, any> = {
       status_ketaatan: body.status_ketaatan,
     };
-    if (hasSignature) {
-      pengawasanUpdate.status_tahapan = 'Tindak Lanjut';
-    }
 
     // 2. Update status ketaatan di pengawasan_lapangans
     const { error: errorPengawasan } = await supabase
