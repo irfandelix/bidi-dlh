@@ -2,10 +2,18 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { cookies } from 'next/headers';
 
+async function isAuthorized(request: Request): Promise<boolean> {
+  const apiKey = request.headers.get('x-api-key');
+  if (apiKey && process.env.MOBILE_API_KEY && apiKey === process.env.MOBILE_API_KEY) {
+    return true;
+  }
+  const cookieStore = await cookies();
+  return Boolean(cookieStore.get('bidi_session')?.value);
+}
+
 export async function GET(request: Request) {
   try {
-    const cookieStore = await cookies();
-    if (!cookieStore.get('bidi_session')) {
+    if (!(await isAuthorized(request))) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
@@ -30,8 +38,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const cookieStore = await cookies();
-    if (!cookieStore.get('bidi_session')) {
+    if (!(await isAuthorized(request))) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
