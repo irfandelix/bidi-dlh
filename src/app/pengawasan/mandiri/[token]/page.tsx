@@ -547,7 +547,7 @@ export default function PraPengawasanMandiriPage({
           </div>
 
           <p className="text-sm text-slate-700 border-t border-slate-200 pt-3.5 leading-relaxed">
-            Diisi oleh perwakilan perusahaan, kegiatan usaha, atau fasyankes sebelum kunjungan lapangan. Tim pengawas DLH akan memeriksa kesesuaian isian ini di lokasi.
+            Diisi oleh perwakilan perusahaan, kegiatan usaha, atau fasyankes sebelum kunjungan lapangan. Seluruh bagian wajib dilengkapi; jika tidak ada data, berikan &lsquo; - &rsquo; (tanpa tanda petik).
           </p>
 
           {locations.length > 1 && (
@@ -758,7 +758,7 @@ export default function PraPengawasanMandiriPage({
                   </h2>
                 </div>
                 <p className="text-xs text-slate-600 mt-1">
-                  Seluruh kolom wajib diisi (tulis &ldquo;-&rdquo; bila tidak relevan).
+                  Seluruh kolom wajib diisi. Jika tidak ada data, berikan &lsquo; - &rsquo; (tanpa tanda petik).
                 </p>
               </div>
               {!currentLoc.is_final_bap && (
@@ -823,7 +823,7 @@ export default function PraPengawasanMandiriPage({
                 </h2>
               </div>
               <p className="text-xs text-slate-600 mt-1">
-                Seluruh kolom wajib diisi (tulis &ldquo;-&rdquo; bila tidak ada).
+                Seluruh kolom wajib diisi. Jika tidak ada data, berikan &lsquo; - &rsquo; (tanpa tanda petik).
               </p>
             </div>
 
@@ -1463,7 +1463,7 @@ export default function PraPengawasanMandiriPage({
               <div className="bg-amber-50 border border-amber-300 rounded-xl p-4 space-y-2.5 text-amber-950">
                 <p className="text-xs font-bold flex items-center gap-1.5">
                   <AlertCircle size={15} className="text-amber-700 shrink-0" aria-hidden="true" />
-                  <span>Semua bagian berikut wajib dilengkapi sebelum formulir dapat dikirim:</span>
+                  <span>Semua bagian berikut wajib dilengkapi sebelum formulir dapat dikirim (jika tidak ada data, berikan &lsquo; - &rsquo; (tanpa tanda petik)):</span>
                 </p>
                 <div className="flex flex-wrap gap-2 text-xs font-bold">
                   {completeness.missingPengisi && (
