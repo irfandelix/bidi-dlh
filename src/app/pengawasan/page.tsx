@@ -486,31 +486,30 @@ export default function PengawasanHubPage() {
         </div>
       </div>
 
-      {/* Tabel Data Pengawasan (Seragam dengan Pengaduan) */}
+      {/* Tabel Data Pengawasan (Pas dalam container tanpa scroll horizontal) */}
       <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-sm">
             <thead>
               <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-700 text-xs font-black uppercase tracking-wider">
-                <th className="px-5 py-4 w-12 text-center">No</th>
-                <th className="px-5 py-4 min-w-[130px]">Tanggal Kunjungan</th>
-                <th className="px-5 py-4 min-w-[240px]">Usaha / Kegiatan & Lokasi</th>
-                <th className="px-5 py-4 min-w-[180px]">Pemrakarsa</th>
-                <th className="px-5 py-4 min-w-[140px] text-center">Token BIDIDLH.apk</th>
-                <th className="px-5 py-4 min-w-[130px] text-center">Status BAP</th>
-                <th className="px-5 py-4 min-w-[130px] text-center">Aksi</th>
+                <th className="px-2.5 py-3.5 w-10 text-center">No</th>
+                <th className="px-3 py-3.5 whitespace-nowrap">Tanggal</th>
+                <th className="px-3 py-3.5">Usaha / Kegiatan &amp; Lokasi</th>
+                <th className="px-3 py-3.5 text-center whitespace-nowrap">Token &amp; Link</th>
+                <th className="px-3 py-3.5 text-center whitespace-nowrap">Status</th>
+                <th className="px-3 py-3.5 text-center whitespace-nowrap">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="py-16 text-center">
+                  <td colSpan={6} className="py-16 text-center">
                     <LottieLoader size={130} text="MEMUAT DATA PENGAWASAN..." />
                   </td>
                 </tr>
               ) : filteredData.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-16 text-center text-slate-400">
+                  <td colSpan={6} className="py-16 text-center text-slate-400">
                     <div className="flex flex-col items-center justify-center gap-2">
                       <ShieldCheck size={36} className="text-slate-300" />
                       <p className="font-bold text-sm text-slate-700 uppercase">
@@ -533,76 +532,74 @@ export default function PengawasanHubPage() {
                   return (
                     <tr key={item.id} className="hover:bg-slate-50/50 transition-colors">
                       {/* No */}
-                      <td className="px-5 py-4 text-center font-bold tabular-nums text-slate-500 text-xs">
+                      <td className="px-2.5 py-3.5 text-center font-bold tabular-nums text-slate-500 text-xs">
                         {(currentPage - 1) * pageSize + index + 1}
                       </td>
 
                       {/* Tanggal & Urgensi */}
-                      <td className="px-5 py-4">
+                      <td className="px-3 py-3.5 whitespace-nowrap">
                         <div className="font-bold tabular-nums text-slate-800 text-xs sm:text-sm">
                           {item.tanggal_kunjungan ? item.tanggal_kunjungan.split('T')[0] : '-'}
                         </div>
-                        <span className={`inline-block text-xs font-bold px-2 py-0.5 rounded-md border mt-1 ${urgency.color}`}>
+                        <span className={`inline-block text-[11px] font-bold px-2 py-0.5 rounded-md border mt-1 ${urgency.color}`}>
                           {urgency.label}
                         </span>
                       </td>
 
-                      {/* Usaha/Kegiatan & Lokasi */}
-                      <td className="px-5 py-4">
+                      {/* Usaha/Kegiatan, Pemrakarsa & Lokasi */}
+                      <td className="px-3 py-3.5 min-w-0">
                         <div className="flex items-center gap-1.5 mb-1 flex-wrap">
-                          <span className="px-2 py-0.5 bg-slate-100 text-slate-700 text-xs font-bold rounded-md border border-slate-200">
+                          <span className="px-2 py-0.5 bg-slate-100 text-slate-700 text-[11px] font-bold rounded-md border border-slate-200">
                             {item.kategori || 'Umum'}
                           </span>
                           {item.nomor_nota_dinas && (
-                            <span className="px-2 py-0.5 bg-sky-50 text-sky-800 text-xs font-bold font-mono rounded-md border border-sky-200" title="Nomor Nota Dinas Terintegrasi Arsip">
+                            <span className="px-2 py-0.5 bg-sky-50 text-sky-800 text-[11px] font-bold font-mono rounded-md border border-sky-200" title="Nomor Nota Dinas Terintegrasi Arsip">
                               Nota: {item.nomor_nota_dinas}
                             </span>
                           )}
                         </div>
-                        <p className="font-bold text-slate-900 text-sm leading-snug">
+                        <p className="font-bold text-slate-900 text-sm leading-snug break-words">
                           {item.nama_kegiatan || item.nama_usaha || '-'}
                         </p>
+                        {item.nama_pemrakarsa && (
+                          <p className="text-xs text-slate-700 font-semibold mt-0.5">
+                            Pemrakarsa: {item.nama_pemrakarsa}
+                          </p>
+                        )}
                         {item.lokasi_kegiatan || item.lokasi ? (
                           <p className="text-xs text-slate-500 font-medium mt-0.5 flex items-center gap-1">
                             <MapPin size={11} className="text-slate-400 shrink-0" />
-                            <span className="truncate max-w-[260px]">{item.lokasi_kegiatan || item.lokasi}</span>
+                            <span className="line-clamp-1">{item.lokasi_kegiatan || item.lokasi}</span>
                           </p>
                         ) : null}
                       </td>
 
-                      {/* Pemrakarsa */}
-                      <td className="px-5 py-4">
-                        <p className="font-bold text-slate-800 text-xs sm:text-sm">
-                          {item.nama_pemrakarsa || '-'}
-                        </p>
-                      </td>
-
                       {/* Token & Link Mandiri */}
-                      <td className="px-5 py-4 text-center">
+                      <td className="px-3 py-3.5 text-center">
                         {item.token ? (
                           <div className="inline-flex flex-col items-center gap-1.5">
-                            <div className="inline-flex items-center gap-1 px-2.5 py-1 bg-slate-100 border border-slate-200 rounded-lg">
+                            <div className="inline-flex items-center gap-1 px-2 py-0.5 bg-slate-100 border border-slate-200 rounded-lg">
                               <span className="font-mono text-xs font-black text-slate-800">
                                 {item.token}
                               </span>
                               <button
                                 type="button"
                                 onClick={() => handleCopyLink(item.token)}
-                                className="w-8 h-8 inline-flex items-center justify-center hover:bg-white rounded-md transition-colors text-slate-500 hover:text-sky-700"
+                                className="w-7 h-7 inline-flex items-center justify-center hover:bg-white rounded-md transition-colors text-slate-500 hover:text-sky-700"
                                 title="Salin Kode Token"
                                 aria-label="Salin kode token"
                               >
-                                {isCopied ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
+                                {isCopied ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
                               </button>
                             </div>
                             <button
                               type="button"
                               onClick={() => handleCopyMandiriLink(item.token)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-lg text-[11px] font-black transition-colors whitespace-nowrap"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-lg text-[11px] font-black transition-colors whitespace-nowrap"
                               title={`Salin link form perusahaan: /pengawasan/mandiri/${item.token}`}
                             >
                               {isMandiriCopied ? <Check size={12} /> : <Copy size={12} />}
-                              <span>{isMandiriCopied ? 'Link Tersalin!' : 'Copy Link Mandiri'}</span>
+                              <span>{isMandiriCopied ? 'Tersalin!' : 'Copy Link Mandiri'}</span>
                             </button>
                           </div>
                         ) : (
@@ -611,54 +608,54 @@ export default function PengawasanHubPage() {
                       </td>
 
                       {/* Status BAP */}
-                      <td className="px-5 py-4 text-center">
+                      <td className="px-3 py-3.5 text-center">
                         {hasBap ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-black rounded-lg">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-black rounded-lg whitespace-nowrap">
                             <CheckCircle2 size={13} className="text-emerald-600" />
                             <span>BAP Selesai</span>
                           </span>
                         ) : praTerisi ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 text-amber-900 border border-amber-300 text-xs font-black rounded-lg">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 text-amber-900 border border-amber-300 text-xs font-black rounded-lg whitespace-nowrap">
                             <Clock size={13} className="text-amber-600" />
-                            <span>Pra Terisi · Validasi</span>
+                            <span>Pra Terisi</span>
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-50 text-blue-800 border border-blue-200 text-xs font-black rounded-lg">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-50 text-blue-800 border border-blue-200 text-xs font-black rounded-lg whitespace-nowrap">
                             <Calendar size={13} className="text-blue-600" />
-                            <span>Agenda Menunggu</span>
+                            <span>Menunggu</span>
                           </span>
                         )}
                       </td>
 
                       {/* Aksi */}
-                      <td className="px-5 py-4 text-center">
-                        <div className="flex items-center justify-center gap-2">
+                      <td className="px-3 py-3.5 text-center whitespace-nowrap">
+                        <div className="inline-flex items-center justify-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => setSelectedDetail(item)}
-                            className="px-3 min-h-[42px] text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl transition-colors inline-flex items-center gap-1.5"
+                            className="px-2.5 min-h-[38px] text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl transition-colors inline-flex items-center gap-1"
                             title="Lihat Detail Pengawasan"
                           >
-                            <Eye size={14} />
+                            <Eye size={13} />
                             <span>Detail</span>
                           </button>
 
                           {hasBap ? (
                             <Link
                               href="/pengawasan/arsip"
-                              className="px-3 min-h-[42px] text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
+                              className="px-2.5 min-h-[38px] text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition-colors inline-flex items-center gap-1 whitespace-nowrap"
                               title="Buka Berkas BAP di Arsip"
                             >
-                              <FileText size={14} />
+                              <FileText size={13} />
                               <span>Lihat BAP</span>
                             </Link>
                           ) : (
                             <Link
                               href={`/pengawasan/ba/isi/${item.id}`}
-                              className="px-3 min-h-[42px] text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 rounded-xl transition-colors inline-flex items-center gap-1.5 shadow-xs whitespace-nowrap"
+                              className="px-2.5 min-h-[38px] text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 rounded-xl transition-colors inline-flex items-center gap-1 shadow-xs whitespace-nowrap"
                               title="Isi Berita Acara (BAP)"
                             >
-                              <Plus size={14} />
+                              <Plus size={13} />
                               <span>Isi BAP</span>
                             </Link>
                           )}
