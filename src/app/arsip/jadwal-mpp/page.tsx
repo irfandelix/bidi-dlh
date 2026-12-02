@@ -15,13 +15,16 @@ import {
   CalendarCheck,
   Wand2,
   Plus,
-  X
+  X,
+  AlertCircle
 } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
 import { appAlert } from '@/components/AppDialogProvider';
 
 export default function JadwalMPPPage() {
-  const [loading, setLoading] = useState(true);
+  const [officersLoading, setOfficersLoading] = useState(true);
+  const [scheduleLoading, setScheduleLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
   const [officers, setOfficers] = useState<any[]>([]);
   
   // State for Month and Year
@@ -62,35 +65,45 @@ export default function JadwalMPPPage() {
   
   useEffect(() => {
     // Fetch officers
+    setOfficersLoading(true);
     fetch('/api/pengaturan/petugas-mpp')
-      .then(res => res.json())
-      .then(response => {
+      .then(async res => {
+        const response = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(response.error || 'Gagal mengambil daftar petugas MPP');
         if (response && response.data) {
           setOfficers(response.data);
         }
+        setFetchError(null);
       })
-      .catch(err => console.error('Gagal mengambil petugas MPP', err))
-      .finally(() => setLoading(false));
+      .catch(err => {
+        console.error('Gagal mengambil petugas MPP', err);
+        setFetchError(err instanceof Error ? err.message : 'Gagal mengambil daftar petugas MPP.');
+      })
+      .finally(() => setOfficersLoading(false));
   }, []);
 
   // Fetch holidays when year changes
   useEffect(() => {
     fetch(`/api/hari-libur?year=${selectedYear}`)
-      .then(res => res.json())
-      .then(response => {
+      .then(async res => {
+        const response = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(response.error || 'Gagal mengambil hari libur nasional');
         if (response && Array.isArray(response.data)) {
           setHolidays(response.data);
         }
       })
-      .catch(err => console.error('Gagal mengambil hari libur', err));
+      .catch(err => {
+        console.error('Gagal mengambil hari libur', err);
+      });
   }, [selectedYear]);
 
   // Load schedule from database
   useEffect(() => {
-    setLoading(true);
+    setScheduleLoading(true);
     fetch(`/api/arsip/jadwal-mpp?year=${selectedYear}&month=${selectedMonth}`)
-      .then(res => res.json())
-      .then(response => {
+      .then(async res => {
+        const response = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(response.error || 'Gagal mengambil jadwal MPP');
         if (response && response.data) {
           const newSchedule: Record<string, boolean> = {};
           response.data.forEach((row: any) => {
@@ -101,9 +114,13 @@ export default function JadwalMPPPage() {
           });
           setSchedule(newSchedule);
         }
+        setFetchError(null);
       })
-      .catch(err => console.error('Gagal mengambil jadwal MPP', err))
-      .finally(() => setLoading(false));
+      .catch(err => {
+        console.error('Gagal mengambil jadwal MPP', err);
+        setFetchError(err instanceof Error ? err.message : 'Gagal mengambil jadwal MPP.');
+      })
+      .finally(() => setScheduleLoading(false));
   }, [selectedYear, selectedMonth]);
 
   const [saving, setSaving] = useState(false);
@@ -276,7 +293,8 @@ export default function JadwalMPPPage() {
     return count;
   }, [schedule, selectedYear, selectedMonth]);
 
-  if (loading) return <div className="min-h-[50vh] flex items-center justify-center"><LottieLoader size={150} text="MEMUAT JADWAL MPP..." /></div>;
+  const isTableLoading = officersLoading || scheduleLoading;
+  const dayInitials = ['M', 'S', 'S', 'R', 'K', 'J', 'S'];
 
   return (
     <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 space-y-6 pb-20 print:p-0 print:m-0 print:max-w-full">
@@ -299,11 +317,11 @@ export default function JadwalMPPPage() {
               <CalendarIcon size={28} />
             </div>
             <div>
-              <h1 className="text-2xl md:text-3xl font-black tracking-tight text-slate-900 uppercase">
+              <h1 className="text-2xl md:text-3xl font-black tracking-tight text-slate-900">
                 Jadwal Jaga Petugas MPP
               </h1>
-              <p className="text-xs md:text-sm text-slate-500 font-medium mt-1">
-                Atur rotasi penugasan loket Mal Pelayanan Publik DLH Kab. Sragen & cetak jadwal resmi.
+              <p className="text-xs md:text-sm text-slate-600 font-medium mt-1">
+                Atur rotasi penugasan loket Mal Pelayanan Publik DLH Kab. Sragen dan cetak jadwal resmi.
               </p>
             </div>
           </div>
@@ -312,160 +330,173 @@ export default function JadwalMPPPage() {
           <div className="flex items-center flex-wrap gap-2.5 relative z-10">
             <Link 
               href="/pengaturan/petugas-mpp" 
-              className="bg-slate-50 hover:bg-slate-100 text-slate-700 hover:text-slate-900 px-4 min-h-[42px] rounded-xl text-xs font-bold border border-slate-200 shadow-xs transition-colors flex items-center gap-2 uppercase tracking-wider"
+              className="bg-slate-50 hover:bg-slate-100 text-slate-700 hover:text-slate-900 px-4 min-h-[42px] rounded-xl text-xs font-bold border border-slate-200 shadow-xs transition-colors flex items-center gap-2"
             >
               <Settings size={15} /> Atur Petugas
             </Link>
             <button 
               type="button"
               onClick={saveToDatabase}
-              disabled={saving}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 min-h-[42px] rounded-xl text-xs font-bold shadow-xs transition-colors flex items-center gap-2 uppercase tracking-wider disabled:opacity-50"
+              disabled={saving || isTableLoading}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 min-h-[42px] rounded-xl text-xs font-bold shadow-xs transition-colors flex items-center gap-2 disabled:opacity-50"
             >
-              {saving ? <LottieLoader size={16} /> : <Save size={15} />} Simpan
+              {saving ? <LottieLoader size={16} /> : <Save size={15} />} Simpan Jadwal
             </button>
             <button 
               type="button"
               onClick={() => window.print()}
-              className="bg-slate-800 hover:bg-slate-900 text-white px-5 min-h-[42px] rounded-xl text-xs font-bold shadow-xs transition-colors flex items-center gap-2 uppercase tracking-wider"
+              className="bg-slate-800 hover:bg-slate-900 text-white px-5 min-h-[42px] rounded-xl text-xs font-bold shadow-xs transition-colors flex items-center gap-2"
             >
               <Printer size={15} /> Cetak Jadwal
             </button>
           </div>
         </div>
 
-        {/* Filter & Generator Bar */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col xl:flex-row gap-4 items-center justify-between">
-          
-          {/* Month & Year Picker */}
-          <div className="flex flex-wrap items-center gap-3 w-full xl:w-auto">
-            <div className="flex items-center bg-slate-50 border border-slate-200 rounded-xl overflow-hidden p-1">
-              <select 
-                value={selectedMonth} 
-                onChange={(e) => setSelectedMonth(Number(e.target.value))}
-                className="bg-transparent text-slate-900 text-xs font-bold px-3 py-2 outline-none cursor-pointer uppercase"
-              >
-                {months.map((m, i) => <option key={i} value={i}>{m}</option>)}
-              </select>
-              
-              <div className="h-6 w-px bg-slate-200 mx-1"></div>
+        {fetchError && (
+          <div
+            role="alert"
+            className="flex items-center gap-3 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-semibold"
+          >
+            <AlertCircle size={18} className="text-rose-600 shrink-0" />
+            <span>{fetchError}</span>
+          </div>
+        )}
 
-              <div className="flex items-center px-2 gap-1.5">
-                <span className="font-bold text-slate-900 text-xs tabular-nums">{selectedYear}</span>
-                <div className="flex flex-col">
-                  <button 
-                    type="button"
-                    onClick={() => setSelectedYear(y => y + 1)} 
-                    className="p-1 hover:bg-slate-200 rounded text-slate-600 transition-colors"
-                    title="Tahun Depan"
-                    aria-label="Tahun Depan"
-                  >
-                    <ChevronUp size={12} strokeWidth={3} />
-                  </button>
-                  <button 
-                    type="button"
-                    onClick={() => setSelectedYear(y => y - 1)} 
-                    className="p-1 hover:bg-slate-200 rounded text-slate-600 transition-colors"
-                    title="Tahun Sebelumnya"
-                    aria-label="Tahun Sebelumnya"
-                  >
-                    <ChevronDown size={12} strokeWidth={3} />
-                  </button>
+        {/* Unified Control Panel: Filter, Generator & Manual Holiday */}
+        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div className="flex flex-col xl:flex-row gap-4 items-stretch xl:items-center justify-between">
+            {/* Month & Year Picker + Auto Assign */}
+            <div className="flex flex-wrap items-center gap-3 w-full xl:w-auto">
+              <div className="flex items-center bg-slate-50 border border-slate-200 rounded-xl overflow-hidden p-1 min-h-[44px]">
+                <select 
+                  value={selectedMonth} 
+                  onChange={(e) => setSelectedMonth(Number(e.target.value))}
+                  aria-label="Pilih bulan jadwal"
+                  className="bg-transparent text-slate-900 text-xs font-bold px-3 py-2 outline-none cursor-pointer"
+                >
+                  {months.map((m, i) => <option key={i} value={i}>{m}</option>)}
+                </select>
+                
+                <div className="h-6 w-px bg-slate-200 mx-1"></div>
+
+                <div className="flex items-center px-2 gap-1.5">
+                  <span className="font-bold text-slate-900 text-xs tabular-nums">{selectedYear}</span>
+                  <div className="flex flex-col">
+                    <button 
+                      type="button"
+                      onClick={() => setSelectedYear(y => y + 1)} 
+                      className="p-1 hover:bg-slate-200 rounded text-slate-600 transition-colors"
+                      title="Tahun Depan"
+                      aria-label="Tahun Depan"
+                    >
+                      <ChevronUp size={12} strokeWidth={3} />
+                    </button>
+                    <button 
+                      type="button"
+                      onClick={() => setSelectedYear(y => y - 1)} 
+                      className="p-1 hover:bg-slate-200 rounded text-slate-600 transition-colors"
+                      title="Tahun Sebelumnya"
+                      aria-label="Tahun Sebelumnya"
+                    >
+                      <ChevronDown size={12} strokeWidth={3} />
+                    </button>
+                  </div>
                 </div>
+              </div>
+
+              {/* Auto Assign Generator */}
+              <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-1 min-h-[44px]">
+                <select 
+                  value={startOfficerId} 
+                  onChange={(e) => setStartOfficerId(e.target.value === '' ? '' : Number(e.target.value))}
+                  aria-label="Pilih petugas awal rotasi"
+                  className="bg-transparent text-slate-800 text-xs font-bold px-2.5 py-2 outline-none max-w-[170px] cursor-pointer"
+                >
+                  <option value="">-- Mulai Dari Petugas --</option>
+                  {officers.map(o => <option key={o.id} value={o.id}>{o.nama}</option>)}
+                </select>
+                <button 
+                  type="button"
+                  onClick={generateOtomatis}
+                  disabled={officers.length === 0}
+                  className="bg-slate-800 hover:bg-slate-900 text-white font-bold px-3.5 min-h-[38px] rounded-lg text-xs flex items-center gap-1.5 transition-colors disabled:opacity-40"
+                >
+                  <Wand2 size={13} /> Isi Otomatis
+                </button>
               </div>
             </div>
 
-            {/* Auto Assign Generator */}
-            <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-1">
-              <select 
-                value={startOfficerId} 
-                onChange={(e) => setStartOfficerId(e.target.value === '' ? '' : Number(e.target.value))}
-                className="bg-transparent text-slate-800 text-xs font-bold px-2.5 py-1.5 outline-none max-w-[160px] cursor-pointer"
-              >
-                <option value="">-- Mulai Dari Petugas --</option>
-                {officers.map(o => <option key={o.id} value={o.id}>{o.nama}</option>)}
-              </select>
-              <button 
+            {/* Quick Metrics */}
+            <div className="flex flex-wrap items-center gap-2.5 w-full xl:w-auto justify-start xl:justify-end text-xs font-medium text-slate-600">
+              <div className="flex items-center gap-1.5 bg-slate-100 px-3 py-2 rounded-xl tabular-nums">
+                <Users size={14} className="text-slate-500" />
+                <span>Petugas: <strong className="text-slate-900">{officers.length}</strong></span>
+              </div>
+              <div className="flex items-center gap-1.5 bg-slate-100 px-3 py-2 rounded-xl tabular-nums">
+                <CalendarCheck size={14} className="text-slate-500" />
+                <span>Hari Kerja: <strong className="text-slate-900">{workdaysCount}</strong></span>
+              </div>
+              <div className="flex items-center gap-1.5 bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-2 rounded-xl font-bold tabular-nums">
+                <CheckCircle2 size={14} />
+                <span>Shift Terisi: {assignedCount}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="border-t border-slate-100 pt-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="text-xs font-bold text-slate-700">Libur Manual:</span>
+              <input
+                type="date"
+                value={manualDateInput}
+                onChange={(e) => setManualDateInput(e.target.value)}
+                aria-label="Pilih tanggal libur manual"
+                className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 min-h-[42px] text-xs font-semibold text-slate-800 outline-none focus:border-slate-400 tabular-nums"
+              />
+              <button
                 type="button"
-                onClick={generateOtomatis}
-                className="bg-slate-800 hover:bg-slate-900 text-white font-bold px-3 min-h-[36px] rounded-lg text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors"
+                onClick={handleAddManualHoliday}
+                disabled={!manualDateInput}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[42px] rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors disabled:opacity-40"
               >
-                <Wand2 size={13} /> Isi Otomatis
+                <Plus size={14} />
+                <span>Tambah Libur</span>
               </button>
+              <span className="text-xs text-slate-500 font-medium">
+                Atau klik angka tanggal di tabel untuk menandai libur manual.
+              </span>
             </div>
-          </div>
 
-          {/* Quick Metrics */}
-          <div className="flex flex-wrap items-center gap-3 w-full xl:w-auto justify-start xl:justify-end text-xs font-medium text-slate-600">
-            <div className="flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-lg tabular-nums">
-              <Users size={14} className="text-slate-500" />
-              <span>Petugas: <strong className="text-slate-900">{officers.length}</strong></span>
-            </div>
-            <div className="flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-lg tabular-nums">
-              <CalendarCheck size={14} className="text-slate-500" />
-              <span>Hari Kerja: <strong className="text-slate-900">{workdaysCount}</strong></span>
-            </div>
-            <div className="flex items-center gap-1.5 bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-lg font-bold tabular-nums">
-              <CheckCircle2 size={14} />
-              <span>Shift Terisi: {assignedCount}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Manual Holiday Controls */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="text-xs font-bold text-slate-700">Libur Manual:</span>
-            <input
-              type="date"
-              value={manualDateInput}
-              onChange={(e) => setManualDateInput(e.target.value)}
-              aria-label="Pilih tanggal libur manual"
-              className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 min-h-[40px] text-xs font-semibold text-slate-800 outline-none focus:border-slate-400 tabular-nums"
-            />
-            <button
-              type="button"
-              onClick={handleAddManualHoliday}
-              disabled={!manualDateInput}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors disabled:opacity-40"
-            >
-              <Plus size={14} />
-              <span>Tambah Libur</span>
-            </button>
-            <span className="text-xs text-slate-500 font-medium">
-              Atau klik angka tanggal di tabel untuk menandai libur manual.
-            </span>
-          </div>
-
-          {currentMonthManualHolidays.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5">
-              {currentMonthManualHolidays.map((dateStr) => {
-                const dayNum = parseInt(dateStr.split('-')[2], 10);
-                return (
-                  <span
-                    key={dateStr}
-                    className="inline-flex items-center gap-1.5 pl-2.5 pr-1 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold tabular-nums"
-                  >
-                    <span>Tgl {dayNum}</span>
-                    <button
-                      type="button"
-                      onClick={() => toggleManualHolidayDate(dateStr)}
-                      aria-label={`Hapus libur tanggal ${dayNum}`}
-                      className="w-6 h-6 rounded-md hover:bg-rose-200/70 flex items-center justify-center transition-colors"
-                      title="Hapus libur manual"
+            {currentMonthManualHolidays.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {currentMonthManualHolidays.map((dateStr) => {
+                  const dayNum = parseInt(dateStr.split('-')[2], 10);
+                  return (
+                    <span
+                      key={dateStr}
+                      className="inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold tabular-nums"
                     >
-                      <X size={12} />
-                    </button>
-                  </span>
-                );
-              })}
-            </div>
-          )}
+                      <span>Tgl {dayNum}</span>
+                      <button
+                        type="button"
+                        onClick={() => toggleManualHolidayDate(dateStr)}
+                        aria-label={`Hapus libur tanggal ${dayNum}`}
+                        className="w-7 h-7 rounded-md hover:bg-rose-200/70 flex items-center justify-center transition-colors"
+                        title="Hapus libur manual"
+                      >
+                        <X size={12} />
+                      </button>
+                    </span>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Info Legend Notice */}
         <div className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-xs text-slate-600 flex flex-wrap items-center gap-4">
-          <span className="font-bold uppercase tracking-wider text-slate-500">Petunjuk:</span>
+          <span className="font-bold text-slate-700">Petunjuk:</span>
           <div className="flex items-center gap-1.5">
             <div className="w-3.5 h-3.5 bg-green-500 rounded border border-black"></div>
             <span>Klik kolom untuk bertugas</span>
@@ -490,19 +521,35 @@ export default function JadwalMPPPage() {
           <h2 className="text-base md:text-lg">DINAS LINGKUNGAN HIDUP KABUPATEN SRAGEN</h2>
         </div>
 
-        <div className="flex font-bold text-black text-xs md:text-sm mb-3 gap-4 uppercase">
+        <div className="flex font-bold text-black text-xs md:text-sm mb-3 gap-4 uppercase tabular-nums">
           <div className="w-16">BULAN</div>
           <div className="w-28">: {months[selectedMonth]}</div>
           <div>{selectedYear}</div>
         </div>
 
         {/* Table */}
+        {isTableLoading ? (
+          <div className="py-16 flex items-center justify-center print:hidden">
+            <LottieLoader size={120} text="MEMUAT JADWAL MPP..." />
+          </div>
+        ) : officers.length === 0 ? (
+          <div className="py-12 px-4 text-center bg-slate-50 border-2 border-dashed border-slate-200 rounded-2xl space-y-3 print:hidden">
+            <Users size={28} className="mx-auto text-slate-400" />
+            <p className="text-sm font-bold text-slate-800">Belum ada petugas MPP terdaftar.</p>
+            <Link
+              href="/pengaturan/petugas-mpp"
+              className="inline-flex items-center gap-2 px-4 py-2 min-h-[42px] rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition-colors"
+            >
+              <Settings size={14} /> Tambah Petugas MPP
+            </Link>
+          </div>
+        ) : (
         <div className="overflow-x-auto">
           <table className="w-full border-collapse border-2 border-black text-xs text-black">
             <thead>
               <tr>
                 <th className="border-2 border-black py-2 px-2 w-10 text-center" rowSpan={2}>No.</th>
-                <th className="border-2 border-black py-2 px-3 min-w-[160px] text-left" rowSpan={2}>Nama Petugas</th>
+                <th className="border-2 border-black py-2 px-3 min-w-[160px] text-left sticky left-0 z-10 bg-white print:static" rowSpan={2}>Nama Petugas</th>
                 <th className="border-2 border-black py-1 text-center" colSpan={31}>Tanggal</th>
               </tr>
               <tr>
@@ -513,29 +560,41 @@ export default function JadwalMPPPage() {
                   const isManual = isValidDay && manualHolidays.includes(dateStr);
                   const isAutoHol = isValidDay && (holidays.includes(dateStr) || isWeekend(day));
                   const canToggleManual = isValidDay && !isAutoHol;
+                  const dayInitial = isValidDay ? dayInitials[new Date(selectedYear, selectedMonth, day).getDay()] : '';
 
                   return (
                     <th
                       key={i}
-                      onClick={() => canToggleManual && toggleManualHolidayDate(dateStr)}
-                      title={
-                        canToggleManual
-                          ? isManual
-                            ? `Tanggal ${day} (Libur Manual) - klik untuk batalkan`
-                            : `Tanggal ${day} - klik untuk tandai libur manual`
-                          : undefined
-                      }
-                      className={`border border-black py-1 text-center w-6 text-xs tabular-nums ${
+                      className={`border border-black p-0 text-center w-7 text-xs tabular-nums ${
                         !isValidDay
                           ? 'bg-black text-black border-black'
                           : isManual
-                            ? 'bg-rose-100 text-rose-800 cursor-pointer print:bg-transparent print:text-black'
-                            : canToggleManual
-                              ? 'hover:bg-rose-50 cursor-pointer print:cursor-auto'
+                            ? 'bg-rose-100 text-rose-800 print:bg-transparent print:text-black'
+                            : isAutoHol
+                              ? 'bg-slate-100 text-rose-700 print:bg-transparent print:text-black'
                               : ''
                       }`}
                     >
-                      {isValidDay ? day : ''}
+                      {isValidDay ? (
+                        canToggleManual ? (
+                          <button
+                            type="button"
+                            onClick={() => toggleManualHolidayDate(dateStr)}
+                            aria-pressed={isManual}
+                            aria-label={isManual ? `Batalkan libur manual tanggal ${day}` : `Tandai tanggal ${day} sebagai libur manual`}
+                            title={isManual ? `Tanggal ${day} (Libur Manual) - klik untuk batalkan` : `Tanggal ${day} - klik untuk tandai libur manual`}
+                            className="w-full py-1 px-0.5 hover:bg-rose-50 transition-colors flex flex-col items-center leading-tight print:pointer-events-none"
+                          >
+                            <span>{day}</span>
+                            <span className="text-[10px] font-normal text-slate-400 print:hidden">{dayInitial}</span>
+                          </button>
+                        ) : (
+                          <div className="py-1 px-0.5 flex flex-col items-center leading-tight">
+                            <span>{day}</span>
+                            <span className="text-[10px] font-semibold text-rose-600 print:hidden">{dayInitial}</span>
+                          </div>
+                        )
+                      ) : ''}
                     </th>
                   );
                 })}
@@ -544,12 +603,12 @@ export default function JadwalMPPPage() {
             <tbody>
               {officers.map((officer, index) => (
                 <tr key={officer.id}>
-                  <td className="border border-black text-center py-1.5 text-xs font-semibold">{index + 1}</td>
-                  <td className="border border-black px-2.5 py-1.5 text-xs font-medium whitespace-nowrap">{officer.nama}</td>
+                  <td className="border border-black text-center py-1.5 text-xs font-semibold tabular-nums">{index + 1}</td>
+                  <td className="border border-black px-2.5 py-1.5 text-xs font-medium whitespace-nowrap sticky left-0 z-10 bg-white print:static">{officer.nama}</td>
                   {Array.from({length: 31}).map((_, i) => {
                     const day = i + 1;
                     const key = `${officer.id}_${selectedYear}_${selectedMonth}_${day}`;
-                    const isActive = schedule[key];
+                    const isActive = !!schedule[key];
                     const isHol = isHoliday(day);
                     const isInvalid = day > daysInMonth;
                     
@@ -561,11 +620,20 @@ export default function JadwalMPPPage() {
                     return (
                       <td 
                         key={i} 
-                        onClick={() => !isInvalid && toggleSchedule(officer.id, day)}
-                        className={`border border-black print:border-black cursor-pointer print:cursor-auto ${bgColorClass} print-exact-color h-7 min-w-[24px] text-center transition-colors`}
+                        className={`border border-black print:border-black ${bgColorClass} print-exact-color h-7 min-w-[26px] p-0 text-center transition-colors`}
                         style={{ WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' }}
-                        title={!isInvalid && !isHol ? `${officer.nama} - Tgl ${day}: ${isActive ? 'Bertugas' : 'Klik untuk jadwalkan'}` : undefined}
-                      ></td>
+                      >
+                        {!isInvalid && !isHol && (
+                          <button
+                            type="button"
+                            onClick={() => toggleSchedule(officer.id, day)}
+                            aria-pressed={isActive}
+                            aria-label={`${officer.nama}, tanggal ${day}: ${isActive ? 'Bertugas' : 'Tidak bertugas'}`}
+                            title={`${officer.nama} - Tgl ${day}: ${isActive ? 'Bertugas' : 'Klik untuk jadwalkan'}`}
+                            className="w-full h-7 block cursor-pointer print:hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-inset"
+                          />
+                        )}
+                      </td>
                     );
                   })}
                 </tr>
@@ -573,6 +641,7 @@ export default function JadwalMPPPage() {
             </tbody>
           </table>
         </div>
+        )}
 
         {/* Footer Area */}
         <div className="mt-6 flex flex-col sm:flex-row justify-between items-start text-black gap-6">
