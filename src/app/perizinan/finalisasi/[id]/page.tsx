@@ -188,7 +188,7 @@ export default function FinalisasiPage({ params }: { params: Promise<{ id: strin
 
   return (
     <div className="max-w-5xl mx-auto py-8 space-y-8 pb-20">
-      <Link href="/perizinan/daftar" className="inline-flex items-center gap-2 text-sm text-on-surface font-bold transition-all bg-surface border border-outline-variant px-4 py-2 rounded-xl shadow-sm hover:shadow-md transition-shadow hover:-translate-y-1 hover:shadow-sm hover:shadow-md transition-shadow uppercase tracking-wide">
+      <Link href="/perizinan" className="inline-flex items-center gap-2 text-sm text-on-surface font-bold transition-all bg-surface border border-outline-variant px-4 py-2 rounded-xl shadow-sm hover:shadow-md transition-shadow hover:-translate-y-1 hover:shadow-sm hover:shadow-md transition-shadow uppercase tracking-wide">
         <ArrowLeft size={16} /> Kembali ke Dashboard
       </Link>
 

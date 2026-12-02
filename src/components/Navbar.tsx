@@ -68,7 +68,7 @@ export default function Navbar() {
           </button>
           <div className={`absolute left-0 top-full pt-2 w-48 transition-all z-50 ${isKegiatanOpen ? 'opacity-100 visible' : 'opacity-0 invisible group-hover:opacity-100 group-hover:visible'}`}>
             <div className="bg-white border border-slate-200 rounded-xl shadow-lg flex flex-col overflow-hidden">
-              <Link href="/perizinan/daftar" onClick={() => setIsKegiatanOpen(false)} className="px-4 py-3 text-xs sm:text-sm font-bold text-slate-900 hover:bg-amber-100 border-b-2 border-slate-200 flex items-center gap-2">
+              <Link href="/perizinan" onClick={() => setIsKegiatanOpen(false)} className="px-4 py-3 text-xs sm:text-sm font-bold text-slate-900 hover:bg-amber-100 border-b-2 border-slate-200 flex items-center gap-2">
                 <LayoutDashboard size={16} /> Perizinan
               </Link>
               <Link href="/pengawasan" onClick={() => setIsKegiatanOpen(false)} className="px-4 py-3 text-xs sm:text-sm font-bold text-slate-900 hover:bg-rose-100 border-b-2 border-slate-200 flex items-center gap-2">
@@ -83,7 +83,7 @@ export default function Navbar() {
 
         {/* Individual Items - Only visible on large screens (lg and above) */}
         <li className="hidden lg:block ">
-          <Link href="/perizinan/daftar" className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-amber-100 hover:text-slate-900 hover:shadow-sm hover:border-slate-200 border-2 border-transparent transition-all">
+          <Link href="/perizinan" className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-amber-100 hover:text-slate-900 hover:shadow-sm hover:border-slate-200 border-2 border-transparent transition-all">
             <LayoutDashboard size={18} />
             <span>Perizinan</span>
           </Link>

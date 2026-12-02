@@ -248,7 +248,7 @@ export default function Home() {
         {/* 5 MODUL UTAMA PORTAL ACCESS */}
         <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 mt-8 pt-6 border-t border-slate-100">
           <Link
-            href="/perizinan/daftar"
+            href="/perizinan"
             className="p-4 bg-slate-50 hover:bg-indigo-50/70 border border-slate-200 hover:border-indigo-300 rounded-2xl transition-all shadow-xs group"
           >
             <div className="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 border border-indigo-200 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
@@ -584,7 +584,7 @@ export default function Home() {
               Data Perizinan
             </h2>
           </div>
-          <Link href="/perizinan/daftar" className="text-xs font-black text-indigo-600 hover:text-indigo-800 flex items-center gap-1 uppercase tracking-wider">
+          <Link href="/perizinan" className="text-xs font-black text-indigo-600 hover:text-indigo-800 flex items-center gap-1 uppercase tracking-wider">
             Lihat Modul <ChevronRight size={14} />
           </Link>
         </div>
@@ -751,7 +751,7 @@ export default function Home() {
               <h3 className="font-black text-slate-900 flex items-center gap-2 uppercase tracking-wide text-xs">
                 <FileSignature size={15} className="text-indigo-600" /> Perizinan
               </h3>
-              <Link href="/perizinan/daftar" className="text-[10px] font-black text-indigo-600 hover:text-indigo-800 flex items-center">
+              <Link href="/perizinan" className="text-[10px] font-black text-indigo-600 hover:text-indigo-800 flex items-center">
                 LIHAT SEMUA <ChevronRight size={13} />
               </Link>
             </div>
@@ -973,7 +973,7 @@ export default function Home() {
             {/* Modal Footer */}
             <div className="p-4 border-t border-slate-200 bg-white flex justify-end">
               <Link 
-                href={`/${modalType === 'perizinan' ? 'perizinan/daftar' : modalType}`} 
+                href={`/${modalType === 'perizinan' ? 'perizinan' : modalType}`} 
                 className="px-6 py-2.5 bg-slate-900 text-white text-xs font-black rounded-xl hover:bg-slate-800 transition-colors uppercase tracking-widest shadow-sm"
               >
                 Buka Modul Selengkapnya

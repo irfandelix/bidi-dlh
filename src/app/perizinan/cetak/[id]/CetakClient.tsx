@@ -268,7 +268,7 @@ export default function CetakClient({ doc, timPenilai = [] }: { doc: any; timPen
             <p className="text-sm font-bold text-on-surface-variant mt-1 uppercase">Pengarsipan & Pencetakan Berkas Fisik</p>
           </div>
         </div>
-        <Link href="/perizinan/daftar" className="px-5 py-2.5 bg-surface-container hover:bg-slate-300 text-on-surface border border-outline-variant font-bold rounded-xl text-sm shadow-sm hover:shadow-md transition-shadow hover:-translate-y-1 transition-all flex items-center gap-2 uppercase">
+        <Link href="/perizinan" className="px-5 py-2.5 bg-surface-container hover:bg-slate-300 text-on-surface border border-outline-variant font-bold rounded-xl text-sm shadow-sm hover:shadow-md transition-shadow hover:-translate-y-1 transition-all flex items-center gap-2 uppercase">
           <ArrowLeft size={18} /> Kembali
         </Link>
       </div>

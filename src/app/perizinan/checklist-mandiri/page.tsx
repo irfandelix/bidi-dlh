@@ -140,7 +140,7 @@ export default function RekapChecklistMandiriPage() {
       <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
           <Link
-            href="/perizinan/daftar"
+            href="/perizinan"
             className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-800 hover:underline mb-1 min-h-9"
           >
             <ArrowLeft size={15} aria-hidden="true" />

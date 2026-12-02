@@ -210,7 +210,7 @@ export default function DetailRegistrasiPage({ params }: { params: Promise<{ id:
 
   return (
     <div className="max-w-5xl mx-auto py-8 space-y-8 pb-20">
-      <Link href="/perizinan/daftar" className="inline-flex items-center gap-2 text-sm text-on-surface font-bold transition-all bg-surface border border-outline-variant px-4 py-2 rounded-xl shadow-sm hover:shadow-md transition-shadow hover:-translate-y-1 hover:shadow-sm hover:shadow-md transition-shadow uppercase tracking-wide">
+      <Link href="/perizinan" className="inline-flex items-center gap-2 text-sm text-on-surface font-bold transition-all bg-surface border border-outline-variant px-4 py-2 rounded-xl shadow-sm hover:shadow-md transition-shadow hover:-translate-y-1 hover:shadow-sm hover:shadow-md transition-shadow uppercase tracking-wide">
         <ArrowLeft size={16} /> Kembali ke Dashboard
       </Link>
 
@@ -496,7 +496,7 @@ export default function DetailRegistrasiPage({ params }: { params: Promise<{ id:
         {/* Navigasi Tahapan */}
         <div className="pt-8 mt-8 border-t border-outline-variant flex flex-col sm:flex-row justify-between items-center gap-4">
           <Link
-            href="/perizinan/daftar"
+            href="/perizinan"
             className="w-full sm:w-auto px-6 py-3.5 bg-surface hover:bg-slate-100 text-on-surface border border-outline-variant font-bold rounded-xl text-sm shadow-sm transition-all flex items-center justify-center gap-2 uppercase tracking-wider"
           >
             <ArrowLeft size={16} /> Kembali ke Dashboard

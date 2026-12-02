@@ -277,7 +277,7 @@ export default function RegistrasiPage() {
     <div className="max-w-5xl mx-auto py-8 space-y-8 pb-20">
       
       {/* Tombol Kembali ke Dashboard (Konsisten dengan tahap lainnya) */}
-      <Link href="/perizinan/daftar" className="inline-flex items-center gap-2 text-sm text-slate-800 font-bold transition-all bg-white border border-slate-200 px-4 py-2 rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 uppercase tracking-wide">
+      <Link href="/perizinan" className="inline-flex items-center gap-2 text-sm text-slate-800 font-bold transition-all bg-white border border-slate-200 px-4 py-2 rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 uppercase tracking-wide">
         <ArrowLeft size={16} /> Kembali ke Dashboard
       </Link>
 
@@ -408,7 +408,7 @@ export default function RegistrasiPage() {
 
             <button 
               type="button"
-              onClick={() => router.push('/perizinan/daftar')}
+              onClick={() => router.push('/perizinan')}
               className="w-full sm:w-auto px-6 py-3 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-black rounded-xl text-sm shadow-sm hover:-translate-y-0.5 transition-all uppercase flex items-center justify-center gap-2"
             >
               <ArrowLeft size={16} /> Kembali ke Dashboard
