@@ -185,7 +185,9 @@ export default function PetaSebaranPage() {
     };
   }, [leafletLoaded]);
 
-  // 3b. Ganti Basemap saat pilihan berubah
+  // 3b. Ganti Basemap saat pilihan berubah (hanya ganti tileLayer jika URL berubah)
+  const currentTileUrlRef = useRef<string>('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png');
+
   useEffect(() => {
     if (!mapReady || !mapInstance.current) return;
     const L = (window as any).L;
@@ -207,6 +209,10 @@ export default function PetaSebaranPage() {
     };
 
     const cfg = tileConfigs[basemap];
+    if (currentTileUrlRef.current === cfg.url && tileLayerRef.current) {
+      return;
+    }
+
     if (tileLayerRef.current) {
       mapInstance.current.removeLayer(tileLayerRef.current);
     }
@@ -214,6 +220,7 @@ export default function PetaSebaranPage() {
       maxZoom: 19,
       attribution: cfg.attr,
     }).addTo(mapInstance.current);
+    currentTileUrlRef.current = cfg.url;
   }, [basemap, mapReady]);
 
   // 4. Perhitungan Metrik Statistik
@@ -842,7 +849,7 @@ export default function PetaSebaranPage() {
         </div>
 
         {/* MAP CONTAINER (Col 5-12) */}
-        <div className="lg:col-span-8 bg-white border border-slate-200 rounded-3xl p-2 sm:p-2.5 shadow-sm flex flex-col min-h-[420px] lg:min-h-0 lg:h-full relative overflow-hidden">
+        <div className={`lg:col-span-8 bg-white border border-slate-200 rounded-3xl p-2 sm:p-2.5 shadow-sm flex flex-col min-h-[420px] lg:min-h-0 lg:h-full relative overflow-hidden ${basemap === 'light' ? 'map-basemap-light' : ''}`}>
           
           {/* Petunjuk Floating Atas */}
           <div className="absolute top-4 left-4 z-[400] bg-white/95 border border-slate-200 px-3 py-1.5 rounded-xl shadow-sm pointer-events-none hidden sm:flex items-center gap-2 text-xs font-semibold text-slate-700">
@@ -902,7 +909,7 @@ export default function PetaSebaranPage() {
           <div 
             ref={mapContainerRef} 
             id="map" 
-            className={`w-full h-full flex-1 min-h-[380px] lg:min-h-0 rounded-2xl z-0 overflow-hidden bg-slate-100 ${basemap === 'light' ? 'map-basemap-light' : ''}`}
+            className="w-full h-full flex-1 min-h-[380px] lg:min-h-0 rounded-2xl z-0 overflow-hidden bg-slate-100"
           ></div>
 
         </div>
