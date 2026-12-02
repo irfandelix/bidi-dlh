@@ -38,31 +38,8 @@ export default function JadwalMPPPage() {
   const [holidays, setHolidays] = useState<string[]>([]);
   const [manualHolidays, setManualHolidays] = useState<string[]>([]);
   const [manualDateInput, setManualDateInput] = useState<string>('');
+  const [savingHoliday, setSavingHoliday] = useState(false);
 
-  // Load manual holidays from localStorage
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem('mpp_manual_holidays_v1');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) {
-          setManualHolidays(parsed.filter((d): d is string => typeof d === 'string'));
-        }
-      }
-    } catch {
-      // ignore storage errors
-    }
-  }, []);
-
-  const persistManualHolidays = (next: string[]) => {
-    setManualHolidays(next);
-    try {
-      localStorage.setItem('mpp_manual_holidays_v1', JSON.stringify(next));
-    } catch {
-      // ignore storage errors
-    }
-  };
-  
   useEffect(() => {
     // Fetch officers
     setOfficersLoading(true);
@@ -82,14 +59,17 @@ export default function JadwalMPPPage() {
       .finally(() => setOfficersLoading(false));
   }, []);
 
-  // Fetch holidays when year changes
+  // Fetch holidays (nasional & manual dari database) when year changes
   useEffect(() => {
     fetch(`/api/hari-libur?year=${selectedYear}`)
       .then(async res => {
         const response = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(response.error || 'Gagal mengambil hari libur nasional');
+        if (!res.ok) throw new Error(response.error || 'Gagal mengambil hari libur');
         if (response && Array.isArray(response.data)) {
           setHolidays(response.data);
+        }
+        if (response && Array.isArray(response.manual)) {
+          setManualHolidays(response.manual);
         }
       })
       .catch(err => {
@@ -188,34 +168,56 @@ export default function JadwalMPPPage() {
     return holidays.includes(dateStr) || manualHolidays.includes(dateStr) || isWeekend(day);
   };
 
-  const toggleManualHolidayDate = (dateStr: string) => {
-    if (!dateStr) return;
+  const toggleManualHolidayDate = async (dateStr: string) => {
+    if (!dateStr || savingHoliday) return;
     const exists = manualHolidays.includes(dateStr);
+    const prev = manualHolidays;
     const next = exists
       ? manualHolidays.filter(d => d !== dateStr)
       : [...manualHolidays, dateStr].sort();
-    persistManualHolidays(next);
+    setManualHolidays(next);
+    setSavingHoliday(true);
 
-    // Jika tanggal dijadikan libur, bersihkan shift pada tanggal tersebut
-    if (!exists) {
-      const [yStr, mStr, dStr] = dateStr.split('-');
-      const y = parseInt(yStr, 10);
-      const m = parseInt(mStr, 10) - 1;
-      const d = parseInt(dStr, 10);
-      setSchedule(prev => {
-        const updated = { ...prev };
-        officers.forEach(o => {
-          delete updated[`${o.id}_${y}_${m}_${d}`];
+    try {
+      const res = exists
+        ? await fetch(`/api/hari-libur?tanggal=${encodeURIComponent(dateStr)}`, { method: 'DELETE' })
+        : await fetch('/api/hari-libur', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ tanggal: dateStr }),
+          });
+
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.error || 'Gagal memperbarui hari libur manual');
+      }
+
+      // Jika tanggal dijadikan libur, bersihkan shift pada tanggal tersebut
+      if (!exists) {
+        const [yStr, mStr, dStr] = dateStr.split('-');
+        const y = parseInt(yStr, 10);
+        const m = parseInt(mStr, 10) - 1;
+        const d = parseInt(dStr, 10);
+        setSchedule(prevSched => {
+          const updated = { ...prevSched };
+          officers.forEach(o => {
+            delete updated[`${o.id}_${y}_${m}_${d}`];
+          });
+          return updated;
         });
-        return updated;
-      });
+      }
+    } catch (err) {
+      setManualHolidays(prev);
+      appAlert(err instanceof Error ? err.message : 'Gagal menyimpan libur manual ke database.');
+    } finally {
+      setSavingHoliday(false);
     }
   };
 
-  const handleAddManualHoliday = () => {
-    if (!manualDateInput) return;
+  const handleAddManualHoliday = async () => {
+    if (!manualDateInput || savingHoliday) return;
     if (!manualHolidays.includes(manualDateInput)) {
-      toggleManualHolidayDate(manualDateInput);
+      await toggleManualHolidayDate(manualDateInput);
     }
     const [yStr, mStr] = manualDateInput.split('-');
     const y = parseInt(yStr, 10);

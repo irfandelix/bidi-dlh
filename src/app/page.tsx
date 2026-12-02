@@ -3,11 +3,9 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import Link from "next/link";
 import { 
-  ArrowRight, FileText, ShieldCheck, Activity, CheckCircle2, Clock, 
-  RotateCcw, AlertTriangle, ChevronRight, ChevronLeft, BarChart3, 
-  Database, Calendar as CalendarIcon, Phone, FileSignature, MapPin, 
-  Building2, User, Printer, Search, X, ExternalLink, Plus, Sparkles, 
-  Map, Archive, FolderKanban, Inbox, Check, Eye
+  FileText, ShieldCheck, Activity, AlertTriangle, ChevronRight, ChevronLeft, 
+  Calendar as CalendarIcon, FileSignature, MapPin, Search, X, Plus, 
+  Map, Archive
 } from "lucide-react";
 import { createClient } from '@/lib/supabase/client';
 import LottieLoader from '@/components/LottieLoader';
@@ -27,6 +25,7 @@ export default function Home() {
   const [allPengawasan, setAllPengawasan] = useState<any[]>([]);
   const [allPengaduan, setAllPengaduan] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
 
   // Modal View
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -61,13 +60,21 @@ export default function Home() {
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
+        setFetchError(null);
         const supabase = createClient();
         
         const [perizinanRes, pengawasanRes, pengaduanRes] = await Promise.all([
-          fetch('/api/perizinan?mode=summary').then(r => r.json()),
+          fetch('/api/perizinan?mode=summary').then(r => {
+            if (!r.ok) throw new Error('Gagal memuat data perizinan');
+            return r.json();
+          }),
           supabase.from('pengawasan_lapangans').select('id, status_ketaatan, nama_kegiatan, nama_pemrakarsa, kategori, tanggal_kunjungan, token, created_at').order('tanggal_kunjungan', { ascending: false }),
           supabase.from('pengaduans').select('id, status_tahapan, perihal, nama_pelapor, tanggal, token, created_at').order('created_at', { ascending: false })
         ]);
+
+        if (pengawasanRes.error) {
+          throw new Error(pengawasanRes.error.message || 'Gagal memuat data pengawasan');
+        }
 
         // 1. Data Perizinan
         const pData: any[] = perizinanRes.data || [];
@@ -126,6 +133,7 @@ export default function Home() {
         setLoading(false);
       } catch (err) {
         console.error("Gagal memuat data dashboard", err);
+        setFetchError('Gagal memuat data dashboard. Silakan periksa koneksi Anda lalu muat ulang halaman.');
         setLoading(false);
       }
     };
@@ -203,41 +211,47 @@ export default function Home() {
   return (
     <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4 px-4 font-sans">
       
+      {fetchError && (
+        <div
+          role="alert"
+          className="bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3.5 rounded-2xl flex items-center gap-3 text-sm font-semibold shadow-xs"
+        >
+          <AlertTriangle size={18} className="text-rose-600 shrink-0" />
+          <span>{fetchError}</span>
+        </div>
+      )}
+
       {/* HERO SECTION WITH INTEGRATED QUICK ACTIONS */}
-      <div className="bg-white border border-slate-200 p-6 md:p-8 rounded-[2rem] shadow-lg relative overflow-hidden">
-        {/* Soft Decorative Elements */}
-        <div className="absolute -top-20 -right-20 w-56 h-56 bg-emerald-50 rounded-full border border-slate-200 opacity-60 pointer-events-none"></div>
-        <div className="absolute -bottom-20 -left-20 w-56 h-56 bg-indigo-50 rounded-full border border-slate-200 opacity-60 pointer-events-none"></div>
-        
-        <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+      <div className="bg-white border border-slate-200 p-6 md:p-8 rounded-[2rem] shadow-lg">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
           <div>
             <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900">
               BIDI <span className="text-emerald-600">DLH</span>
             </h1>
-            <p className="text-slate-600 text-xs sm:text-sm font-bold tracking-wide max-w-xl mt-2 leading-relaxed">
-              Sistem Informasi Pelayanan Perizinan, Pengawasan Lapangan, Pengaduan Lingkungan, serta Pemetaan Wilayah Kabupaten Sragen.
+            <p className="text-slate-600 text-xs sm:text-sm font-semibold max-w-xl mt-2 leading-relaxed">
+              Sistem informasi pelayanan perizinan, pengawasan lapangan, pengaduan lingkungan, serta pemetaan wilayah Kabupaten Sragen.
             </p>
           </div>
 
-          {/* Quick Action Buttons (Menurun / Rata Kiri / 1 Baris) */}
+          {/* Quick Action Buttons */}
           <div className="flex flex-col gap-2.5 w-full sm:w-[220px] shrink-0">
             <Link 
               href="/perizinan/registrasi" 
-              className="inline-flex items-center justify-start gap-2.5 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-md hover:-translate-y-0.5 hover:shadow-lg transition-all whitespace-nowrap"
+              className="min-h-[44px] inline-flex items-center justify-start gap-2.5 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-sm hover:shadow-md transition-all whitespace-nowrap"
             >
               <Plus size={16} className="shrink-0" />
               <span>Permohonan Izin</span>
             </Link>
             <Link 
               href="/pengawasan/buat-agenda" 
-              className="inline-flex items-center justify-start gap-2.5 px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-md hover:-translate-y-0.5 hover:shadow-lg transition-all whitespace-nowrap"
+              className="min-h-[44px] inline-flex items-center justify-start gap-2.5 px-4 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-sm hover:shadow-md transition-all whitespace-nowrap"
             >
               <Plus size={16} className="shrink-0" />
               <span>Agenda Pengawasan</span>
             </Link>
             <Link 
               href="/pengaduan/tambah" 
-              className="inline-flex items-center justify-start gap-2.5 px-4 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-md hover:-translate-y-0.5 hover:shadow-lg transition-all whitespace-nowrap"
+              className="min-h-[44px] inline-flex items-center justify-start gap-2.5 px-4 py-2.5 bg-orange-600 hover:bg-orange-700 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-sm hover:shadow-md transition-all whitespace-nowrap"
             >
               <Plus size={16} className="shrink-0" />
               <span>Catat Aduan</span>
@@ -246,79 +260,79 @@ export default function Home() {
         </div>
 
         {/* 5 MODUL UTAMA PORTAL ACCESS */}
-        <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 mt-8 pt-6 border-t border-slate-100">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 mt-8 pt-6 border-t border-slate-100">
           <Link
             href="/perizinan"
-            className="p-4 bg-slate-50 hover:bg-indigo-50/70 border border-slate-200 hover:border-indigo-300 rounded-2xl transition-all shadow-xs group"
+            className="min-h-[44px] p-4 bg-slate-50 hover:bg-emerald-50/70 border border-slate-200 hover:border-emerald-200 rounded-2xl transition-all shadow-xs group"
           >
-            <div className="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 border border-indigo-200 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center mb-2.5">
               <FileSignature size={20} />
             </div>
-            <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 group-hover:text-indigo-700 transition-colors">
+            <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 group-hover:text-emerald-700 transition-colors">
               Perizinan
             </h4>
-            <p className="text-[10px] font-bold text-slate-500 mt-0.5 line-clamp-1">
-              Daftar Dokumen & Uji
+            <p className="text-xs font-medium text-slate-500 mt-0.5 line-clamp-1">
+              Daftar dokumen &amp; uji
             </p>
           </Link>
 
           <Link
             href="/pengawasan"
-            className="p-4 bg-slate-50 hover:bg-rose-50/70 border border-slate-200 hover:border-rose-300 rounded-2xl transition-all shadow-xs group"
+            className="min-h-[44px] p-4 bg-slate-50 hover:bg-sky-50/70 border border-slate-200 hover:border-sky-200 rounded-2xl transition-all shadow-xs group"
           >
-            <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 border border-rose-200 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
+            <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 border border-sky-200 flex items-center justify-center mb-2.5">
               <ShieldCheck size={20} />
             </div>
-            <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 group-hover:text-rose-700 transition-colors">
+            <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 group-hover:text-sky-700 transition-colors">
               Pengawasan
             </h4>
-            <p className="text-[10px] font-bold text-slate-500 mt-0.5 line-clamp-1">
-              Agenda & BAP Lapangan
+            <p className="text-xs font-medium text-slate-500 mt-0.5 line-clamp-1">
+              Agenda &amp; BAP lapangan
             </p>
           </Link>
 
           <Link
             href="/pengaduan"
-            className="p-4 bg-slate-50 hover:bg-amber-50/70 border border-slate-200 hover:border-amber-300 rounded-2xl transition-all shadow-xs group"
+            className="min-h-[44px] p-4 bg-slate-50 hover:bg-orange-50/70 border border-slate-200 hover:border-orange-200 rounded-2xl transition-all shadow-xs group"
           >
-            <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 border border-amber-200 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
+            <div className="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 border border-orange-200 flex items-center justify-center mb-2.5">
               <AlertTriangle size={20} />
             </div>
-            <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 group-hover:text-amber-700 transition-colors">
+            <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 group-hover:text-orange-700 transition-colors">
               Pengaduan
             </h4>
-            <p className="text-[10px] font-bold text-slate-500 mt-0.5 line-clamp-1">
-              Laporan Masyarakat
+            <p className="text-xs font-medium text-slate-500 mt-0.5 line-clamp-1">
+              Laporan masyarakat
             </p>
           </Link>
 
           <Link
             href="/peta"
-            className="p-4 bg-slate-50 hover:bg-emerald-50/70 border border-slate-200 hover:border-emerald-300 rounded-2xl transition-all shadow-xs group"
+            className="min-h-[44px] p-4 bg-slate-50 hover:bg-teal-50/70 border border-slate-200 hover:border-teal-200 rounded-2xl transition-all shadow-xs group"
           >
-            <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
+            <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 border border-teal-200 flex items-center justify-center mb-2.5">
               <Map size={20} />
             </div>
-            <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 group-hover:text-emerald-700 transition-colors">
+            <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 group-hover:text-teal-700 transition-colors">
               Peta Lokasi
             </h4>
-            <p className="text-[10px] font-bold text-slate-500 mt-0.5 line-clamp-1">
-              GIS Titik Koordinat
+            <p className="text-xs font-medium text-slate-500 mt-0.5 line-clamp-1">
+              GIS titik koordinat
             </p>
           </Link>
 
           <Link
             href="/arsip/persuratan"
-            className="p-4 bg-slate-50 hover:bg-slate-100 border border-slate-200 hover:border-slate-300 rounded-2xl transition-all shadow-xs group col-span-2 sm:col-span-1"
+            className="min-h-[44px] p-4 bg-slate-50 hover:bg-slate-100 border border-slate-200 hover:border-slate-300 rounded-2xl transition-all shadow-xs group col-span-2 sm:col-span-1"
           >
-            <div className="w-10 h-10 rounded-xl bg-slate-200 text-slate-700 border border-slate-300 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
+            <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center mb-2.5">
               <Archive size={20} />
             </div>
             <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 group-hover:text-slate-800 transition-colors">
               Persuratan
             </h4>
-            <p className="text-[10px] font-bold text-slate-500 mt-0.5 line-clamp-1">
-              Arsip & Nota Dinas
+            <p className="text-xs font-medium text-slate-500 mt-0.5 line-clamp-1">
+              Arsip &amp; nota dinas
             </p>
           </Link>
         </div>
@@ -330,15 +344,15 @@ export default function Home() {
         {/* Calendar Header with Month Navigation & Legend */}
         <div className="p-6 border-b border-slate-200 bg-slate-50/70 flex flex-wrap justify-between items-center gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 border border-slate-200 flex items-center justify-center shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center shadow-xs">
               <CalendarIcon size={20} />
             </div>
             <div>
-              <h3 className="font-black text-slate-900 uppercase tracking-wide text-sm md:text-base">
-                Jadwal & Kalender Kegiatan DLH
-              </h3>
-              <p className="text-xs font-bold text-slate-500">
-                Memantau agenda sidang pembahasan dokumen lingkungan & inspeksi pengawasan lapangan
+              <h2 className="font-black text-slate-900 uppercase tracking-wide text-sm md:text-base">
+                Jadwal &amp; Kalender Kegiatan DLH
+              </h2>
+              <p className="text-xs font-medium text-slate-500">
+                Memantau agenda sidang pembahasan dokumen lingkungan &amp; inspeksi pengawasan lapangan.
               </p>
             </div>
           </div>
@@ -346,11 +360,11 @@ export default function Home() {
           <div className="flex flex-wrap items-center gap-3">
             {/* Legend Pills */}
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[10px] md:text-xs font-black text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-xl shadow-xs">
-                <span className="w-2 h-2 rounded-full bg-indigo-600"></span> Sidang Lingkungan
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-xl shadow-xs">
+                <span className="w-2 h-2 rounded-full bg-emerald-600"></span> Sidang Lingkungan
               </span>
-              <span className="inline-flex items-center gap-1.5 text-[10px] md:text-xs font-black text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-xl shadow-xs">
-                <span className="w-2 h-2 rounded-full bg-rose-600"></span> Pengawasan Lapangan
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-700 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-xl shadow-xs">
+                <span className="w-2 h-2 rounded-full bg-sky-600"></span> Pengawasan Lapangan
               </span>
             </div>
 
@@ -359,18 +373,20 @@ export default function Home() {
               <button
                 type="button"
                 onClick={prevMonth}
-                className="w-9 h-9 flex items-center justify-center bg-white border border-slate-200 hover:bg-slate-100 rounded-xl shadow-xs transition-colors"
+                aria-label="Bulan sebelumnya"
+                className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center bg-white border border-slate-200 hover:bg-slate-100 rounded-xl shadow-xs transition-colors"
                 title="Bulan Sebelumnya"
               >
                 <ChevronLeft size={16} />
               </button>
-              <span className="px-3.5 py-1.5 bg-white border border-slate-200 rounded-xl font-black text-xs uppercase tracking-wider text-slate-800 shadow-xs min-w-[130px] text-center">
+              <span className="px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl font-black text-xs uppercase tracking-wider text-slate-800 shadow-xs min-w-[130px] text-center tabular-nums">
                 {currentMonthLabel}
               </span>
               <button
                 type="button"
                 onClick={nextMonth}
-                className="w-9 h-9 flex items-center justify-center bg-white border border-slate-200 hover:bg-slate-100 rounded-xl shadow-xs transition-colors"
+                aria-label="Bulan berikutnya"
+                className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center bg-white border border-slate-200 hover:bg-slate-100 rounded-xl shadow-xs transition-colors"
                 title="Bulan Berikutnya"
               >
                 <ChevronRight size={16} />
@@ -419,25 +435,25 @@ export default function Home() {
                         : 'bg-slate-50/80 border-slate-200/80 text-slate-700 hover:border-slate-300 hover:bg-slate-100'
                     }`}
                   >
-                    <span className="text-xs leading-none mt-0.5">{day}</span>
+                    <span className="text-xs leading-none mt-0.5 tabular-nums">{day}</span>
 
                     {/* Penanda Event: Sidang Lingkungan & Pengawasan */}
                     {hasEvents && (
                       <div className="flex flex-col gap-0.5 w-full mt-1">
                         {sidangsOnDay.length > 0 && (
-                          <span className={`text-[8px] font-black px-1 py-0.5 rounded leading-tight text-center truncate ${
+                          <span className={`text-xs font-bold px-1 py-0.5 rounded leading-tight text-center truncate tabular-nums ${
                             isSelected 
-                              ? 'bg-indigo-400 text-slate-950' 
-                              : 'bg-indigo-100 text-indigo-800 border border-indigo-200'
+                              ? 'bg-emerald-400 text-slate-950' 
+                              : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                           }`}>
                             {sidangsOnDay.length} Sidang
                           </span>
                         )}
                         {pengawasanOnDay.length > 0 && (
-                          <span className={`text-[8px] font-black px-1 py-0.5 rounded leading-tight text-center truncate ${
+                          <span className={`text-xs font-bold px-1 py-0.5 rounded leading-tight text-center truncate tabular-nums ${
                             isSelected 
-                              ? 'bg-rose-400 text-slate-950' 
-                              : 'bg-rose-100 text-rose-800 border border-rose-200'
+                              ? 'bg-sky-400 text-slate-950' 
+                              : 'bg-sky-50 text-sky-700 border border-sky-200'
                           }`}>
                             {pengawasanOnDay.length} PW
                           </span>
@@ -453,18 +469,18 @@ export default function Home() {
           {/* Kolom Kanan: Detail Kegiatan pada Tanggal Terpilih */}
           <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 flex flex-col h-full">
             <div className="border-b border-slate-200 pb-3 mb-3">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 block">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 block">
                 Agenda Terjadwal Tanggal:
               </span>
-              <h4 className="font-black text-slate-900 text-sm uppercase mt-0.5">
+              <h3 className="font-black text-slate-900 text-sm uppercase mt-0.5 tabular-nums">
                 {selectedCalendarDate ? new Date(selectedCalendarDate).toLocaleDateString('id-ID', { dateStyle: 'full' }) : 'Pilih Tanggal'}
-              </h4>
+              </h3>
               {selectedCalendarDate && (
                 <div className="flex items-center gap-2 mt-1.5">
-                  <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-200">
+                  <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 tabular-nums">
                     {selectedDateSidangs.length} Sidang
                   </span>
-                  <span className="text-[10px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-200">
+                  <span className="text-xs font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-md border border-sky-200 tabular-nums">
                     {selectedDatePengawasan.length} Pengawasan
                   </span>
                 </div>
@@ -473,9 +489,9 @@ export default function Home() {
 
             <div className="flex-1 overflow-y-auto space-y-3 max-h-[360px] custom-scrollbar pr-1">
               {selectedDateSidangs.length === 0 && selectedDatePengawasan.length === 0 ? (
-                <div className="flex flex-col items-center justify-center h-48 text-center text-slate-400 space-y-2">
+                <div className="flex flex-col items-center justify-center h-48 text-center text-slate-500 space-y-2">
                   <CalendarIcon size={32} strokeWidth={1.5} className="text-slate-300" />
-                  <p className="text-xs font-bold uppercase tracking-wider">
+                  <p className="text-xs font-medium">
                     Tidak ada jadwal sidang lingkungan maupun pengawasan pada tanggal ini.
                   </p>
                 </div>
@@ -484,30 +500,30 @@ export default function Home() {
                   {/* SEKSI 1: SIDANG LINGKUNGAN HIDUP */}
                   {selectedDateSidangs.length > 0 && (
                     <div className="space-y-2">
-                      <span className="text-[10px] font-black uppercase tracking-wider text-indigo-700 flex items-center gap-1">
-                        🏛️ Sidang Dokumen Lingkungan ({selectedDateSidangs.length})
+                      <span className="text-xs font-black uppercase tracking-wider text-emerald-700 flex items-center gap-1 tabular-nums">
+                        Sidang Dokumen Lingkungan ({selectedDateSidangs.length})
                       </span>
                       {selectedDateSidangs.map((item, idx) => (
-                        <div key={`sidang-${idx}`} className="p-3 bg-white border border-slate-200 rounded-xl shadow-xs space-y-1.5 hover:border-indigo-300 transition-colors">
-                          <div className="flex items-center justify-between">
-                            <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 border border-indigo-200">
+                        <div key={`sidang-${idx}`} className="p-3 bg-white border border-slate-200 rounded-xl shadow-xs space-y-1.5 hover:border-emerald-200 transition-colors">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-bold uppercase px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
                               {item.jenis_dokumen || 'UKL-UPL'}
                             </span>
-                            <span className="text-[10px] font-mono font-bold text-slate-500">
+                            <span className="text-xs font-mono font-bold text-slate-500 tabular-nums">
                               #{item.no_urut || item.id}
                             </span>
                           </div>
 
-                          <h5 className="font-black text-xs text-slate-900 uppercase line-clamp-2">
+                          <h4 className="font-black text-xs text-slate-900 uppercase line-clamp-2">
                             {item.nama_kegiatan}
-                          </h5>
+                          </h4>
 
-                          <p className="text-[10px] font-bold text-slate-500 uppercase">
+                          <p className="text-xs font-medium text-slate-500">
                             Pemrakarsa: {item.nama_pemrakarsa || '—'}
                           </p>
 
                           {item.nomor_ba_pemeriksaan && (
-                            <p className="text-[9px] font-mono text-slate-400 truncate">
+                            <p className="text-xs font-mono text-slate-400 truncate tabular-nums">
                               BA: {item.nomor_ba_pemeriksaan}
                             </p>
                           )}
@@ -515,9 +531,9 @@ export default function Home() {
                           <div className="pt-1.5 border-t border-slate-100 flex justify-end">
                             <Link 
                               href={`/perizinan/pemeriksaan-substansi/${item.id}`}
-                              className="text-[10px] font-black text-indigo-600 hover:text-indigo-800 flex items-center gap-1 uppercase tracking-wider"
+                              className="min-h-[42px] text-xs font-bold text-emerald-600 hover:text-emerald-800 inline-flex items-center gap-1 uppercase tracking-wider px-2"
                             >
-                              Buka Berkas Sidang <ChevronRight size={11} />
+                              Buka Berkas Sidang <ChevronRight size={13} />
                             </Link>
                           </div>
                         </div>
@@ -528,27 +544,27 @@ export default function Home() {
                   {/* SEKSI 2: PENGAWASAN LAPANGAN */}
                   {selectedDatePengawasan.length > 0 && (
                     <div className="space-y-2 pt-2">
-                      <span className="text-[10px] font-black uppercase tracking-wider text-rose-700 flex items-center gap-1">
-                        🛡️ Pengawasan Lapangan ({selectedDatePengawasan.length})
+                      <span className="text-xs font-black uppercase tracking-wider text-sky-700 flex items-center gap-1 tabular-nums">
+                        Pengawasan Lapangan ({selectedDatePengawasan.length})
                       </span>
                       {selectedDatePengawasan.map((item, idx) => (
-                        <div key={`pw-${idx}`} className="p-3 bg-white border border-slate-200 rounded-xl shadow-xs space-y-1.5 hover:border-rose-300 transition-colors">
-                          <div className="flex items-center justify-between">
-                            <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">
+                        <div key={`pw-${idx}`} className="p-3 bg-white border border-slate-200 rounded-xl shadow-xs space-y-1.5 hover:border-sky-200 transition-colors">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-bold uppercase px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200">
                               {item.kategori || 'Umum'}
                             </span>
-                            <span className="text-[10px] font-mono font-bold text-slate-500">
+                            <span className="text-xs font-mono font-bold text-slate-500 tabular-nums">
                               {item.token || '—'}
                             </span>
                           </div>
 
-                          <h5 className="font-black text-xs text-slate-900 uppercase line-clamp-2">
+                          <h4 className="font-black text-xs text-slate-900 uppercase line-clamp-2">
                             {item.nama_kegiatan}
-                          </h5>
+                          </h4>
 
                           {item.alamat_lokasi && (
-                            <p className="text-[10px] text-slate-500 line-clamp-1 flex items-start gap-1">
-                              <MapPin size={11} className="text-rose-500 shrink-0 mt-0.5" />
+                            <p className="text-xs text-slate-500 line-clamp-1 flex items-start gap-1">
+                              <MapPin size={13} className="text-sky-600 shrink-0 mt-0.5" />
                               {item.alamat_lokasi}
                             </p>
                           )}
@@ -556,9 +572,9 @@ export default function Home() {
                           <div className="pt-1.5 border-t border-slate-100 flex justify-end">
                             <Link 
                               href="/pengawasan/agenda"
-                              className="text-[10px] font-black text-rose-600 hover:text-rose-800 flex items-center gap-1 uppercase tracking-wider"
+                              className="min-h-[42px] text-xs font-bold text-sky-600 hover:text-sky-800 inline-flex items-center gap-1 uppercase tracking-wider px-2"
                             >
-                              Buka di Agenda <ChevronRight size={11} />
+                              Buka di Agenda <ChevronRight size={13} />
                             </Link>
                           </div>
                         </div>
@@ -577,47 +593,47 @@ export default function Home() {
       <div>
         <div className="flex items-center justify-between mb-4 px-2">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-indigo-100 border border-slate-200 flex items-center justify-center text-indigo-600 shadow-sm">
+            <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 shadow-xs">
               <FileSignature size={18} />
             </div>
             <h2 className="text-lg md:text-xl font-black text-slate-900 uppercase tracking-widest">
               Data Perizinan
             </h2>
           </div>
-          <Link href="/perizinan" className="text-xs font-black text-indigo-600 hover:text-indigo-800 flex items-center gap-1 uppercase tracking-wider">
+          <Link href="/perizinan" className="min-h-[42px] px-2 text-xs font-black text-emerald-600 hover:text-emerald-800 inline-flex items-center gap-1 uppercase tracking-wider">
             Lihat Modul <ChevronRight size={14} />
           </Link>
         </div>
         
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-          <button type="button" onClick={() => openModal('Total Permohonan Izin', 'perizinan', () => true)} className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm relative overflow-hidden group hover:-translate-y-0.5 hover:shadow-md transition-all cursor-pointer block w-full text-left">
-            <p className="text-[11px] font-black text-slate-500 uppercase tracking-widest mb-1">Total Berkas</p>
-            <h3 className="text-3xl md:text-4xl font-black text-slate-900">{loading ? '...' : stats.perizinan.total}</h3>
-            <span className="text-[10px] font-bold text-slate-400 mt-1 block">Semua Dokumen</span>
+          <button type="button" onClick={() => openModal('Total Permohonan Izin', 'perizinan', () => true)} className="bg-white border border-slate-200 hover:border-slate-300 p-5 rounded-2xl shadow-sm relative overflow-hidden group hover:shadow-md transition-all cursor-pointer block w-full text-left">
+            <p className="text-xs font-black text-slate-500 uppercase tracking-wider mb-1">Total Berkas</p>
+            <h3 className="text-3xl md:text-4xl font-black text-slate-900 tabular-nums">{loading ? '...' : stats.perizinan.total}</h3>
+            <span className="text-xs font-medium text-slate-500 mt-1 block">Semua dokumen</span>
           </button>
 
-          <button type="button" onClick={() => openModal('Permohonan Sedang Diproses', 'perizinan', (d) => !['Selesai / SK', 'Menunggu Jilidan', 'Diarsipkan', 'DIKEMBALIKAN', 'Dikembalikan / Ditolak', 'Pengembalian BA', 'Pengembalian Revisi', 'DITOLAK', 'BATAL', 'Ditolak', 'Batal'].includes(d.status_tahapan))} className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm relative overflow-hidden group hover:-translate-y-0.5 hover:shadow-md transition-all cursor-pointer block w-full text-left">
-            <p className="text-[11px] font-black text-amber-700 uppercase tracking-widest mb-1">Diproses</p>
-            <h3 className="text-3xl md:text-4xl font-black text-amber-600">{loading ? '...' : stats.perizinan.proses}</h3>
-            <span className="text-[10px] font-bold text-amber-500 mt-1 block">Uji & Verlap</span>
+          <button type="button" onClick={() => openModal('Permohonan Sedang Diproses', 'perizinan', (d) => !['Selesai / SK', 'Menunggu Jilidan', 'Diarsipkan', 'DIKEMBALIKAN', 'Dikembalikan / Ditolak', 'Pengembalian BA', 'Pengembalian Revisi', 'DITOLAK', 'BATAL', 'Ditolak', 'Batal'].includes(d.status_tahapan))} className="bg-white border border-slate-200 hover:border-slate-300 p-5 rounded-2xl shadow-sm relative overflow-hidden group hover:shadow-md transition-all cursor-pointer block w-full text-left">
+            <p className="text-xs font-black text-amber-700 uppercase tracking-wider mb-1">Diproses</p>
+            <h3 className="text-3xl md:text-4xl font-black text-amber-600 tabular-nums">{loading ? '...' : stats.perizinan.proses}</h3>
+            <span className="text-xs font-medium text-amber-600 mt-1 block">Uji &amp; verlap</span>
           </button>
 
-          <button type="button" onClick={() => openModal('Permohonan Selesai / SK', 'perizinan', (d) => ['Selesai / SK', 'Menunggu Jilidan', 'Diarsipkan', 'Selesai'].includes(d.status_tahapan))} className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm relative overflow-hidden group hover:-translate-y-0.5 hover:shadow-md transition-all cursor-pointer block w-full text-left">
-            <p className="text-[11px] font-black text-emerald-700 uppercase tracking-widest mb-1">Selesai</p>
-            <h3 className="text-3xl md:text-4xl font-black text-emerald-600">{loading ? '...' : stats.perizinan.selesai}</h3>
-            <span className="text-[10px] font-bold text-emerald-500 mt-1 block">SK Terbit</span>
+          <button type="button" onClick={() => openModal('Permohonan Selesai / SK', 'perizinan', (d) => ['Selesai / SK', 'Menunggu Jilidan', 'Diarsipkan', 'Selesai'].includes(d.status_tahapan))} className="bg-white border border-slate-200 hover:border-slate-300 p-5 rounded-2xl shadow-sm relative overflow-hidden group hover:shadow-md transition-all cursor-pointer block w-full text-left">
+            <p className="text-xs font-black text-emerald-700 uppercase tracking-wider mb-1">Selesai</p>
+            <h3 className="text-3xl md:text-4xl font-black text-emerald-600 tabular-nums">{loading ? '...' : stats.perizinan.selesai}</h3>
+            <span className="text-xs font-medium text-emerald-600 mt-1 block">SK terbit</span>
           </button>
 
-          <button type="button" onClick={() => openModal('Permohonan Dikembalikan', 'perizinan', (d) => ['DIKEMBALIKAN', 'Dikembalikan / Ditolak', 'Pengembalian BA', 'Pengembalian Revisi'].includes(d.status_tahapan))} className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm relative overflow-hidden group hover:-translate-y-0.5 hover:shadow-md transition-all cursor-pointer block w-full text-left">
-            <p className="text-[11px] font-black text-blue-700 uppercase tracking-widest mb-1">Dikembalikan</p>
-            <h3 className="text-3xl md:text-4xl font-black text-blue-600">{loading ? '...' : stats.perizinan.dikembalikan}</h3>
-            <span className="text-[10px] font-bold text-blue-500 mt-1 block">Perlu Revisi</span>
+          <button type="button" onClick={() => openModal('Permohonan Dikembalikan', 'perizinan', (d) => ['DIKEMBALIKAN', 'Dikembalikan / Ditolak', 'Pengembalian BA', 'Pengembalian Revisi'].includes(d.status_tahapan))} className="bg-white border border-slate-200 hover:border-slate-300 p-5 rounded-2xl shadow-sm relative overflow-hidden group hover:shadow-md transition-all cursor-pointer block w-full text-left">
+            <p className="text-xs font-black text-sky-700 uppercase tracking-wider mb-1">Dikembalikan</p>
+            <h3 className="text-3xl md:text-4xl font-black text-sky-600 tabular-nums">{loading ? '...' : stats.perizinan.dikembalikan}</h3>
+            <span className="text-xs font-medium text-sky-600 mt-1 block">Perlu revisi</span>
           </button>
 
-          <button type="button" onClick={() => openModal('Permohonan Ditolak / Batal', 'perizinan', (d) => ['DITOLAK', 'BATAL', 'Ditolak', 'Batal'].includes(d.status_tahapan))} className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm relative overflow-hidden group hover:-translate-y-0.5 hover:shadow-md transition-all cursor-pointer block w-full text-left">
-            <p className="text-[11px] font-black text-rose-700 uppercase tracking-widest mb-1">Ditolak / Batal</p>
-            <h3 className="text-3xl md:text-4xl font-black text-rose-600">{loading ? '...' : stats.perizinan.ditolak}</h3>
-            <span className="text-[10px] font-bold text-rose-500 mt-1 block">Tidak Memenuhi</span>
+          <button type="button" onClick={() => openModal('Permohonan Ditolak / Batal', 'perizinan', (d) => ['DITOLAK', 'BATAL', 'Ditolak', 'Batal'].includes(d.status_tahapan))} className="bg-white border border-slate-200 hover:border-slate-300 p-5 rounded-2xl shadow-sm relative overflow-hidden group hover:shadow-md transition-all cursor-pointer block w-full text-left">
+            <p className="text-xs font-black text-rose-700 uppercase tracking-wider mb-1">Ditolak / Batal</p>
+            <h3 className="text-3xl md:text-4xl font-black text-rose-600 tabular-nums">{loading ? '...' : stats.perizinan.ditolak}</h3>
+            <span className="text-xs font-medium text-rose-600 mt-1 block">Tidak memenuhi</span>
           </button>
         </div>
       </div>
@@ -626,53 +642,53 @@ export default function Home() {
       <div>
         <div className="flex items-center justify-between mb-4 px-2">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-rose-100 border border-slate-200 flex items-center justify-center text-rose-600 shadow-sm">
+            <div className="w-8 h-8 rounded-lg bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-600 shadow-xs">
               <ShieldCheck size={18} />
             </div>
             <h2 className="text-lg md:text-xl font-black text-slate-900 uppercase tracking-widest">
               Data Pengawasan Lapangan
             </h2>
           </div>
-          <Link href="/pengawasan" className="text-xs font-black text-rose-600 hover:text-rose-800 flex items-center gap-1 uppercase tracking-wider">
+          <Link href="/pengawasan" className="min-h-[42px] px-2 text-xs font-black text-sky-600 hover:text-sky-800 inline-flex items-center gap-1 uppercase tracking-wider">
             Lihat Modul <ChevronRight size={14} />
           </Link>
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <button type="button" onClick={() => openModal('Total Kegiatan Pengawasan', 'pengawasan', () => true)} className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm relative overflow-hidden group hover:-translate-y-0.5 hover:shadow-md transition-all cursor-pointer block w-full text-left">
-            <p className="text-[11px] font-black text-slate-500 uppercase tracking-widest mb-1">Total Kegiatan</p>
+          <button type="button" onClick={() => openModal('Total Kegiatan Pengawasan', 'pengawasan', () => true)} className="bg-white border border-slate-200 hover:border-slate-300 p-5 rounded-2xl shadow-sm relative overflow-hidden group hover:shadow-md transition-all cursor-pointer block w-full text-left">
+            <p className="text-xs font-black text-slate-500 uppercase tracking-wider mb-1">Total Kegiatan</p>
             <div className="flex items-end gap-2">
-              <h3 className="text-3xl md:text-4xl font-black text-slate-900">{loading ? '...' : stats.pengawasan.total}</h3>
+              <h3 className="text-3xl md:text-4xl font-black text-slate-900 tabular-nums">{loading ? '...' : stats.pengawasan.total}</h3>
               <span className="text-slate-500 text-xs font-bold mb-1">Lokasi</span>
             </div>
-            <span className="text-[10px] font-bold text-slate-400 mt-1 block">Target Pengawasan</span>
+            <span className="text-xs font-medium text-slate-500 mt-1 block">Target pengawasan</span>
           </button>
 
-          <button type="button" onClick={() => openModal('Pengawasan Kategori: Taat', 'pengawasan', (d) => getStatusKetaatan(d.status_ketaatan) === 'taat')} className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm relative overflow-hidden group hover:-translate-y-0.5 hover:shadow-md transition-all cursor-pointer block w-full text-left">
-            <p className="text-[11px] font-black text-emerald-700 uppercase tracking-widest mb-1">Ketaatan: Taat</p>
+          <button type="button" onClick={() => openModal('Pengawasan Kategori: Taat', 'pengawasan', (d) => getStatusKetaatan(d.status_ketaatan) === 'taat')} className="bg-white border border-slate-200 hover:border-slate-300 p-5 rounded-2xl shadow-sm relative overflow-hidden group hover:shadow-md transition-all cursor-pointer block w-full text-left">
+            <p className="text-xs font-black text-emerald-700 uppercase tracking-wider mb-1">Ketaatan: Taat</p>
             <div className="flex items-end gap-2">
-              <h3 className="text-3xl md:text-4xl font-black text-emerald-600">{loading ? '...' : stats.pengawasan.taat}</h3>
+              <h3 className="text-3xl md:text-4xl font-black text-emerald-600 tabular-nums">{loading ? '...' : stats.pengawasan.taat}</h3>
               <span className="text-slate-500 text-xs font-bold mb-1">Lokasi</span>
             </div>
-            <span className="text-[10px] font-bold text-emerald-500 mt-1 block">Memenuhi Baku Mutu</span>
+            <span className="text-xs font-medium text-emerald-600 mt-1 block">Memenuhi baku mutu</span>
           </button>
 
-          <button type="button" onClick={() => openModal('Pengawasan Kategori: Kurang Taat / Bersyarat', 'pengawasan', (d) => getStatusKetaatan(d.status_ketaatan) === 'kurang')} className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm relative overflow-hidden group hover:-translate-y-0.5 hover:shadow-md transition-all cursor-pointer block w-full text-left">
-            <p className="text-[11px] font-black text-amber-700 uppercase tracking-widest mb-1">Kurang / Bersyarat</p>
+          <button type="button" onClick={() => openModal('Pengawasan Kategori: Kurang Taat / Bersyarat', 'pengawasan', (d) => getStatusKetaatan(d.status_ketaatan) === 'kurang')} className="bg-white border border-slate-200 hover:border-slate-300 p-5 rounded-2xl shadow-sm relative overflow-hidden group hover:shadow-md transition-all cursor-pointer block w-full text-left">
+            <p className="text-xs font-black text-amber-700 uppercase tracking-wider mb-1">Kurang / Bersyarat</p>
             <div className="flex items-end gap-2">
-              <h3 className="text-3xl md:text-4xl font-black text-amber-600">{loading ? '...' : stats.pengawasan.kurang}</h3>
+              <h3 className="text-3xl md:text-4xl font-black text-amber-600 tabular-nums">{loading ? '...' : stats.pengawasan.kurang}</h3>
               <span className="text-slate-500 text-xs font-bold mb-1">Lokasi</span>
             </div>
-            <span className="text-[10px] font-bold text-amber-500 mt-1 block">Perlu Perbaikan</span>
+            <span className="text-xs font-medium text-amber-600 mt-1 block">Perlu perbaikan</span>
           </button>
 
-          <button type="button" onClick={() => openModal('Pengawasan Kategori: Tidak Taat', 'pengawasan', (d) => getStatusKetaatan(d.status_ketaatan) === 'tidak')} className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm relative overflow-hidden group hover:-translate-y-0.5 hover:shadow-md transition-all cursor-pointer block w-full text-left">
-            <p className="text-[11px] font-black text-rose-700 uppercase tracking-widest mb-1">Tidak Taat</p>
+          <button type="button" onClick={() => openModal('Pengawasan Kategori: Tidak Taat', 'pengawasan', (d) => getStatusKetaatan(d.status_ketaatan) === 'tidak')} className="bg-white border border-slate-200 hover:border-slate-300 p-5 rounded-2xl shadow-sm relative overflow-hidden group hover:shadow-md transition-all cursor-pointer block w-full text-left">
+            <p className="text-xs font-black text-rose-700 uppercase tracking-wider mb-1">Tidak Taat</p>
             <div className="flex items-end gap-2">
-              <h3 className="text-3xl md:text-4xl font-black text-rose-600">{loading ? '...' : stats.pengawasan.tidak}</h3>
+              <h3 className="text-3xl md:text-4xl font-black text-rose-600 tabular-nums">{loading ? '...' : stats.pengawasan.tidak}</h3>
               <span className="text-slate-500 text-xs font-bold mb-1">Lokasi</span>
             </div>
-            <span className="text-[10px] font-bold text-rose-500 mt-1 block">Sanksi / Teguran</span>
+            <span className="text-xs font-medium text-rose-600 mt-1 block">Sanksi / teguran</span>
           </button>
         </div>
       </div>
@@ -681,53 +697,53 @@ export default function Home() {
       <div>
         <div className="flex items-center justify-between mb-4 px-2">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-amber-100 border border-slate-200 flex items-center justify-center text-amber-600 shadow-sm">
+            <div className="w-8 h-8 rounded-lg bg-orange-50 border border-orange-200 flex items-center justify-center text-orange-600 shadow-xs">
               <AlertTriangle size={18} />
             </div>
             <h2 className="text-lg md:text-xl font-black text-slate-900 uppercase tracking-widest">
               Data Pengaduan Masyarakat
             </h2>
           </div>
-          <Link href="/pengaduan" className="text-xs font-black text-amber-600 hover:text-amber-800 flex items-center gap-1 uppercase tracking-wider">
+          <Link href="/pengaduan" className="min-h-[42px] px-2 text-xs font-black text-orange-600 hover:text-orange-800 inline-flex items-center gap-1 uppercase tracking-wider">
             Lihat Modul <ChevronRight size={14} />
           </Link>
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <button type="button" onClick={() => openModal('Total Pengaduan Masyarakat', 'pengaduan', () => true)} className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm relative overflow-hidden group hover:-translate-y-0.5 hover:shadow-md transition-all cursor-pointer block w-full text-left">
-            <p className="text-[11px] font-black text-slate-500 uppercase tracking-widest mb-1">Total Aduan</p>
+          <button type="button" onClick={() => openModal('Total Pengaduan Masyarakat', 'pengaduan', () => true)} className="bg-white border border-slate-200 hover:border-slate-300 p-5 rounded-2xl shadow-sm relative overflow-hidden group hover:shadow-md transition-all cursor-pointer block w-full text-left">
+            <p className="text-xs font-black text-slate-500 uppercase tracking-wider mb-1">Total Aduan</p>
             <div className="flex items-end gap-2">
-              <h3 className="text-3xl md:text-4xl font-black text-slate-900">{loading ? '...' : stats.pengaduan.total}</h3>
+              <h3 className="text-3xl md:text-4xl font-black text-slate-900 tabular-nums">{loading ? '...' : stats.pengaduan.total}</h3>
               <span className="text-slate-500 text-xs font-bold mb-1">Kasus</span>
             </div>
-            <span className="text-[10px] font-bold text-slate-400 mt-1 block">Semua Tiket</span>
+            <span className="text-xs font-medium text-slate-500 mt-1 block">Semua tiket</span>
           </button>
 
-          <button type="button" onClick={() => openModal('Aduan Belum Diproses', 'pengaduan', (d) => ['Menunggu Isian', 'Belum Diproses', 'Baru', 'Pending'].includes(d.status_tahapan))} className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm relative overflow-hidden group hover:-translate-y-0.5 hover:shadow-md transition-all cursor-pointer block w-full text-left">
-            <p className="text-[11px] font-black text-rose-700 uppercase tracking-widest mb-1">Menunggu Pelapor</p>
+          <button type="button" onClick={() => openModal('Aduan Belum Diproses', 'pengaduan', (d) => ['Menunggu Isian', 'Belum Diproses', 'Baru', 'Pending'].includes(d.status_tahapan))} className="bg-white border border-slate-200 hover:border-slate-300 p-5 rounded-2xl shadow-sm relative overflow-hidden group hover:shadow-md transition-all cursor-pointer block w-full text-left">
+            <p className="text-xs font-black text-rose-700 uppercase tracking-wider mb-1">Menunggu Pelapor</p>
             <div className="flex items-end gap-2">
-              <h3 className="text-3xl md:text-4xl font-black text-rose-600">{loading ? '...' : stats.pengaduan.belum}</h3>
+              <h3 className="text-3xl md:text-4xl font-black text-rose-600 tabular-nums">{loading ? '...' : stats.pengaduan.belum}</h3>
               <span className="text-slate-500 text-xs font-bold mb-1">Kasus</span>
             </div>
-            <span className="text-[10px] font-bold text-rose-500 mt-1 block">Belum Isi Form</span>
+            <span className="text-xs font-medium text-rose-600 mt-1 block">Belum isi form</span>
           </button>
 
-          <button type="button" onClick={() => openModal('Aduan Sedang Diproses', 'pengaduan', (d) => !['Menunggu Isian', 'Belum Diproses', 'Baru', 'Pending', 'Selesai', 'Diarsipkan', 'Tuntas'].includes(d.status_tahapan))} className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm relative overflow-hidden group hover:-translate-y-0.5 hover:shadow-md transition-all cursor-pointer block w-full text-left">
-            <p className="text-[11px] font-black text-amber-700 uppercase tracking-widest mb-1">Sedang Proses</p>
+          <button type="button" onClick={() => openModal('Aduan Sedang Diproses', 'pengaduan', (d) => !['Menunggu Isian', 'Belum Diproses', 'Baru', 'Pending', 'Selesai', 'Diarsipkan', 'Tuntas'].includes(d.status_tahapan))} className="bg-white border border-slate-200 hover:border-slate-300 p-5 rounded-2xl shadow-sm relative overflow-hidden group hover:shadow-md transition-all cursor-pointer block w-full text-left">
+            <p className="text-xs font-black text-orange-700 uppercase tracking-wider mb-1">Sedang Proses</p>
             <div className="flex items-end gap-2">
-              <h3 className="text-3xl md:text-4xl font-black text-amber-600">{loading ? '...' : stats.pengaduan.proses}</h3>
+              <h3 className="text-3xl md:text-4xl font-black text-orange-600 tabular-nums">{loading ? '...' : stats.pengaduan.proses}</h3>
               <span className="text-slate-500 text-xs font-bold mb-1">Kasus</span>
             </div>
-            <span className="text-[10px] font-bold text-amber-500 mt-1 block">Verlap / Mediasi</span>
+            <span className="text-xs font-medium text-orange-600 mt-1 block">Verlap / mediasi</span>
           </button>
 
-          <button type="button" onClick={() => openModal('Aduan Selesai Ditangani', 'pengaduan', (d) => ['Selesai', 'Diarsipkan', 'Tuntas'].includes(d.status_tahapan))} className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm relative overflow-hidden group hover:-translate-y-0.5 hover:shadow-md transition-all cursor-pointer block w-full text-left">
-            <p className="text-[11px] font-black text-emerald-700 uppercase tracking-widest mb-1">Selesai</p>
+          <button type="button" onClick={() => openModal('Aduan Selesai Ditangani', 'pengaduan', (d) => ['Selesai', 'Diarsipkan', 'Tuntas'].includes(d.status_tahapan))} className="bg-white border border-slate-200 hover:border-slate-300 p-5 rounded-2xl shadow-sm relative overflow-hidden group hover:shadow-md transition-all cursor-pointer block w-full text-left">
+            <p className="text-xs font-black text-emerald-700 uppercase tracking-wider mb-1">Selesai</p>
             <div className="flex items-end gap-2">
-              <h3 className="text-3xl md:text-4xl font-black text-emerald-600">{loading ? '...' : stats.pengaduan.selesai}</h3>
+              <h3 className="text-3xl md:text-4xl font-black text-emerald-600 tabular-nums">{loading ? '...' : stats.pengaduan.selesai}</h3>
               <span className="text-slate-500 text-xs font-bold mb-1">Kasus</span>
             </div>
-            <span className="text-[10px] font-bold text-emerald-500 mt-1 block">Tindak Lanjut Tuntas</span>
+            <span className="text-xs font-medium text-emerald-600 mt-1 block">Tindak lanjut tuntas</span>
           </button>
         </div>
       </div>
@@ -735,7 +751,7 @@ export default function Home() {
       {/* AKTIVITAS TERBARU (3 SPLIT COLUMNS) */}
       <div className="space-y-4 pt-4">
         <div className="flex items-center gap-3 px-2">
-          <div className="w-8 h-8 rounded-lg bg-blue-100 border border-slate-200 flex items-center justify-center text-blue-600 shadow-sm">
+          <div className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700 shadow-xs">
             <Activity size={18} />
           </div>
           <h2 className="text-lg md:text-xl font-black text-slate-900 uppercase tracking-widest">
@@ -747,11 +763,11 @@ export default function Home() {
           
           {/* Kolom 1: Perizinan */}
           <div className="bg-white border border-slate-200 rounded-[2rem] shadow-md overflow-hidden flex flex-col h-full">
-            <div className="p-4 border-b border-slate-200 flex justify-between items-center bg-indigo-50/70">
+            <div className="px-4 py-2 border-b border-slate-200 flex justify-between items-center bg-emerald-50/70">
               <h3 className="font-black text-slate-900 flex items-center gap-2 uppercase tracking-wide text-xs">
-                <FileSignature size={15} className="text-indigo-600" /> Perizinan
+                <FileSignature size={15} className="text-emerald-600" /> Perizinan
               </h3>
-              <Link href="/perizinan" className="text-[10px] font-black text-indigo-600 hover:text-indigo-800 flex items-center">
+              <Link href="/perizinan" className="min-h-[42px] px-2 text-xs font-black text-emerald-600 hover:text-emerald-800 inline-flex items-center">
                 LIHAT SEMUA <ChevronRight size={13} />
               </Link>
             </div>
@@ -760,7 +776,7 @@ export default function Home() {
               {loading ? (
                 <div className="py-12 flex justify-center"><LottieLoader size={80} text="MEMUAT..." /></div>
               ) : recentDocs.length === 0 ? (
-                <div className="flex items-center justify-center h-40 text-slate-400 font-bold uppercase tracking-wider text-xs border-2 border-dashed border-slate-200 rounded-xl">
+                <div className="flex items-center justify-center h-40 text-slate-500 font-medium text-xs border-2 border-dashed border-slate-200 rounded-xl">
                   Belum ada berkas perizinan
                 </div>
               ) : (
@@ -768,21 +784,21 @@ export default function Home() {
                   <Link 
                     key={i} 
                     href={`/perizinan/arsip/${doc.id}`}
-                    className="group p-3 bg-white hover:bg-indigo-50/60 rounded-xl transition-all flex flex-col gap-1.5 border border-slate-200 hover:border-indigo-300 shadow-xs block"
+                    className="group p-3 bg-white hover:bg-emerald-50/60 rounded-xl transition-all flex flex-col gap-1.5 border border-slate-200 hover:border-emerald-200 shadow-xs block"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <h4 className="text-xs font-black text-slate-900 group-hover:text-indigo-700 transition-colors line-clamp-1 flex-1">
+                      <h4 className="text-xs font-black text-slate-900 group-hover:text-emerald-700 transition-colors line-clamp-1 flex-1">
                         {doc.nama_kegiatan}
                       </h4>
-                      <span className="shrink-0 text-[9px] font-black uppercase text-slate-700 bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded-md">
+                      <span className="shrink-0 text-xs font-bold uppercase text-slate-700 bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded-md tabular-nums">
                         #{doc.no_urut || doc.id}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between gap-2 text-[10px]">
-                      <span className="font-bold text-slate-500 line-clamp-1 flex-1">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-medium text-slate-500 line-clamp-1 flex-1">
                         {doc.nama_pemrakarsa || '—'}
                       </span>
-                      <span className="shrink-0 px-2 py-0.5 bg-slate-100 text-slate-800 rounded-md font-black uppercase tracking-wider text-[9px] border border-slate-200">
+                      <span className="shrink-0 px-2 py-0.5 bg-slate-100 text-slate-800 rounded-md font-bold uppercase tracking-wider text-xs border border-slate-200">
                         {doc.status_tahapan === 'Dikembalikan / Ditolak' ? 'DIKEMBALIKAN' : doc.status_tahapan || 'Antrean'}
                       </span>
                     </div>
@@ -794,11 +810,11 @@ export default function Home() {
 
           {/* Kolom 2: Pengawasan */}
           <div className="bg-white border border-slate-200 rounded-[2rem] shadow-md overflow-hidden flex flex-col h-full">
-            <div className="p-4 border-b border-slate-200 flex justify-between items-center bg-rose-50/70">
+            <div className="px-4 py-2 border-b border-slate-200 flex justify-between items-center bg-sky-50/70">
               <h3 className="font-black text-slate-900 flex items-center gap-2 uppercase tracking-wide text-xs">
-                <ShieldCheck size={15} className="text-rose-600" /> Pengawasan Lapangan
+                <ShieldCheck size={15} className="text-sky-600" /> Pengawasan Lapangan
               </h3>
-              <Link href="/pengawasan/agenda" className="text-[10px] font-black text-rose-600 hover:text-rose-800 flex items-center">
+              <Link href="/pengawasan/agenda" className="min-h-[42px] px-2 text-xs font-black text-sky-600 hover:text-sky-800 inline-flex items-center">
                 LIHAT SEMUA <ChevronRight size={13} />
               </Link>
             </div>
@@ -807,36 +823,36 @@ export default function Home() {
               {loading ? (
                 <div className="py-12 flex justify-center"><LottieLoader size={80} text="MEMUAT..." /></div>
               ) : recentPengawasan.length === 0 ? (
-                <div className="flex items-center justify-center h-40 text-slate-400 font-bold uppercase tracking-wider text-xs border-2 border-dashed border-slate-200 rounded-xl">
+                <div className="flex items-center justify-center h-40 text-slate-500 font-medium text-xs border-2 border-dashed border-slate-200 rounded-xl">
                   Belum ada data pengawasan
                 </div>
               ) : (
                 recentPengawasan.map((doc, i) => {
                   const st = getStatusKetaatan(doc.status_ketaatan);
                   let warnaBadge = 'bg-slate-100 text-slate-800 border-slate-200';
-                  if (st === 'taat') warnaBadge = 'bg-emerald-100 text-emerald-800 border-emerald-300';
-                  else if (st === 'kurang') warnaBadge = 'bg-amber-100 text-amber-800 border-amber-300';
-                  else if (st === 'tidak') warnaBadge = 'bg-rose-100 text-rose-800 border-rose-300';
+                  if (st === 'taat') warnaBadge = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                  else if (st === 'kurang') warnaBadge = 'bg-amber-50 text-amber-700 border-amber-200';
+                  else if (st === 'tidak') warnaBadge = 'bg-rose-50 text-rose-700 border-rose-200';
 
                   return (
                     <Link 
                       key={i} 
                       href="/pengawasan/agenda"
-                      className="group p-3 bg-white hover:bg-rose-50/60 rounded-xl transition-all flex flex-col gap-1.5 border border-slate-200 hover:border-rose-300 shadow-xs block"
+                      className="group p-3 bg-white hover:bg-sky-50/60 rounded-xl transition-all flex flex-col gap-1.5 border border-slate-200 hover:border-sky-200 shadow-xs block"
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <h4 className="text-xs font-black text-slate-900 group-hover:text-rose-700 transition-colors line-clamp-1 flex-1">
+                        <h4 className="text-xs font-black text-slate-900 group-hover:text-sky-700 transition-colors line-clamp-1 flex-1">
                           {doc.nama_kegiatan}
                         </h4>
-                        <span className="shrink-0 text-[9px] font-black uppercase text-slate-700 bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded-md">
+                        <span className="shrink-0 text-xs font-bold uppercase text-slate-700 bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded-md">
                           {doc.kategori || 'Umum'}
                         </span>
                       </div>
-                      <div className="flex items-center justify-between gap-2 text-[10px]">
-                        <span className="font-bold text-slate-500 line-clamp-1 flex-1">
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="font-medium text-slate-500 line-clamp-1 flex-1">
                           {doc.nama_pemrakarsa || '—'}
                         </span>
-                        <span className={`shrink-0 px-2 py-0.5 rounded-md font-black uppercase tracking-wider text-[9px] border ${warnaBadge}`}>
+                        <span className={`shrink-0 px-2 py-0.5 rounded-md font-bold uppercase tracking-wider text-xs border ${warnaBadge}`}>
                           {doc.status_ketaatan || 'Belum Dinilai'}
                         </span>
                       </div>
@@ -849,11 +865,11 @@ export default function Home() {
 
           {/* Kolom 3: Pengaduan (Real-Time) */}
           <div className="bg-white border border-slate-200 rounded-[2rem] shadow-md overflow-hidden flex flex-col h-full">
-            <div className="p-4 border-b border-slate-200 flex justify-between items-center bg-amber-50/70">
+            <div className="px-4 py-2 border-b border-slate-200 flex justify-between items-center bg-orange-50/70">
               <h3 className="font-black text-slate-900 flex items-center gap-2 uppercase tracking-wide text-xs">
-                <AlertTriangle size={15} className="text-amber-600" /> Pengaduan Masyarakat
+                <AlertTriangle size={15} className="text-orange-600" /> Pengaduan Masyarakat
               </h3>
-              <Link href="/pengaduan" className="text-[10px] font-black text-amber-600 hover:text-amber-800 flex items-center">
+              <Link href="/pengaduan" className="min-h-[42px] px-2 text-xs font-black text-orange-600 hover:text-orange-800 inline-flex items-center">
                 LIHAT SEMUA <ChevronRight size={13} />
               </Link>
             </div>
@@ -862,7 +878,7 @@ export default function Home() {
               {loading ? (
                 <div className="py-12 flex justify-center"><LottieLoader size={80} text="MEMUAT..." /></div>
               ) : recentAduan.length === 0 ? (
-                <div className="flex items-center justify-center h-40 text-slate-400 font-bold uppercase tracking-wider text-xs border-2 border-dashed border-slate-200 rounded-xl">
+                <div className="flex items-center justify-center h-40 text-slate-500 font-medium text-xs border-2 border-dashed border-slate-200 rounded-xl">
                   Belum ada data pengaduan
                 </div>
               ) : (
@@ -870,21 +886,21 @@ export default function Home() {
                   <Link 
                     key={i} 
                     href={`/pengaduan/detail/${doc.id}`}
-                    className="group p-3 bg-white hover:bg-amber-50/60 rounded-xl transition-all flex flex-col gap-1.5 border border-slate-200 hover:border-amber-300 shadow-xs block"
+                    className="group p-3 bg-white hover:bg-orange-50/60 rounded-xl transition-all flex flex-col gap-1.5 border border-slate-200 hover:border-orange-200 shadow-xs block"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <h4 className="text-xs font-black text-slate-900 group-hover:text-amber-700 transition-colors line-clamp-1 flex-1">
+                      <h4 className="text-xs font-black text-slate-900 group-hover:text-orange-700 transition-colors line-clamp-1 flex-1">
                         {doc.perihal || 'Aduan Lingkungan'}
                       </h4>
-                      <span className="shrink-0 text-[9px] font-black uppercase text-slate-700 bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded-md">
+                      <span className="shrink-0 text-xs font-bold uppercase text-slate-700 bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded-md tabular-nums">
                         {doc.token || `#${doc.id}`}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between gap-2 text-[10px]">
-                      <span className="font-bold text-slate-500 line-clamp-1 flex-1">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-medium text-slate-500 line-clamp-1 flex-1 tabular-nums">
                         {doc.tanggal ? new Date(doc.tanggal).toLocaleDateString('id-ID', { dateStyle: 'medium' }) : '—'}
                       </span>
-                      <span className="shrink-0 px-2 py-0.5 bg-slate-100 text-slate-800 rounded-md font-black uppercase tracking-wider text-[9px] border border-slate-200">
+                      <span className="shrink-0 px-2 py-0.5 bg-slate-100 text-slate-800 rounded-md font-bold uppercase tracking-wider text-xs border border-slate-200">
                         {doc.status_tahapan || 'Baru'}
                       </span>
                     </div>
@@ -903,33 +919,41 @@ export default function Home() {
           <div className="bg-white rounded-[2rem] shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col border border-slate-200 overflow-hidden animate-in zoom-in-95 duration-150">
             
             {/* Modal Header */}
-            <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex justify-between items-center">
+            <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex justify-between items-center gap-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 border border-indigo-200 flex items-center justify-center">
+                <div className={`w-9 h-9 rounded-lg border flex items-center justify-center ${
+                  modalType === 'perizinan'
+                    ? 'bg-emerald-50 text-emerald-600 border-emerald-200'
+                    : modalType === 'pengawasan'
+                    ? 'bg-sky-50 text-sky-600 border-sky-200'
+                    : 'bg-orange-50 text-orange-600 border-orange-200'
+                }`}>
                   <FileText size={18} />
                 </div>
-                <h3 className="font-black text-slate-900 text-base uppercase tracking-tight">
+                <h3 className="font-black text-slate-900 text-base uppercase tracking-tight tabular-nums">
                   {modalTitle} ({filteredModalData.length})
                 </h3>
               </div>
               <button 
+                type="button"
                 onClick={() => setIsModalOpen(false)} 
-                className="w-8 h-8 rounded-xl bg-slate-200 hover:bg-rose-100 hover:text-rose-700 flex items-center justify-center font-bold text-slate-600 transition-colors"
+                aria-label="Tutup modal"
+                className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-slate-200 hover:bg-rose-100 hover:text-rose-700 flex items-center justify-center font-bold text-slate-700 transition-colors"
               >
-                ✕
+                <X size={18} />
               </button>
             </div>
 
             {/* Modal Search Bar */}
             <div className="p-3 border-b border-slate-200 bg-white">
               <div className="relative">
-                <Search size={16} className="absolute left-3.5 top-3 text-slate-400" />
+                <Search size={16} className="absolute left-3.5 top-3.5 text-slate-400" />
                 <input
                   type="text"
                   placeholder="Cari nama kegiatan, pemrakarsa, atau nomor berkas..."
                   value={modalSearch}
                   onChange={e => setModalSearch(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2 text-xs font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                  className="w-full min-h-[42px] bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2 text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-100"
                 />
               </div>
             </div>
@@ -937,29 +961,29 @@ export default function Home() {
             {/* Modal Content List */}
             <div className="p-4 flex-1 overflow-y-auto bg-slate-50/50 space-y-2.5 custom-scrollbar">
               {filteredModalData.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-12 text-slate-400">
-                  <div className="font-black text-4xl mb-1">0</div>
-                  <div className="text-xs font-bold uppercase tracking-widest">Tidak Ada Data Ditemukan</div>
+                <div className="flex flex-col items-center justify-center py-12 text-slate-500">
+                  <div className="font-black text-4xl mb-1 tabular-nums">0</div>
+                  <div className="text-xs font-medium">Tidak ada data ditemukan</div>
                 </div>
               ) : (
                 filteredModalData.map((d, i) => (
-                  <div key={i} className="group p-3.5 bg-white rounded-xl border border-slate-200 hover:border-indigo-300 shadow-xs transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div key={i} className="group p-3.5 bg-white rounded-xl border border-slate-200 hover:border-slate-300 shadow-xs transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="shrink-0 text-[9px] font-black uppercase text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md">
+                        <span className="shrink-0 text-xs font-bold uppercase text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md tabular-nums">
                           #{d.no_urut || d.id || d.token}
                         </span>
                         <h4 className="text-xs font-black text-slate-900 uppercase">
                           {d.nama_kegiatan || d.nama_usaha || d.nama_pelapor || d.perihal}
                         </h4>
                       </div>
-                      <p className="text-[11px] font-bold text-slate-500 uppercase">
+                      <p className="text-xs font-medium text-slate-500 tabular-nums">
                         {d.nama_pemrakarsa || d.nama_penanggung_jawab || d.alamat_lokasi || (d.tanggal ? new Date(d.tanggal).toLocaleDateString('id-ID') : '—')}
                       </p>
                     </div>
                     
                     <div className="shrink-0 flex items-center gap-2">
-                      <span className="inline-block px-2.5 py-1 bg-slate-100 text-slate-900 rounded-lg text-[9px] font-black uppercase tracking-wider border border-slate-200">
+                      <span className="inline-block px-2.5 py-1 bg-slate-100 text-slate-900 rounded-lg text-xs font-bold uppercase tracking-wider border border-slate-200">
                         {modalType === 'perizinan' 
                           ? (d.status_tahapan === 'Dikembalikan / Ditolak' ? 'DIKEMBALIKAN' : d.status_tahapan) 
                           : (modalType === 'pengawasan' ? d.status_ketaatan || 'Belum Dinilai' : d.status_tahapan || 'Baru')}
@@ -974,7 +998,7 @@ export default function Home() {
             <div className="p-4 border-t border-slate-200 bg-white flex justify-end">
               <Link 
                 href={`/${modalType === 'perizinan' ? 'perizinan' : modalType}`} 
-                className="px-6 py-2.5 bg-slate-900 text-white text-xs font-black rounded-xl hover:bg-slate-800 transition-colors uppercase tracking-widest shadow-sm"
+                className="min-h-[44px] px-6 py-2.5 bg-slate-900 text-white text-xs font-black rounded-xl hover:bg-slate-800 transition-colors uppercase tracking-widest shadow-sm inline-flex items-center justify-center"
               >
                 Buka Modul Selengkapnya
               </Link>

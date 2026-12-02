@@ -15,8 +15,8 @@ type SearchResultItem = {
 
 const MODULE_STYLE: Record<SearchResultItem['module'], { chip: string; icon: any }> = {
   Perizinan: { chip: 'bg-emerald-100 text-emerald-800 border-emerald-200', icon: FileText },
-  Pengawasan: { chip: 'bg-indigo-100 text-indigo-800 border-indigo-200', icon: ShieldCheck },
-  Pengaduan: { chip: 'bg-fuchsia-100 text-fuchsia-800 border-fuchsia-200', icon: MessageSquareWarning },
+  Pengawasan: { chip: 'bg-sky-100 text-sky-800 border-sky-200', icon: ShieldCheck },
+  Pengaduan: { chip: 'bg-orange-100 text-orange-800 border-orange-200', icon: MessageSquareWarning },
   'Nota Dinas': { chip: 'bg-amber-100 text-amber-900 border-amber-200', icon: Archive },
 };
 
@@ -96,7 +96,7 @@ export default function GlobalSearchModal({
             type="button"
             aria-label="Tutup pencarian"
             onClick={onClose}
-            className="w-8 h-8 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-600 flex items-center justify-center shrink-0"
+            className="w-9 h-9 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-600 flex items-center justify-center shrink-0"
           >
             <X size={16} />
           </button>
@@ -128,14 +128,14 @@ export default function GlobalSearchModal({
                     </div>
                     <div className="min-w-0">
                       <p className="text-xs font-black text-slate-900 uppercase truncate">{item.title}</p>
-                      <p className="text-[11px] font-semibold text-slate-500 truncate mt-0.5">{item.subtitle}</p>
+                      <p className="text-xs font-semibold text-slate-500 truncate mt-0.5">{item.subtitle}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className={`px-2 py-0.5 rounded-md border text-[10px] font-black uppercase ${cfg.chip}`}>
+                    <span className={`px-2 py-0.5 rounded-md border text-xs font-black uppercase ${cfg.chip}`}>
                       {item.module}
                     </span>
-                    <span className="hidden sm:inline-block px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-[10px] font-bold text-slate-700 uppercase">
+                    <span className="hidden sm:inline-block px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 uppercase">
                       {item.badge}
                     </span>
                   </div>

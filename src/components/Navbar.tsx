@@ -55,20 +55,22 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setIsKegiatanOpen((prev) => !prev)}
-            className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-slate-200 hover:text-slate-900 hover:shadow-sm hover:border-slate-200 border-2 border-transparent transition-all"
+            aria-expanded={isKegiatanOpen}
+            aria-label="Menu Kegiatan"
+            className="flex items-center gap-2 px-3 py-2 min-h-[42px] rounded-xl hover:bg-slate-100 hover:text-slate-900 hover:shadow-sm hover:border-slate-200 border-2 border-transparent transition-all"
           >
             <LayoutDashboard size={18} />
             <span className="hidden sm:inline">KEGIATAN</span>
           </button>
           <div className={`absolute left-0 top-full pt-2 w-48 transition-all z-50 ${isKegiatanOpen ? 'opacity-100 visible' : 'opacity-0 invisible group-hover:opacity-100 group-hover:visible'}`}>
             <div className="bg-white border border-slate-200 rounded-xl shadow-lg flex flex-col overflow-hidden">
-              <Link href="/perizinan" onClick={() => setIsKegiatanOpen(false)} className="px-4 py-3 text-xs sm:text-sm font-bold text-slate-900 hover:bg-amber-100 border-b-2 border-slate-200 flex items-center gap-2">
+              <Link href="/perizinan" onClick={() => setIsKegiatanOpen(false)} className="px-4 py-3 text-xs sm:text-sm font-bold text-slate-900 hover:bg-emerald-50 hover:text-emerald-800 border-b-2 border-slate-200 flex items-center gap-2">
                 <LayoutDashboard size={16} /> Perizinan
               </Link>
-              <Link href="/pengawasan" onClick={() => setIsKegiatanOpen(false)} className="px-4 py-3 text-xs sm:text-sm font-bold text-slate-900 hover:bg-rose-100 border-b-2 border-slate-200 flex items-center gap-2">
+              <Link href="/pengawasan" onClick={() => setIsKegiatanOpen(false)} className="px-4 py-3 text-xs sm:text-sm font-bold text-slate-900 hover:bg-sky-50 hover:text-sky-800 border-b-2 border-slate-200 flex items-center gap-2">
                 <ShieldCheck size={16} /> Pengawasan
               </Link>
-              <Link href="/pengaduan" onClick={() => setIsKegiatanOpen(false)} className="px-4 py-3 text-xs sm:text-sm font-bold text-slate-900 hover:bg-fuchsia-100 flex items-center gap-2">
+              <Link href="/pengaduan" onClick={() => setIsKegiatanOpen(false)} className="px-4 py-3 text-xs sm:text-sm font-bold text-slate-900 hover:bg-orange-50 hover:text-orange-800 flex items-center gap-2">
                 <MessageSquareWarning size={16} /> Pengaduan
               </Link>
             </div>
@@ -77,31 +79,31 @@ export default function Navbar() {
 
         {/* Individual Items - Only visible on large screens (lg and above) */}
         <li className="hidden lg:block ">
-          <Link href="/perizinan" className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-amber-100 hover:text-slate-900 hover:shadow-sm hover:border-slate-200 border-2 border-transparent transition-all">
+          <Link href="/perizinan" className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-emerald-50 hover:text-emerald-800 hover:shadow-sm hover:border-slate-200 border-2 border-transparent transition-all">
             <LayoutDashboard size={18} />
             <span>Perizinan</span>
           </Link>
         </li>
         <li className="hidden lg:block ">
-          <Link href="/pengawasan" className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-rose-100 hover:text-slate-900 hover:shadow-sm hover:border-slate-200 border-2 border-transparent transition-all">
+          <Link href="/pengawasan" className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-sky-50 hover:text-sky-800 hover:shadow-sm hover:border-slate-200 border-2 border-transparent transition-all">
             <ShieldCheck size={18} />
             <span>Pengawasan</span>
           </Link>
         </li>
         <li className="hidden lg:block ">
-          <Link href="/pengaduan" className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-fuchsia-100 hover:text-slate-900 hover:shadow-sm hover:border-slate-200 border-2 border-transparent transition-all">
+          <Link href="/pengaduan" className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-orange-50 hover:text-orange-800 hover:shadow-sm hover:border-slate-200 border-2 border-transparent transition-all">
             <MessageSquareWarning size={18} />
             <span>Pengaduan</span>
           </Link>
         </li>
         <li className="">
-          <Link href="/peta" className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-blue-100 hover:text-slate-900 hover:shadow-sm hover:border-slate-200 border-2 border-transparent transition-all">
+          <Link href="/peta" className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-teal-50 hover:text-teal-800 hover:shadow-sm hover:border-slate-200 border-2 border-transparent transition-all">
             <Map size={18} />
             <span className="hidden md:inline">Peta Lokasi</span>
           </Link>
         </li>
         <li className="">
-          <Link href="/arsip" className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-slate-200 hover:text-slate-900 hover:shadow-sm hover:border-slate-200 border-2 border-transparent transition-all">
+          <Link href="/arsip" className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-slate-100 hover:text-slate-900 hover:shadow-sm hover:border-slate-200 border-2 border-transparent transition-all">
             <Archive size={18} />
             <span className="hidden sm:inline">Arsip</span>
           </Link>
