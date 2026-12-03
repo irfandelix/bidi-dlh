@@ -225,20 +225,13 @@ test('validatePraCompleteness blocks incomplete fields/checklist and passes when
   assert.equal(okRes.ok, true);
 });
 
-test('nilai_investasi is included next to status_permodalan only for industri and parseRupiahAmount parses IDR strings', () => {
-  const industriFields = getIdentityFieldsForSector('industri');
-  const statusIdx = industriFields.findIndex((f) => f.key === 'status_permodalan');
-  assert.ok(statusIdx >= 0);
-  assert.equal(industriFields[statusIdx + 1]?.key, 'nilai_investasi');
-  assert.equal(industriFields[statusIdx + 1]?.currency, true);
-
-  for (const sector of ['fasyankes', 'perumahan', 'toko_modern', 'sppg', 'umum']) {
+test('nilai_investasi is included next to status_permodalan for all sectors and parseRupiahAmount parses IDR strings', () => {
+  for (const sector of ['industri', 'fasyankes', 'perumahan', 'toko_modern', 'sppg', 'umum']) {
     const fields = getIdentityFieldsForSector(sector);
-    assert.equal(
-      fields.some((f) => f.key === 'nilai_investasi'),
-      false,
-      `nilai_investasi must not appear for ${sector}`
-    );
+    const statusIdx = fields.findIndex((f) => f.key === 'status_permodalan');
+    assert.ok(statusIdx >= 0, `status_permodalan missing for ${sector}`);
+    assert.equal(fields[statusIdx + 1]?.key, 'nilai_investasi', `nilai_investasi should follow status_permodalan for ${sector}`);
+    assert.equal(fields[statusIdx + 1]?.currency, true);
   }
 
   assert.equal(parseRupiahAmount('Rp 500.000.000'), 500_000_000);

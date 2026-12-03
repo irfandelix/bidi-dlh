@@ -98,16 +98,12 @@ export function getIdentityFieldsForSector(sector: SectorType): PraFieldDef[] {
       label: 'Status Permodalan',
       placeholder: sector === 'industri' ? 'PMDN / PMA' : 'Swasta / Pemerintah / PMDN',
     },
-    ...(sector === 'industri'
-      ? [
-          {
-            key: 'nilai_investasi',
-            label: 'Nilai Investasi (Rp)',
-            placeholder: 'Contoh: 500.000.000',
-            currency: true,
-          },
-        ]
-      : []),
+    {
+      key: 'nilai_investasi',
+      label: 'Nilai Investasi (Rp)',
+      placeholder: 'Contoh: 500.000.000',
+      currency: true,
+    },
     { key: 'alamat', label: 'Alamat Lengkap Lokasi', placeholder: 'Alamat jalan, desa/kelurahan, kecamatan', multiline: true },
     { key: 'pj_nama', label: 'Nama Penanggung Jawab', placeholder: 'Nama lengkap penanggung jawab usaha' },
     { key: 'pj_jabatan', label: 'Jabatan Penanggung Jawab', placeholder: 'Direktur / Kepala / Manager' },
@@ -294,6 +290,7 @@ const ALLOWED_COMPANY_IDENTITAS_KEYS = new Set<string>([
   'kbli',
   'tahun_operasi',
   'status_permodalan',
+  'nilai_investasi',
   'alamat',
   'pj_nama',
   'pj_jabatan',

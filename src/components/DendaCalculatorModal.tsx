@@ -286,8 +286,15 @@ export default function DendaCalculatorModal({
                       )}
                     </>
                   ) : (
-                    <div className="w-full min-h-10 px-3 py-2 text-xs font-semibold text-slate-600 bg-slate-100 border border-slate-200 rounded-xl flex items-center">
-                      Khusus sektor Pabrik / Industri (nonaktif untuk {data.agenda?.kategori || 'sektor ini'})
+                    <div className="w-full min-h-10 px-3 py-2 text-xs font-semibold text-slate-600 bg-slate-100 border border-slate-200 rounded-xl">
+                      <span>
+                        Khusus sektor Pabrik / Industri (nonaktif untuk {data.agenda?.kategori || 'sektor ini'}).
+                      </span>
+                      {Number(data.nilai_investasi_dilaporkan || 0) > 0 && (
+                        <span className="block text-[11px] font-bold text-slate-800 mt-0.5 tabular-nums">
+                          Nilai Investasi tercatat: {formatRupiah(Number(data.nilai_investasi_dilaporkan))}
+                        </span>
+                      )}
                     </div>
                   )}
                 </div>
