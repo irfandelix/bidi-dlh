@@ -21,6 +21,45 @@ import {
 import LottieLoader from '@/components/LottieLoader';
 import { appAlert } from '@/components/AppDialogProvider';
 
+const OFFICER_ORDER_STORAGE_KEY = 'jadwal_mpp_officer_order';
+
+function sortOfficersForSchedule<T extends { id: number; nama?: string | null }>(list: T[]): T[] {
+  let savedOrder: number[] = [];
+  if (typeof window !== 'undefined') {
+    try {
+      const raw = window.localStorage.getItem(OFFICER_ORDER_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (Array.isArray(parsed)) {
+        savedOrder = parsed.map(Number).filter((n) => Number.isFinite(n));
+      }
+    } catch {
+      savedOrder = [];
+    }
+  }
+
+  if (savedOrder.length > 0) {
+    const posMap = new Map(savedOrder.map((id, idx) => [id, idx]));
+    return [...list].sort((a, b) => {
+      const pA = posMap.get(a.id) ?? Number.MAX_SAFE_INTEGER;
+      const pB = posMap.get(b.id) ?? Number.MAX_SAFE_INTEGER;
+      return pA !== pB ? pA - pB : a.id - b.id;
+    });
+  }
+
+  // Urutan default: posisikan Ima di atas Titik bila keduanya ada
+  const getDefaultRank = (nama?: string | null) => {
+    const lower = (nama || '').toLowerCase();
+    if (lower.includes('ima')) return 0;
+    if (lower.includes('titik')) return 1;
+    return 2;
+  };
+  return [...list].sort((a, b) => {
+    const rA = getDefaultRank(a.nama);
+    const rB = getDefaultRank(b.nama);
+    return rA !== rB ? rA - rB : a.id - b.id;
+  });
+}
+
 export default function JadwalMPPPage() {
   const [officersLoading, setOfficersLoading] = useState(true);
   const [scheduleLoading, setScheduleLoading] = useState(true);
@@ -48,7 +87,7 @@ export default function JadwalMPPPage() {
         const response = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(response.error || 'Gagal mengambil daftar petugas MPP');
         if (response && response.data) {
-          setOfficers(response.data);
+          setOfficers(sortOfficersForSchedule(response.data));
         }
         setFetchError(null);
       })
@@ -242,6 +281,24 @@ export default function JadwalMPPPage() {
       [key]: !schedule[key]
     };
     setSchedule(newSchedule);
+  };
+
+  const moveOfficer = (index: number, direction: -1 | 1) => {
+    const targetIdx = index + direction;
+    if (targetIdx < 0 || targetIdx >= officers.length) return;
+    const next = [...officers];
+    [next[index], next[targetIdx]] = [next[targetIdx], next[index]];
+    setOfficers(next);
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.setItem(
+          OFFICER_ORDER_STORAGE_KEY,
+          JSON.stringify(next.map((o) => o.id))
+        );
+      } catch {
+        // Ignore storage quota errors
+      }
+    }
   };
 
   const [startOfficerId, setStartOfficerId] = useState<number | ''>('');
@@ -606,7 +663,35 @@ export default function JadwalMPPPage() {
               {officers.map((officer, index) => (
                 <tr key={officer.id}>
                   <td className="border border-black text-center py-1.5 text-xs font-semibold tabular-nums">{index + 1}</td>
-                  <td className="border border-black px-2.5 py-1.5 text-xs font-medium whitespace-nowrap sticky left-0 z-10 bg-white print:static">{officer.nama}</td>
+                  <td className="border border-black px-2.5 py-1.5 text-xs font-medium whitespace-nowrap sticky left-0 z-10 bg-white print:static">
+                    <div className="flex items-center justify-between gap-2">
+                      <span>{officer.nama}</span>
+                      {officers.length > 1 && (
+                        <span className="inline-flex items-center gap-0.5 print:hidden">
+                          <button
+                            type="button"
+                            onClick={() => moveOfficer(index, -1)}
+                            disabled={index === 0}
+                            aria-label={`Naikkan urutan ${officer.nama}`}
+                            title="Pindah ke atas"
+                            className="p-0.5 rounded hover:bg-slate-200 text-slate-600 disabled:opacity-25 transition-colors"
+                          >
+                            <ChevronUp size={13} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => moveOfficer(index, 1)}
+                            disabled={index === officers.length - 1}
+                            aria-label={`Turunkan urutan ${officer.nama}`}
+                            title="Pindah ke bawah"
+                            className="p-0.5 rounded hover:bg-slate-200 text-slate-600 disabled:opacity-25 transition-colors"
+                          >
+                            <ChevronDown size={13} />
+                          </button>
+                        </span>
+                      )}
+                    </div>
+                  </td>
                   {Array.from({length: 31}).map((_, i) => {
                     const day = i + 1;
                     const key = `${officer.id}_${selectedYear}_${selectedMonth}_${day}`;
