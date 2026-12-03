@@ -61,16 +61,18 @@ export default function ArsipPage({ params }: { params: Promise<{ id: string }> 
     setSubmitting(true);
     
     const formData = new FormData(e.currentTarget);
-    const getOldUrl = (key: string) => {
-      try {
-        if (!doc.arsip_fisik) return '';
+    let oldFisik: Record<string, any> = {};
+    try {
+      if (doc.arsip_fisik) {
         let parsed = JSON.parse(doc.arsip_fisik);
         if (typeof parsed === 'string') parsed = JSON.parse(parsed);
-        return parsed[key] || '';
-      } catch(e) { return ''; }
-    };
+        if (parsed && typeof parsed === 'object') oldFisik = parsed;
+      }
+    } catch {}
+    const getOldUrl = (key: string) => oldFisik[key] || '';
 
     const fisik: any = {
+      ...oldFisik,
       dokumenCetak: formData.get('dokumenCetak') === '1',
       noDokumenCetak: formData.get('noDokumenCetak') || '',
       urlDokumenCetak: getOldUrl('urlDokumenCetak'),

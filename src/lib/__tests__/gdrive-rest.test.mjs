@@ -4,6 +4,7 @@ import {
   driveGetFileBuffer,
   driveGetOrCreateFolder,
   driveUploadBuffer,
+  extractDriveFileId,
   getDriveAccessToken,
 } from '../gdrive-rest.ts';
 
@@ -136,4 +137,53 @@ test('driveGetFileBuffer downloads HTTP URLs directly and Drive file IDs with Be
   const driveBuf = await driveGetFileBuffer(CREDS, 'drive-id-1', mockFetch);
   assert.equal(driveBuf.toString('utf8'), 'XY');
   assert.equal(authHeaders[0], 'Bearer tok-dl');
+});
+
+test('extractDriveFileId and driveUploadBuffer replaceFileId overwrite directly without creating duplicates', async () => {
+  assert.equal(
+    extractDriveFileId('https://drive.google.com/file/d/1AbCdEfGhIjK/view?usp=sharing'),
+    '1AbCdEfGhIjK'
+  );
+  assert.equal(
+    extractDriveFileId('https://drive.google.com/open?id=9ZyXwVuTsRqP'),
+    '9ZyXwVuTsRqP'
+  );
+  assert.equal(extractDriveFileId('https://example.supabase.co/storage/v1/object/public/x.pdf'), null);
+
+  const calls = [];
+  const mockFetch = async (url, init = {}) => {
+    const u = String(url);
+    calls.push({ url: u, method: init.method || 'GET' });
+    if (u.startsWith('https://oauth2.googleapis.com/token')) {
+      return new Response(JSON.stringify({ access_token: 'tok-rep' }), { status: 200 });
+    }
+    if (u.includes('/upload/drive/v3/files/1AbCdEfGhIjK')) {
+      return new Response(
+        JSON.stringify({
+          id: '1AbCdEfGhIjK',
+          webViewLink: 'https://drive.google.com/file/d/1AbCdEfGhIjK/view',
+        }),
+        { status: 200 }
+      );
+    }
+    if (u.endsWith('/permissions')) {
+      return new Response(JSON.stringify({ id: 'anyoneWithLink' }), { status: 200 });
+    }
+    throw new Error(`Unexpected URL: ${u}`);
+  };
+
+  const link = await driveUploadBuffer(
+    CREDS,
+    {
+      fileBuffer: Buffer.from('revisi-2'),
+      fileName: 'Berkas_Hasil_Revisi.pdf',
+      folderId: 'fld-1',
+      mimeType: 'application/pdf',
+      replaceFileId: '1AbCdEfGhIjK',
+    },
+    mockFetch
+  );
+  assert.equal(link, 'https://drive.google.com/file/d/1AbCdEfGhIjK/view');
+  assert.equal(calls.some((c) => c.url.includes('drive/v3/files?q=')), false);
+  assert.equal(calls.find((c) => c.url.includes('/upload/drive/v3/files/1AbCdEfGhIjK'))?.method, 'PATCH');
 });

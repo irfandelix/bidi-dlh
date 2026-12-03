@@ -25,6 +25,7 @@ export default function PenerimaanPerbaikanPage({ params }: { params: Promise<{ 
   // State for Arsip Upload
   const [fileTandaTerimaRevisi, setFileTandaTerimaRevisi] = useState<File | null>(null);
   const [fileSuratPerbaikan, setFileSuratPerbaikan] = useState<File | null>(null);
+  const [fileBerkasRevisi, setFileBerkasRevisi] = useState<File | null>(null);
   const [isUploadingArsip, setIsUploadingArsip] = useState(false);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [nomorSuratPerbaikan, setNomorSuratPerbaikan] = useState('');
@@ -65,6 +66,7 @@ export default function PenerimaanPerbaikanPage({ params }: { params: Promise<{ 
     // Clear selected files when revision changes
     setFileTandaTerimaRevisi(null);
     setFileSuratPerbaikan(null);
+    setFileBerkasRevisi(null);
   }, [revisiKe, doc]);
 
   const currentNomorPhp = revisiKe === '1' ? doc?.nomor_php : doc?.[`nomor_php${parseInt(revisiKe, 10) - 1}`];
@@ -160,7 +162,7 @@ export default function PenerimaanPerbaikanPage({ params }: { params: Promise<{ 
     
     const isFieldsChanged = nomorSuratPerbaikan !== (arsipFisik[`nomorSuratPerbaikan_${revisiKe}`] || '') || tanggalSuratPerbaikan !== (arsipFisik[`tanggalSuratPerbaikan_${revisiKe}`] || '');
     
-    if (!fileTandaTerimaRevisi && !fileSuratPerbaikan && !isFieldsChanged) {
+    if (!fileTandaTerimaRevisi && !fileSuratPerbaikan && !fileBerkasRevisi && !isFieldsChanged) {
       appAlert('Pilih setidaknya satu file untuk di-upload atau ubah data surat.');
       return;
     }
@@ -169,10 +171,15 @@ export default function PenerimaanPerbaikanPage({ params }: { params: Promise<{ 
     setMessage('Menyimpan data dan mengunggah dokumen...');
 
     try {
-      const uploadFile = async (file: File) => {
+      const getExt = (file: File) =>
+        (file.name.split('.').pop() || 'pdf').replace(/[^a-zA-Z0-9]/g, '') || 'pdf';
+
+      const uploadFile = async (file: File, fixedFileName?: string, replaceUrl?: string) => {
         const fd = new FormData();
         fd.append('file', file);
         fd.append('folderName', doc.nama_kegiatan || doc.nama_pemrakarsa || 'Arsip Tanpa Nama');
+        if (fixedFileName) fd.append('fixedFileName', fixedFileName);
+        if (replaceUrl) fd.append('replaceUrl', replaceUrl);
         const uploadRes = await fetch('/api/perizinan/upload', { method: 'POST', body: fd });
         const uploadData = await uploadRes.json();
         if (!uploadRes.ok) throw new Error(uploadData.error || 'Upload gagal');
@@ -181,16 +188,46 @@ export default function PenerimaanPerbaikanPage({ params }: { params: Promise<{ 
 
       let urlTandaTerima = arsipFisik[`urlTandaTerimaRevisi_${revisiKe}`];
       let urlSuratPerbaikan = arsipFisik[`urlSuratPerbaikan_${revisiKe}`];
+      let urlBerkasRevisi = arsipFisik.urlBerkasRevisi;
+      let namaBerkasRevisi = arsipFisik.namaBerkasRevisi;
+      let revisiKeBerkasRevisi = arsipFisik.revisiKeBerkasRevisi;
+      let updatedAtBerkasRevisi = arsipFisik.updatedAtBerkasRevisi;
 
-      if (fileTandaTerimaRevisi) urlTandaTerima = await uploadFile(fileTandaTerimaRevisi);
-      if (fileSuratPerbaikan) urlSuratPerbaikan = await uploadFile(fileSuratPerbaikan);
+      if (fileTandaTerimaRevisi) {
+        urlTandaTerima = await uploadFile(
+          fileTandaTerimaRevisi,
+          `Tanda_Terima_Revisi_${revisiKe}.${getExt(fileTandaTerimaRevisi)}`,
+          typeof urlTandaTerima === 'string' ? urlTandaTerima : undefined
+        );
+      }
+      if (fileSuratPerbaikan) {
+        urlSuratPerbaikan = await uploadFile(
+          fileSuratPerbaikan,
+          `Surat_Permohonan_Perbaikan_${revisiKe}.${getExt(fileSuratPerbaikan)}`,
+          typeof urlSuratPerbaikan === 'string' ? urlSuratPerbaikan : undefined
+        );
+      }
+      if (fileBerkasRevisi) {
+        urlBerkasRevisi = await uploadFile(
+          fileBerkasRevisi,
+          `Berkas_Hasil_Revisi.${getExt(fileBerkasRevisi)}`,
+          typeof urlBerkasRevisi === 'string' ? urlBerkasRevisi : undefined
+        );
+        namaBerkasRevisi = fileBerkasRevisi.name;
+        revisiKeBerkasRevisi = revisiKe;
+        updatedAtBerkasRevisi = new Date().toISOString();
+      }
 
       const updatedArsipFisik = { 
         ...arsipFisik, 
         [`urlTandaTerimaRevisi_${revisiKe}`]: urlTandaTerima,
         [`urlSuratPerbaikan_${revisiKe}`]: urlSuratPerbaikan,
         [`nomorSuratPerbaikan_${revisiKe}`]: nomorSuratPerbaikan,
-        [`tanggalSuratPerbaikan_${revisiKe}`]: tanggalSuratPerbaikan
+        [`tanggalSuratPerbaikan_${revisiKe}`]: tanggalSuratPerbaikan,
+        urlBerkasRevisi,
+        namaBerkasRevisi,
+        revisiKeBerkasRevisi,
+        updatedAtBerkasRevisi,
       };
 
       const res = await fetch(`/api/perizinan/${unwrappedParams.id}`, {
@@ -204,6 +241,7 @@ export default function PenerimaanPerbaikanPage({ params }: { params: Promise<{ 
         await appAlert('Dokumen dan data berhasil disimpan di Arsip Perizinan!');
         setFileTandaTerimaRevisi(null);
         setFileSuratPerbaikan(null);
+        setFileBerkasRevisi(null);
         const newDoc = await (await fetch(`/api/perizinan/${unwrappedParams.id}`)).json();
         setDoc(newDoc.data);
       } else {
@@ -409,9 +447,11 @@ export default function PenerimaanPerbaikanPage({ params }: { params: Promise<{ 
             const arsip = parseJsonObject(doc?.arsip_fisik);
             const urlSurat = arsip?.[`urlSuratPerbaikan_${revisiKe}`];
             const urlTanda = arsip?.[`urlTandaTerimaRevisi_${revisiKe}`];
+            const urlBerkasRevisi = typeof arsip?.urlBerkasRevisi === 'string' ? arsip.urlBerkasRevisi : '';
+            const revLabel = arsip?.revisiKeBerkasRevisi ? `Revisi ke-${arsip.revisiKeBerkasRevisi}` : 'Aktif';
             return (
               <div className="mb-4 p-4 rounded-xl bg-white border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex flex-wrap gap-2 text-xs font-bold">
+                <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
                   {urlSurat ? (
                     <a href={urlSurat} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-800 px-2.5 py-1 rounded-lg border border-emerald-200 hover:bg-emerald-100">
                       <ExternalLink size={12} /> Surat Perbaikan Tersimpan
@@ -427,13 +467,27 @@ export default function PenerimaanPerbaikanPage({ params }: { params: Promise<{ 
                   ) : (
                     <span className="text-emerald-800/70">Tanda Terima belum diunggah</span>
                   )}
+                  <span className="text-emerald-300">•</span>
+                  {urlBerkasRevisi ? (
+                    <a
+                      href={urlBerkasRevisi}
+                      target="_blank"
+                      rel="noreferrer"
+                      title={typeof arsip?.namaBerkasRevisi === 'string' ? arsip.namaBerkasRevisi : 'Berkas Hasil Revisi'}
+                      className="inline-flex items-center gap-1 bg-sky-50 text-sky-900 px-2.5 py-1 rounded-lg border border-sky-200 hover:bg-sky-100"
+                    >
+                      <ExternalLink size={12} /> Berkas Hasil Revisi ({revLabel})
+                    </a>
+                  ) : (
+                    <span className="text-emerald-800/70">Berkas Hasil Revisi (WA) belum diunggah</span>
+                  )}
                 </div>
                 <button
                   type="button"
-                  onClick={() => { setFileSuratPerbaikan(null); setFileTandaTerimaRevisi(null); setIsUploadModalOpen(true); }}
+                  onClick={() => { setFileSuratPerbaikan(null); setFileTandaTerimaRevisi(null); setFileBerkasRevisi(null); setIsUploadModalOpen(true); }}
                   className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs uppercase flex items-center gap-1.5 shadow-sm shrink-0 self-start sm:self-center"
                 >
-                  <Upload size={14} /> Upload Berkas PDF
+                  <Upload size={14} /> Upload Berkas
                 </button>
               </div>
             );
@@ -464,6 +518,20 @@ export default function PenerimaanPerbaikanPage({ params }: { params: Promise<{ 
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">Tanda Terima Perbaikan (Revisi) Ter-Tanda Tangan (PDF)</label>
             <input type="file" accept=".pdf" onChange={(e) => setFileTandaTerimaRevisi(e.target.files?.[0] || null)} className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-emerald-300 file:bg-emerald-50 file:text-emerald-900 file:font-bold hover:file:bg-emerald-100 cursor-pointer" />
+          </div>
+          <div className="pt-2 border-t border-slate-200">
+            <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+              Berkas Hasil Revisi Dokumen (Kiriman WA Pemrakarsa)
+            </label>
+            <input
+              type="file"
+              accept=".pdf,.doc,.docx,.zip,.rar"
+              onChange={(e) => setFileBerkasRevisi(e.target.files?.[0] || null)}
+              className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-sky-300 file:bg-sky-50 file:text-sky-900 file:font-bold hover:file:bg-sky-100 cursor-pointer"
+            />
+            <p className="text-[11px] font-medium text-slate-500 mt-1.5 leading-snug">
+              Unggahan baru pada perbaikan berikutnya otomatis menimpa berkas hasil revisi sebelumnya di Google Drive agar penyimpanan tetap hemat.
+            </p>
           </div>
         </PerizinanUploadModal>
 

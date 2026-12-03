@@ -7,6 +7,17 @@ export interface DriveOAuthCreds {
 
 const cleanEnv = (v?: string) => v?.replace(/['"]/g, '').trim() || '';
 
+export function extractDriveFileId(urlOrId?: string | null): string | null {
+  const raw = cleanEnv(urlOrId || '');
+  if (!raw) return null;
+  const pathMatch = raw.match(/\/(?:file\/d|d)\/([a-zA-Z0-9_-]+)/);
+  if (pathMatch?.[1]) return pathMatch[1];
+  const queryMatch = raw.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (queryMatch?.[1]) return queryMatch[1];
+  if (/^[a-zA-Z0-9_-]{15,}$/.test(raw) && !raw.includes('://')) return raw;
+  return null;
+}
+
 export async function getDriveAccessToken(
   creds: DriveOAuthCreds,
   fetchFn: typeof fetch = fetch
@@ -130,53 +141,73 @@ export async function driveUploadBuffer(
     fileName: string;
     folderId: string;
     mimeType: string;
+    replaceFileId?: string;
   },
   fetchFn: typeof fetch = fetch
 ): Promise<string> {
   const accessToken = await getDriveAccessToken(creds, fetchFn);
-  const safeFileName = params.fileName.replace(/'/g, "\\'");
-  const searchParams = new URLSearchParams({
-    q: `name='${safeFileName}' and '${params.folderId}' in parents and trashed=false`,
-    fields: 'files(id)',
-    spaces: 'drive',
-  });
 
-  const existing = await fetchDriveJson<{ files?: Array<{ id?: string }> }>(
-    `https://www.googleapis.com/drive/v3/files?${searchParams.toString()}`,
-    accessToken,
-    {},
-    fetchFn
-  );
+  let targetFileId = cleanEnv(params.replaceFileId) || undefined;
+  if (!targetFileId) {
+    const safeFileName = params.fileName.replace(/'/g, "\\'");
+    const searchParams = new URLSearchParams({
+      q: `name='${safeFileName}' and '${params.folderId}' in parents and trashed=false`,
+      fields: 'files(id)',
+      spaces: 'drive',
+    });
 
-  const existingId = existing.files?.[0]?.id;
-  const form = new FormData();
-  const metadata = existingId
-    ? { name: params.fileName }
-    : { name: params.fileName, parents: [params.folderId] };
+    const existing = await fetchDriveJson<{ files?: Array<{ id?: string }> }>(
+      `https://www.googleapis.com/drive/v3/files?${searchParams.toString()}`,
+      accessToken,
+      {},
+      fetchFn
+    );
+    targetFileId = existing.files?.[0]?.id;
+  }
 
-  form.append(
-    'metadata',
-    new Blob([JSON.stringify(metadata)], { type: 'application/json' })
-  );
-  form.append(
-    'file',
-    new Blob([new Uint8Array(params.fileBuffer)], { type: params.mimeType }),
-    params.fileName
-  );
+  const sendUpload = async (existingId?: string) => {
+    const form = new FormData();
+    const metadata = existingId
+      ? { name: params.fileName }
+      : { name: params.fileName, parents: [params.folderId] };
 
-  const uploadUrl = existingId
-    ? `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(existingId)}?uploadType=multipart&fields=id,webViewLink`
-    : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink';
+    form.append(
+      'metadata',
+      new Blob([JSON.stringify(metadata)], { type: 'application/json' })
+    );
+    form.append(
+      'file',
+      new Blob([new Uint8Array(params.fileBuffer)], { type: params.mimeType }),
+      params.fileName
+    );
 
-  const uploaded = await fetchDriveJson<{ id?: string; webViewLink?: string }>(
-    uploadUrl,
-    accessToken,
-    {
-      method: existingId ? 'PATCH' : 'POST',
-      body: form,
-    },
-    fetchFn
-  );
+    const uploadUrl = existingId
+      ? `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(existingId)}?uploadType=multipart&fields=id,webViewLink`
+      : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink';
+
+    return fetchDriveJson<{ id?: string; webViewLink?: string }>(
+      uploadUrl,
+      accessToken,
+      {
+        method: existingId ? 'PATCH' : 'POST',
+        body: form,
+      },
+      fetchFn
+    );
+  };
+
+  let uploaded: { id?: string; webViewLink?: string };
+  try {
+    uploaded = await sendUpload(targetFileId);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : '';
+    // If replaced file ID no longer exists in Drive, fall back to creating a fresh file
+    if (targetFileId && msg.includes('(404)')) {
+      uploaded = await sendUpload(undefined);
+    } else {
+      throw err;
+    }
+  }
 
   if (!uploaded.id) {
     throw new Error('Google Drive upload did not return a file ID.');

@@ -279,6 +279,33 @@ export default function PemeriksaanRevisiPage({ params }: { params: Promise<{ id
           copied={copiedNomor}
         />
 
+        {/* Berkas Hasil Revisi dari Pemrakarsa (WA) */}
+        {(() => {
+          const arsip = parseJsonObject(doc?.arsip_fisik);
+          const urlBerkasRevisi = typeof arsip?.urlBerkasRevisi === 'string' ? arsip.urlBerkasRevisi : '';
+          if (!urlBerkasRevisi) return null;
+          const revLabel = arsip?.revisiKeBerkasRevisi ? `Revisi ke-${arsip.revisiKeBerkasRevisi}` : 'Terbaru';
+          const namaFile = typeof arsip?.namaBerkasRevisi === 'string' ? arsip.namaBerkasRevisi : 'Berkas Hasil Revisi';
+          return (
+            <div className="mb-6 p-4 rounded-2xl border border-sky-200 bg-sky-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-black text-sky-900 uppercase tracking-wider">
+                  Berkas Hasil Revisi Pemrakarsa ({revLabel})
+                </p>
+                <p className="text-xs font-medium text-sky-800 mt-0.5 break-all">{namaFile}</p>
+              </div>
+              <a
+                href={urlBerkasRevisi}
+                target="_blank"
+                rel="noreferrer"
+                className="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl inline-flex items-center gap-1.5 uppercase shrink-0 w-fit"
+              >
+                <ExternalLink size={14} /> Buka Berkas Revisi
+              </a>
+            </div>
+          );
+        })()}
+
         {/* Riwayat Pemeriksaan Revisi */}
         {(() => {
           const revisiNames: Record<string, string> = { '1': 'Revisi 1', '2': 'Revisi 2', '3': 'Revisi 3', '4': 'Revisi 4', '5': 'Revisi 5' };

@@ -1,5 +1,5 @@
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
-import { driveGetOrCreateFolder, driveUploadBuffer, type DriveOAuthCreds } from './gdrive-rest';
+import { driveGetOrCreateFolder, driveUploadBuffer, extractDriveFileId, type DriveOAuthCreds } from './gdrive-rest';
 
 const getCreds = (): DriveOAuthCreds => ({
   clientId: process.env.GOOGLE_DRIVE_CLIENT_ID,
@@ -15,7 +15,8 @@ async function uploadToSupabaseFallback(
   fileBuffer: Buffer,
   fileName: string,
   mimeType: string,
-  folderName?: string
+  folderName?: string,
+  deterministicPath: boolean = false
 ): Promise<string> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/['"]/g, '');
   const key = (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)?.replace(/['"]/g, '');
@@ -27,7 +28,9 @@ async function uploadToSupabaseFallback(
   const supabase = createSupabaseClient(url, key);
   const cleanFolder = (folderName || 'arsip_perizinan').replace(/[/\\?%*:|"<>]/g, '_').trim();
   const cleanName = fileName.replace(/[/\\?%*:|"<>]/g, '_').trim();
-  const storagePath = `${cleanFolder}/${Date.now()}_${cleanName}`;
+  const storagePath = deterministicPath
+    ? `${cleanFolder}/${cleanName}`
+    : `${cleanFolder}/${Date.now()}_${cleanName}`;
   const bucket = 'arsip_dokumen';
 
   const { error } = await supabase.storage.from(bucket).upload(storagePath, fileBuffer, {
@@ -78,19 +81,28 @@ export async function uploadFileToDrive(
   fileBuffer: Buffer,
   fileName: string,
   folderName: string,
-  mimeType: string = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+  mimeType: string = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  options?: { replaceUrlOrId?: string; deterministicPath?: boolean }
 ): Promise<string> {
   try {
     const folderId = await getOrCreateFolder(folderName);
+    const replaceFileId = extractDriveFileId(options?.replaceUrlOrId) || undefined;
     return await driveUploadBuffer(getCreds(), {
       fileBuffer,
       fileName,
       folderId,
       mimeType,
+      replaceFileId,
     });
   } catch (error: unknown) {
     const msg = error instanceof Error ? error.message : String(error);
     console.warn('Google Drive upload failed, falling back to Supabase Storage:', msg);
-    return await uploadToSupabaseFallback(fileBuffer, fileName, mimeType, folderName);
+    return await uploadToSupabaseFallback(
+      fileBuffer,
+      fileName,
+      mimeType,
+      folderName,
+      Boolean(options?.deterministicPath)
+    );
   }
 }

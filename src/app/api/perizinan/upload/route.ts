@@ -15,8 +15,10 @@ export async function POST(request: Request) {
     const buffer = Buffer.from(arrayBuffer);
 
     // Upload file ke GDrive
-    const fileExt = file.name.split('.').pop();
-    const fileName = `${Math.random().toString(36).substring(2, 10)}_${file.name}`;
+    const fixedFileNameRaw = (formData.get('fixedFileName') as string | null)?.trim() || '';
+    const replaceUrl = (formData.get('replaceUrl') as string | null)?.trim() || '';
+    const sanitizedFixed = fixedFileNameRaw.replace(/[/\\?%*:|"<>]/g, '_').trim();
+    const fileName = sanitizedFixed || `${Math.random().toString(36).substring(2, 10)}_${file.name}`;
     
     // Asumsikan mimeType sesuai dengan file
     const mimeType = file.type || 'application/octet-stream';
@@ -24,7 +26,10 @@ export async function POST(request: Request) {
     // Ambil nama folder dari client, default ke 'Arsip Perizinan' jika tidak ada
     const folderName = formData.get('folderName') as string || 'Arsip Perizinan';
     
-    const driveFileId = await uploadFileToDrive(buffer, fileName, folderName, mimeType);
+    const driveFileId = await uploadFileToDrive(buffer, fileName, folderName, mimeType, {
+      replaceUrlOrId: replaceUrl || undefined,
+      deterministicPath: Boolean(sanitizedFixed),
+    });
     
     // Return link GDrive (view link)
     const publicUrl = driveFileId;
