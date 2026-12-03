@@ -11,6 +11,28 @@ async function isAuthorized(request: Request): Promise<boolean> {
   return Boolean(cookieStore.get('bidi_session')?.value);
 }
 
+function generateAduanToken(): string {
+  const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  let code = '';
+  for (let i = 0; i < 6; i++) {
+    code += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return `ADN-${code}`;
+}
+
+function isPengaduanSelesai(item: {
+  ba_url?: string | null;
+  status_tahapan?: string | null;
+}): boolean {
+  const st = (item.status_tahapan || '').trim().toLowerCase();
+  return (
+    Boolean(item.ba_url) ||
+    st === 'selesai' ||
+    st === 'ba selesai' ||
+    st === 'sudah diverifikasi lapangan'
+  );
+}
+
 export async function GET(request: Request) {
   try {
     if (!(await isAuthorized(request))) {
@@ -18,6 +40,8 @@ export async function GET(request: Request) {
     }
 
     const supabase: any = await createClient();
+    const { searchParams } = new URL(request.url);
+    const type = searchParams.get('type');
     
     const { data, error } = await supabase
       .from('pengaduans')
@@ -29,7 +53,13 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
 
-    return NextResponse.json({ data }, { status: 200 });
+    const rows = Array.isArray(data) ? data : [];
+    const result = type === 'agenda' ? rows.filter((item) => !isPengaduanSelesai(item)) : rows;
+
+    return NextResponse.json(
+      { data: result },
+      { status: 200, headers: { 'Cache-Control': 'no-store, max-age=0' } }
+    );
   } catch (error: any) {
     console.error('API error:', error);
     return NextResponse.json({ error: 'Terjadi kesalahan pada server' }, { status: 500 });
@@ -50,7 +80,7 @@ export async function POST(request: Request) {
       tanggal, 
       dokumentasi_url, 
       ba_url, 
-      token, 
+      token: rawToken, 
       status_tahapan,
       nama_pelapor,
       telp_pelapor,
@@ -63,6 +93,11 @@ export async function POST(request: Request) {
     if (!perihal) {
       return NextResponse.json({ error: 'Perihal/Judul pengaduan wajib diisi' }, { status: 400 });
     }
+
+    const token =
+      typeof rawToken === 'string' && rawToken.trim()
+        ? rawToken.trim().toUpperCase()
+        : generateAduanToken();
 
     // Integrasi Otomatis dengan Nota Dinas pada Bagian Arsip
     const tanggalNota = tanggal || new Date().toISOString().split('T')[0];
@@ -120,7 +155,7 @@ export async function POST(request: Request) {
       tanggal: tanggalNota,
       dokumentasi_url: dokumentasi_url || null,
       ba_url: ba_url || null,
-      token: token || null,
+      token,
       status_tahapan: status_tahapan || (nama_pelapor ? 'Form Terisi' : 'Menunggu Isian'),
       nama_pelapor: nama_pelapor || null,
       telp_pelapor: telp_pelapor || no_hp || null,

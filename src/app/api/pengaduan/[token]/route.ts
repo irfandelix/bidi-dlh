@@ -7,12 +7,13 @@ export async function GET(
 ) {
   try {
     const { token } = await params;
+    const cleanToken = decodeURIComponent(token || '').trim().toUpperCase();
     const supabase = await createClient();
     
     const { data, error } = await supabase
       .from('pengaduans')
       .select('*')
-      .eq('token', token)
+      .eq('token', cleanToken)
       .single();
 
     if (error || !data) {

@@ -13,6 +13,7 @@ export async function updateSession(request: NextRequest) {
   const isApiRoute = request.nextUrl.pathname.startsWith('/api')
   const isPublicRoute = request.nextUrl.pathname.startsWith('/pengawasan/link/') || 
                         request.nextUrl.pathname.startsWith('/pengaduan/hasil/') || 
+                        request.nextUrl.pathname.startsWith('/pengaduan/isi/') || 
                         request.nextUrl.pathname.startsWith('/pengaduan/token') ||
                         request.nextUrl.pathname.startsWith('/perizinan/arus') ||
                         request.nextUrl.pathname.startsWith('/checklist-perizinan') ||

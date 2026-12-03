@@ -1,67 +1,91 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, useCallback, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { createClient } from '@/lib/supabase/client';
-const supabase = createClient();
-import { ShieldCheck, ArrowRight, AlertTriangle } from 'lucide-react';
+import { ShieldCheck, ArrowRight, AlertTriangle, ClipboardPaste } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
+
+async function resolvePengaduanRoute(cleanToken: string): Promise<string> {
+  const res = await fetch(`/api/pengaduan/${encodeURIComponent(cleanToken)}`, {
+    cache: 'no-store',
+  });
+  const json = await res.json().catch(() => ({}));
+
+  if (!res.ok || !json?.data) {
+    throw new Error(json?.error || 'Token tidak ditemukan! Cek kembali link atau kode tokennya.');
+  }
+
+  const aduanData = json.data;
+  const isAlreadyProcessed =
+    aduanData.status_tahapan === 'Sudah Diverifikasi Lapangan' ||
+    aduanData.status_tahapan === 'Ditindaklanjuti' ||
+    aduanData.status_tahapan === 'Selesai' ||
+    aduanData.status_tahapan === 'BA Selesai' ||
+    !!aduanData.catatan_verlap ||
+    !!aduanData.hasil_verlap ||
+    !!aduanData.ba_url;
+
+  return isAlreadyProcessed
+    ? `/pengaduan/hasil/${aduanData.token || cleanToken}`
+    : `/pengaduan/isi/${aduanData.id}`;
+}
 
 function TokenForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const initialToken = (searchParams.get('token') || '').trim().toUpperCase();
   
-  const [token, setToken] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [token, setToken] = useState(initialToken);
+  const [loading, setLoading] = useState(Boolean(initialToken));
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    // Ambil token dari URL jika ada
-    const urlToken = searchParams.get('token');
-    if (urlToken) {
-      setToken(urlToken);
-    }
-  }, [searchParams]);
+  const verifyToken = useCallback(async (tokenToVerify: string) => {
+    const cleanToken = tokenToVerify.trim().toUpperCase();
+    if (!cleanToken) return;
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
     setLoading(true);
     setError('');
 
     try {
-      const cleanToken = token.trim().toUpperCase();
-      const { data, error: sbError } = await supabase
-        .from('pengaduans')
-        .select('id, token, status_tahapan, nama_pelapor, catatan_verlap, hasil_verlap, ba_url')
-        .eq('token', cleanToken)
-        .single();
-
-      if (sbError || !data) {
-        throw new Error('Token tidak ditemukan! Cek kembali link atau kode tokennya.');
-      }
-      
-      const aduanData = data as any;
-
-      // Smart routing:
-      // Jika aduan sudah diverifikasi lapangan, ditindaklanjuti, atau selesai, langsung arahkan ke halaman hasil / pelacakan publik
-      const isAlreadyProcessed = 
-        aduanData.status_tahapan === 'Sudah Diverifikasi Lapangan' || 
-        aduanData.status_tahapan === 'Ditindaklanjuti' || 
-        aduanData.status_tahapan === 'Selesai' ||
-        aduanData.status_tahapan === 'BA Selesai' ||
-        !!aduanData.catatan_verlap || 
-        !!aduanData.hasil_verlap || 
-        !!aduanData.ba_url;
-
-      if (isAlreadyProcessed) {
-        router.push(`/pengaduan/hasil/${aduanData.token || cleanToken}`);
-      } else {
-        // Jika form masih menunggu isian pelapor
-        router.push(`/pengaduan/isi/${aduanData.id}`);
-      }
-    } catch (err: any) {
-      setError(err.message || 'Terjadi kesalahan saat verifikasi token.');
+      const target = await resolvePengaduanRoute(cleanToken);
+      router.push(target);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Terjadi kesalahan saat verifikasi token.');
       setLoading(false);
+    }
+  }, [router]);
+
+  useEffect(() => {
+    if (!initialToken) return;
+    let active = true;
+    resolvePengaduanRoute(initialToken)
+      .then((target) => {
+        if (active) router.push(target);
+      })
+      .catch((err: unknown) => {
+        if (!active) return;
+        setError(err instanceof Error ? err.message : 'Terjadi kesalahan saat verifikasi token.');
+        setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [initialToken, router]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await verifyToken(token);
+  };
+
+  const handlePasteClipboard = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text) {
+        setToken(text.trim().toUpperCase());
+        setError('');
+      }
+    } catch {
+      // Clipboard access denied
     }
   };
 
@@ -83,8 +107,8 @@ function TokenForm() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <div>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="relative">
           <input 
             type="text" 
             required 
@@ -92,8 +116,17 @@ function TokenForm() {
             placeholder="CONTOH: ADN-A8B9C2" 
             value={token}
             onChange={(e) => setToken(e.target.value.toUpperCase())}
-            className="w-full text-center px-6 py-5 rounded-2xl border border-orange-200 bg-orange-50/70 font-mono font-bold tabular-nums text-xl md:text-2xl uppercase tracking-widest text-slate-900 focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200 focus:bg-white transition-all shadow-inner"
+            className="w-full text-center pl-6 pr-12 py-5 rounded-2xl border border-orange-200 bg-orange-50/70 font-mono font-bold tabular-nums text-xl md:text-2xl uppercase tracking-widest text-slate-900 focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200 focus:bg-white transition-all shadow-inner"
           />
+          <button
+            type="button"
+            onClick={handlePasteClipboard}
+            title="Tempel dari clipboard"
+            aria-label="Tempel token dari clipboard"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-xl text-slate-500 hover:text-orange-700 hover:bg-orange-100 transition-colors"
+          >
+            <ClipboardPaste size={18} />
+          </button>
         </div>
         
         <button 
@@ -114,7 +147,7 @@ function TokenForm() {
 
 export default function VerifikasiTokenPengaduan() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen p-6 bg-white">
+    <div className="flex flex-col items-center justify-center min-h-[calc(100dvh-7rem)] p-6">
       <Suspense fallback={<LottieLoader size={150} text="MEMUAT DATA..." />}>
         <TokenForm />
       </Suspense>

@@ -147,11 +147,11 @@ export default function BuatAgendaPengaduanPage() {
       `Halo Rekan Petugas DLH,\n` +
       `Berikut rincian tiket aduan masyarakat untuk verifikasi lapangan:\n\n` +
       `📌 *Perihal:* ${successData.perihal || '-'}\n` +
-      `🔑 *Token BIDIDLH.apk:* *${successData.token}*\n` +
+      `🔑 *Kode Referensi:* *${successData.token}*\n` +
       (successData.nomor_nota_dinas ? `📑 *No. Nota Dinas:* ${successData.nomor_nota_dinas}\n` : '') +
       `📅 *Tanggal:* ${successData.tanggal || '-'}\n\n` +
-      `Silakan buka aplikasi *BIDIDLH.apk* di perangkat Anda, lalu masukkan kode token di atas untuk input verifikasi & BAP lapangan.\n\n` +
-      `Akses Web Alternatif: ${link}`;
+      `Tiket ini sudah otomatis masuk di aplikasi *BIDIDLH.apk*. Buka aplikasi lalu pilih kasus ini di menu *Tugas Lapangan Aktif > Pengaduan* (tanpa input token).\n\n` +
+      `Tautan Form Pelapor / Web: ${link}`;
 
     const waUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
     window.open(waUrl, '_blank');
@@ -256,11 +256,11 @@ export default function BuatAgendaPengaduanPage() {
               </div>
             )}
 
-            {/* Kotak Token Besar - Khusus BIDIDLH.apk */}
+            {/* Kotak Token Besar */}
             <div className="text-center p-6 bg-emerald-50/70 border-2 border-emerald-200 rounded-2xl space-y-3">
               <div className="flex items-center justify-center gap-2 text-xs font-black uppercase tracking-widest text-emerald-700">
                 <Key size={16} />
-                <span>Kode Token Integrasi BIDIDLH.apk</span>
+                <span>Kode Referensi Tiket &amp; Sinkronisasi BIDIDLH.apk</span>
               </div>
               <div className="flex items-center justify-center gap-3">
                 <span className="text-3xl sm:text-4xl font-black font-mono tabular-nums text-emerald-950 tracking-wider bg-white px-6 py-3 rounded-2xl border-2 border-emerald-300 shadow-inner">
@@ -280,15 +280,15 @@ export default function BuatAgendaPengaduanPage() {
                 {copiedToken ? (
                   <span className="text-emerald-600 font-black">Kode token berhasil disalin ke papan klip!</span>
                 ) : (
-                  'Buka aplikasi BIDIDLH.apk di ponsel petugas lapangan, lalu input kode token di atas untuk mengisi data verlap dan BAP.'
+                  'Tiket sudah otomatis muncul di menu Tugas Lapangan Aktif aplikasi BIDIDLH.apk petugas tanpa perlu salin atau ketik kode token.'
                 )}
               </p>
             </div>
 
-            {/* Kotak Tautan Alternatif Web */}
+            {/* Kotak Tautan Form Pelapor (Mirip Link Mandiri Pengawasan) */}
             <div className="space-y-2">
               <label className="block text-xs font-black text-slate-600 uppercase tracking-wider">
-                Tautan Form Web (Alternatif Tanpa Aplikasi Mobile):
+                Tautan Form Pengisian Pelapor / Lacak Publik:
               </label>
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                 <div className="bg-slate-50 border-2 border-slate-200 p-3 rounded-xl break-all text-xs font-mono font-bold text-slate-700 flex-1">
@@ -307,7 +307,7 @@ export default function BuatAgendaPengaduanPage() {
                   ) : (
                     <>
                       <Copy size={16} />
-                      <span>Salin Link</span>
+                      <span>Copy Link Form</span>
                     </>
                   )}
                 </button>
@@ -389,10 +389,10 @@ export default function BuatAgendaPengaduanPage() {
                   </div>
                   <div>
                     <h4 className="font-black text-sm text-slate-900 uppercase">
-                      Integrasi BIDIDLH.apk
+                      Kirim ke BIDIDLH.apk
                     </h4>
                     <p className="text-xs font-medium text-slate-600 mt-0.5">
-                      Cukup perihal & tanggal, diisi oleh petugas lapangan via aplikasi
+                      Cukup perihal & tanggal, otomatis tampil di aplikasi petugas tanpa salin token
                     </p>
                   </div>
                 </div>
@@ -551,8 +551,8 @@ export default function BuatAgendaPengaduanPage() {
             <div className="pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
               <p className="text-xs font-medium text-slate-600">
                 {mode === 'token_only' 
-                  ? 'Tiket akan otomatis menerbitkan kode unik ADN-XXXXXX yang terintegrasi langsung dengan aplikasi mobile BIDIDLH.apk.' 
-                  : 'Data laporan akan langsung tersimpan dengan status Form Terisi.'}
+                  ? 'Tiket otomatis tampil di menu Tugas Lapangan Aktif aplikasi BIDIDLH.apk tanpa perlu input token, sekaligus menerbitkan kode referensi ADN-XXXXXX.' 
+                  : 'Data laporan langsung tersimpan dengan status Form Terisi dan otomatis tampil di aplikasi BIDIDLH.apk.'}
               </p>
 
               <button 
@@ -561,7 +561,7 @@ export default function BuatAgendaPengaduanPage() {
                 className="w-full sm:w-auto min-h-[44px] px-8 py-4 bg-orange-600 hover:bg-orange-700 text-white font-black rounded-2xl border border-orange-700 shadow-sm transition-all flex items-center justify-center gap-2 uppercase tracking-wider text-xs sm:text-sm disabled:opacity-60"
               >
                 {loading ? <LottieLoader size={24} /> : <Save size={18} />}
-                <span>{mode === 'token_only' ? 'Terbitkan Token BIDIDLH.apk' : 'Simpan & Terbitkan Tiket'}</span>
+                <span>{mode === 'token_only' ? 'Simpan & Kirim ke APK' : 'Simpan & Terbitkan Tiket'}</span>
               </button>
             </div>
 

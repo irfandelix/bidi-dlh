@@ -36,6 +36,7 @@ export default function PengaduanListPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'semua' | 'menunggu' | 'terisi' | 'selesai'>('semua');
   const [copiedToken, setCopiedToken] = useState<string | null>(null);
+  const [copiedPublicLink, setCopiedPublicLink] = useState<string | null>(null);
 
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
@@ -120,6 +121,31 @@ export default function PengaduanListPage() {
     setTimeout(() => setCopiedToken(null), 2500);
   };
 
+  // Copy Link Form Pelapor / Hasil Publik (serupa Copy Link Mandiri di Pengawasan)
+  const handleCopyPublicLink = (item: {
+    token?: string | null;
+    ba_url?: string | null;
+    status_tahapan?: string | null;
+    catatan_verlap?: string | null;
+    hasil_verlap?: string | null;
+  }) => {
+    if (!item?.token) return;
+    const isFinished =
+      !!item.ba_url ||
+      item.status_tahapan === 'Selesai' ||
+      item.status_tahapan === 'BA Selesai' ||
+      item.status_tahapan === 'Sudah Diverifikasi Lapangan' ||
+      !!item.catatan_verlap ||
+      !!item.hasil_verlap;
+    const path = isFinished
+      ? `/pengaduan/hasil/${item.token}`
+      : `/pengaduan/token?token=${encodeURIComponent(item.token)}`;
+    const url = `${window.location.origin}${path}`;
+    navigator.clipboard.writeText(url);
+    setCopiedPublicLink(item.token);
+    setTimeout(() => setCopiedPublicLink(null), 2500);
+  };
+
   // Export to Excel (.xlsx) Resmi ber-Kop DLH
   const handleExportExcel = () => {
     const params = new URLSearchParams();
@@ -197,7 +223,7 @@ export default function PengaduanListPage() {
               Daftar Pengaduan
             </h1>
             <p className="text-sm font-medium text-slate-600 mt-1">
-              Rekap data, tiket integrasi BIDIDLH.apk, dan dokumentasi aduan lingkungan hidup
+              Rekap data, sinkronisasi langsung BIDIDLH.apk, dan dokumentasi aduan lingkungan hidup
             </p>
           </div>
         </div>
@@ -256,7 +282,7 @@ export default function PengaduanListPage() {
             </div>
           </div>
           <p className="text-2xl sm:text-3xl font-black text-amber-600 mt-2 tabular-nums">{metrics.menunggu}</p>
-          <p className="text-xs font-medium text-slate-500 mt-1">Token terbit / BIDIDLH.apk</p>
+          <p className="text-xs font-medium text-slate-500 mt-1">Otomatis tampil di BIDIDLH.apk</p>
         </button>
 
         {/* Form Terisi */}
@@ -432,8 +458,10 @@ export default function PengaduanListPage() {
                 paginatedData.map((item, index) => {
                   const itemIndex = (currentPage - 1) * pageSize + index + 1;
                   const isSelesai = !!item.ba_url || item.status_tahapan === 'Selesai' || item.status_tahapan === 'BA Selesai';
+                  const hasVerlapDone = isSelesai || item.status_tahapan === 'Sudah Diverifikasi Lapangan' || !!item.catatan_verlap || !!item.hasil_verlap;
                   const isMenunggu = item.status_tahapan === 'Menunggu Isian' || (!item.nama_pelapor && !item.ba_url);
                   const isCopied = copiedToken === item.token;
+                  const isPublicCopied = copiedPublicLink === item.token;
 
                   return (
                     <tr key={item.id} className="hover:bg-slate-50/80 transition-colors">
@@ -445,18 +473,29 @@ export default function PengaduanListPage() {
                       {/* Token & Tanggal */}
                       <td className="p-4 border-r border-slate-100 space-y-1.5">
                         {item.token ? (
-                          <div className="flex items-center gap-1.5">
-                            <span className="font-mono font-bold text-xs bg-orange-50 text-orange-800 px-2 py-0.5 rounded-lg border border-orange-200 tabular-nums">
-                              {item.token}
-                            </span>
+                          <div className="flex flex-col items-start gap-1.5">
+                            <div className="inline-flex items-center gap-1 px-2 py-0.5 bg-orange-50 border border-orange-200 rounded-lg">
+                              <span className="font-mono font-bold text-xs text-orange-800 tabular-nums">
+                                {item.token}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => handleCopyLink(item.token)}
+                                aria-label={`Salin token ${item.token}`}
+                                className="w-7 h-7 flex items-center justify-center text-slate-500 hover:text-orange-700 hover:bg-white rounded-md transition-colors"
+                                title="Salin kode token"
+                              >
+                                {isCopied ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
+                              </button>
+                            </div>
                             <button
                               type="button"
-                              onClick={() => handleCopyLink(item.token)}
-                              aria-label={`Salin token ${item.token}`}
-                              className="w-9 h-9 flex items-center justify-center text-slate-500 hover:text-orange-600 hover:bg-orange-50 rounded-lg transition-colors"
-                              title="Salin kode token"
+                              onClick={() => handleCopyPublicLink(item)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-lg text-[11px] font-black transition-colors whitespace-nowrap"
+                              title={hasVerlapDone ? 'Salin link hasil tindak lanjut publik' : 'Salin link form isian pelapor'}
                             >
-                              {isCopied ? <Check size={15} className="text-emerald-600" /> : <Copy size={15} />}
+                              {isPublicCopied ? <Check size={12} /> : <Copy size={12} />}
+                              <span>{isPublicCopied ? 'Tersalin!' : hasVerlapDone ? 'Copy Link Hasil' : 'Copy Link Form'}</span>
                             </button>
                           </div>
                         ) : (
