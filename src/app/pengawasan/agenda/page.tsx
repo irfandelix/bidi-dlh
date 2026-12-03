@@ -625,11 +625,10 @@ export default function DaftarAgenda() {
           onClick={() => setSelectedAgenda(null)}
         >
           <div
-            className="bg-white border-2 border-slate-200 rounded-[2rem] max-w-xl w-full p-6 md:p-8 shadow-2xl space-y-6 animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto custom-scrollbar"
+            className="bg-white border border-slate-200 rounded-2xl max-w-xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200"
             onClick={(e) => e.stopPropagation()}
           >
-            
-            <div className="flex items-start justify-between border-b border-slate-100 pb-4">
+            <div className="px-6 py-4 flex items-start justify-between border-b border-slate-200 bg-slate-50 shrink-0">
               <div>
                 <span className="text-xs font-black px-2.5 py-0.5 rounded-md bg-teal-50 text-teal-800 border border-teal-200 uppercase">
                   {selectedAgenda.kategori || 'Pengawasan Lingkungan'}
@@ -637,8 +636,8 @@ export default function DaftarAgenda() {
                 <h3 className="text-xl font-black text-slate-900 tracking-tight mt-1">
                   {selectedAgenda.nama_kegiatan}
                 </h3>
-                <p className="text-xs font-bold text-slate-500">
-                  Pemrakarsa: {selectedAgenda.nama_pemrakarsa || '—'}
+                <p className="text-xs font-bold text-slate-600">
+                  Pemrakarsa: {selectedAgenda.nama_pemrakarsa || '-'}
                 </p>
               </div>
 
@@ -646,14 +645,14 @@ export default function DaftarAgenda() {
                 type="button"
                 aria-label="Tutup modal detail agenda"
                 onClick={() => setSelectedAgenda(null)}
-                className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors shrink-0"
+                className="w-10 h-10 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 flex items-center justify-center transition-colors shrink-0"
               >
                 <X size={16} />
               </button>
             </div>
 
             {/* Info Grid */}
-            <div className="space-y-4 text-xs">
+            <div className="p-5 sm:p-6 space-y-4 text-xs flex-1 min-h-0 overflow-y-auto custom-scrollbar">
               
               {/* Hero Hitung Pelanggaran (Passcode) */}
               <div className="bg-amber-50 p-4 sm:p-5 rounded-2xl border border-amber-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -824,7 +823,7 @@ export default function DaftarAgenda() {
             </div>
 
             {/* Modal Actions */}
-            <div className="flex flex-wrap items-center justify-end gap-2 pt-4 border-t border-slate-100">
+            <div className="px-6 py-4 flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 bg-slate-50 shrink-0">
               <Link
                 href={`/pengawasan/token?token=${selectedAgenda.token}`}
                 target="_blank"

@@ -712,10 +712,10 @@ export default function PengawasanHubPage() {
           onClick={() => setSelectedDetail(null)}
         >
           <div
-            className="bg-white border border-slate-200 rounded-2xl shadow-2xl w-full max-w-xl overflow-hidden"
+            className="bg-white border border-slate-200 rounded-2xl shadow-2xl w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+            <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50 shrink-0">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center border border-sky-200 font-bold">
                   <ShieldCheck size={20} />
@@ -739,7 +739,7 @@ export default function PengawasanHubPage() {
               </button>
             </div>
 
-            <div className="p-5 space-y-3.5 max-h-[75vh] overflow-y-auto text-xs">
+            <div className="p-5 space-y-3.5 flex-1 min-h-0 overflow-y-auto custom-scrollbar text-xs">
               <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1">
                 <span className="text-xs font-bold text-slate-500">
                   Nama Usaha / Kegiatan

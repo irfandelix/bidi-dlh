@@ -191,7 +191,7 @@ export default function DendaCalculatorModal({
           </button>
         </div>
 
-        <div className="p-6 overflow-y-auto space-y-5">
+        <div className="p-6 flex-1 min-h-0 overflow-y-auto custom-scrollbar space-y-5">
           {errorMsg && (
             <div role="alert" className="p-3.5 rounded-xl bg-red-50 border border-red-400 text-red-900 text-xs font-bold flex items-start gap-2">
               <AlertCircle size={16} className="shrink-0 mt-0.5" />
