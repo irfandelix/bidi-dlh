@@ -3,7 +3,7 @@ import crypto from 'crypto';
 import { createClient as createSupabaseAdmin } from '@supabase/supabase-js';
 import { isApiAuthorized, unauthorizedResponse } from '@/lib/api-auth';
 import { calculateDendaPermen62026 } from '@/lib/kepatuhan-sanksi';
-import { safeParseJson } from '@/lib/pra-pengawasan';
+import { getSectorType, parseRupiahAmount, safeParseJson } from '@/lib/pra-pengawasan';
 
 export const dynamic = 'force-dynamic';
 
@@ -92,10 +92,19 @@ export async function POST(request: Request) {
         ? savedCalc.override_compliant_keys
         : [];
 
-    const nilaiInvestasiTambahan =
-      body.nilai_investasi_tambahan !== undefined
+    const isIndustri = getSectorType((agendaRow as any).kategori) === 'industri';
+    const reportedInvestasi = parseRupiahAmount(
+      matriks?.pra_pengawasan?.identitas?.nilai_investasi ??
+        matriks?.identitas?.nilai_investasi
+    );
+
+    const nilaiInvestasiTambahan = !isIndustri
+      ? 0
+      : body.nilai_investasi_tambahan !== undefined
         ? Number(body.nilai_investasi_tambahan) || 0
-        : Number(savedCalc.nilai_investasi_tambahan || 0) || 0;
+        : Number(savedCalc.nilai_investasi_tambahan || 0) > 0
+          ? Number(savedCalc.nilai_investasi_tambahan)
+          : reportedInvestasi;
     const dendaBakuMutuTambahan =
       body.denda_baku_mutu_tambahan !== undefined
         ? Number(body.denda_baku_mutu_tambahan) || 0
@@ -108,6 +117,7 @@ export async function POST(request: Request) {
       overrideCompliantKeys,
       nilaiInvestasiTambahan,
       dendaBakuMutuTambahan,
+      isIndustri,
     });
 
     if (body.save_kalkulasi === true && bapRow?.id) {
@@ -153,6 +163,8 @@ export async function POST(request: Request) {
           }
         : null,
       has_bap_row: Boolean(bapRow),
+      is_industri: isIndustri,
+      nilai_investasi_dilaporkan: reportedInvestasi,
       override_non_compliant_keys: overrideNonCompliantKeys,
       override_compliant_keys: overrideCompliantKeys,
       nilai_investasi_tambahan: nilaiInvestasiTambahan,

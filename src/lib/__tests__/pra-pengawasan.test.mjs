@@ -7,6 +7,7 @@ import {
   getPraPublicUrl,
   mergePraIntoMatriks,
   mergeValidasiIntoMatriks,
+  parseRupiahAmount,
   sanitizePraForPublic,
   validatePraCompleteness,
   validatePraPengawasanSubmission,
@@ -222,4 +223,25 @@ test('validatePraCompleteness blocks incomplete fields/checklist and passes when
 
   const okRes = validatePraCompleteness(complete.data, 'fasyankes', template);
   assert.equal(okRes.ok, true);
+});
+
+test('nilai_investasi is included next to status_permodalan only for industri and parseRupiahAmount parses IDR strings', () => {
+  const industriFields = getIdentityFieldsForSector('industri');
+  const statusIdx = industriFields.findIndex((f) => f.key === 'status_permodalan');
+  assert.ok(statusIdx >= 0);
+  assert.equal(industriFields[statusIdx + 1]?.key, 'nilai_investasi');
+  assert.equal(industriFields[statusIdx + 1]?.currency, true);
+
+  for (const sector of ['fasyankes', 'perumahan', 'toko_modern', 'sppg', 'umum']) {
+    const fields = getIdentityFieldsForSector(sector);
+    assert.equal(
+      fields.some((f) => f.key === 'nilai_investasi'),
+      false,
+      `nilai_investasi must not appear for ${sector}`
+    );
+  }
+
+  assert.equal(parseRupiahAmount('Rp 500.000.000'), 500_000_000);
+  assert.equal(parseRupiahAmount('1.250.000.000,00'), 1_250_000_000);
+  assert.equal(parseRupiahAmount('-'), 0);
 });

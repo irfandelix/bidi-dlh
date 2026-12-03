@@ -264,19 +264,32 @@ export default function DendaCalculatorModal({
                 </div>
               </div>
 
-              {/* Optional Variabel Inputs (2,5% Investasi & Baku Mutu) */}
+              {/* Optional Variabel Inputs (2,5% Investasi Industri & Baku Mutu) */}
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Nilai Investasi Tambahan (Rp) — untuk 2,5%
+                    Nilai Investasi Kegiatan (Rp) - 2,5% (Pabrik/Industri)
                   </label>
-                  <input
-                    type="number"
-                    min={0}
-                    value={investasiStr}
-                    onChange={(e) => setInvestasiStr(e.target.value)}
-                    className="w-full min-h-10 px-3 py-2 text-xs font-bold text-slate-900 bg-white border border-slate-300 rounded-xl"
-                  />
+                  {data.is_industri ? (
+                    <>
+                      <input
+                        type="number"
+                        min={0}
+                        value={investasiStr}
+                        onChange={(e) => setInvestasiStr(e.target.value)}
+                        className="w-full min-h-10 px-3 py-2 text-xs font-bold text-slate-900 bg-white border border-slate-300 rounded-xl tabular-nums"
+                      />
+                      {Number(data.nilai_investasi_dilaporkan || 0) > 0 && (
+                        <span className="text-[11px] font-semibold text-teal-800 mt-1 block tabular-nums">
+                          Terisi otomatis dari Industri: {formatRupiah(Number(data.nilai_investasi_dilaporkan))}
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    <div className="w-full min-h-10 px-3 py-2 text-xs font-semibold text-slate-600 bg-slate-100 border border-slate-200 rounded-xl flex items-center">
+                      Khusus sektor Pabrik / Industri (nonaktif untuk {data.agenda?.kategori || 'sektor ini'})
+                    </div>
+                  )}
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">

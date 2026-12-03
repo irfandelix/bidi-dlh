@@ -85,3 +85,18 @@ test('calculateDendaPermen62026 respects supervisor overrideCompliantKeys and ov
   assert.deepEqual(keys, ['air_r2']);
   assert.equal(result.total_denda_tetap, 1_000_000);
 });
+
+test('calculateDendaPermen62026 applies 2.5% Nilai Investasi on dok_1 strictly for Industri sector', () => {
+  const baseInput = {
+    kepatuhanMandiri: [{ key: 'dok_1', status: 'Tidak Ada' }],
+    nilaiInvestasiTambahan: 200_000_000,
+  };
+
+  const industriRes = calculateDendaPermen62026({ ...baseInput, isIndustri: true });
+  assert.equal(industriRes.total_denda_investasi, 5_000_000);
+  assert.equal(industriRes.total_estimasi_denda, 5_000_000);
+
+  const nonIndustriRes = calculateDendaPermen62026({ ...baseInput, isIndustri: false });
+  assert.equal(nonIndustriRes.total_denda_investasi, 0);
+  assert.equal(nonIndustriRes.total_estimasi_denda, 0);
+});

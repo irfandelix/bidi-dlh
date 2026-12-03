@@ -30,6 +30,7 @@ interface FieldDef {
   label: string;
   placeholder: string;
   multiline?: boolean;
+  currency?: boolean;
 }
 
 interface ChecklistTemplateItem {
@@ -794,6 +795,34 @@ export default function PraPengawasanMandiriPage({
                       placeholder={field.placeholder}
                       className="w-full px-3.5 py-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-600 bg-white border border-slate-500 rounded-xl focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15 disabled:bg-slate-100"
                     />
+                  ) : field.currency ? (
+                    <div className="flex items-center bg-white border border-slate-500 rounded-xl focus-within:border-teal-700 focus-within:ring-2 focus-within:ring-teal-700/15 overflow-hidden">
+                      <span className="px-3 py-2 text-xs font-bold text-slate-700 bg-slate-100 border-r border-slate-300 select-none">
+                        Rp
+                      </span>
+                      <input
+                        id={`id-${field.key}`}
+                        type="text"
+                        inputMode="numeric"
+                        required
+                        disabled={currentLoc.is_final_bap}
+                        value={identitasValues[field.key] || ''}
+                        onChange={(e) => {
+                          const raw = e.target.value;
+                          if (raw.trim() === '-') {
+                            setIdentitasValues((prev) => ({ ...prev, [field.key]: '-' }));
+                            return;
+                          }
+                          const digits = raw.replace(/\D/g, '');
+                          const formatted = digits
+                            ? new Intl.NumberFormat('id-ID').format(Number(digits))
+                            : '';
+                          setIdentitasValues((prev) => ({ ...prev, [field.key]: formatted }));
+                        }}
+                        placeholder={field.placeholder}
+                        className="flex-1 min-w-0 min-h-[44px] px-3 py-2 text-sm font-medium text-slate-900 placeholder:text-slate-600 bg-white focus:outline-none disabled:bg-slate-100 tabular-nums"
+                      />
+                    </div>
                   ) : (
                     <input
                       id={`id-${field.key}`}

@@ -1055,6 +1055,7 @@ export function calculateDendaPermen62026(params: {
   overrideCompliantKeys?: string[];
   nilaiInvestasiTambahan?: number;
   dendaBakuMutuTambahan?: number;
+  isIndustri?: boolean;
 }): DendaCalculationSummary {
   const mandiriMap = new Map(
     (params.kepatuhanMandiri || []).map((it) => [it.key, it])
@@ -1111,7 +1112,7 @@ export function calculateDendaPermen62026(params: {
 
     let itemNominal = rule.nominal_denda;
     if (rule.jenis_denda === 'persen_investasi') {
-      const inv = Number(params.nilaiInvestasiTambahan || 0);
+      const inv = params.isIndustri !== false ? Number(params.nilaiInvestasiTambahan || 0) : 0;
       if (Number.isFinite(inv) && inv > 0 && rule.persen_investasi) {
         itemNominal = Math.round((inv * rule.persen_investasi) / 100);
         totalInvestasi += itemNominal;

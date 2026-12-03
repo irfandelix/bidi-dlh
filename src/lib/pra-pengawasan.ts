@@ -17,6 +17,19 @@ export interface PraFieldDef {
   label: string;
   placeholder: string;
   multiline?: boolean;
+  currency?: boolean;
+}
+
+export function parseRupiahAmount(raw: unknown): number {
+  if (typeof raw === 'number' && Number.isFinite(raw)) {
+    return Math.max(0, Math.round(raw));
+  }
+  if (typeof raw !== 'string') return 0;
+  const trimmed = raw.trim().replace(/,\d{1,2}$/, '');
+  const digits = trimmed.replace(/\D/g, '');
+  if (!digits) return 0;
+  const parsed = Number(digits);
+  return Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed) : 0;
 }
 
 export interface PraChecklistItemInput {
@@ -85,6 +98,16 @@ export function getIdentityFieldsForSector(sector: SectorType): PraFieldDef[] {
       label: 'Status Permodalan',
       placeholder: sector === 'industri' ? 'PMDN / PMA' : 'Swasta / Pemerintah / PMDN',
     },
+    ...(sector === 'industri'
+      ? [
+          {
+            key: 'nilai_investasi',
+            label: 'Nilai Investasi (Rp)',
+            placeholder: 'Contoh: 500.000.000',
+            currency: true,
+          },
+        ]
+      : []),
     { key: 'alamat', label: 'Alamat Lengkap Lokasi', placeholder: 'Alamat jalan, desa/kelurahan, kecamatan', multiline: true },
     { key: 'pj_nama', label: 'Nama Penanggung Jawab', placeholder: 'Nama lengkap penanggung jawab usaha' },
     { key: 'pj_jabatan', label: 'Jabatan Penanggung Jawab', placeholder: 'Direktur / Kepala / Manager' },
