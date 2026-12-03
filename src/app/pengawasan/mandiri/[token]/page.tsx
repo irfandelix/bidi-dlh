@@ -389,19 +389,19 @@ export default function PraPengawasanMandiriPage({
 
   if (loading) {
     return (
-      <main className="min-h-dvh flex flex-col items-center justify-center px-4 py-16 gap-3 text-slate-800">
+      <div className="min-h-[calc(100dvh-7rem)] w-full flex flex-col items-center justify-center px-4 py-6 gap-3 text-slate-800">
         <div role="status" className="bg-white border border-slate-300 rounded-2xl px-6 py-8 shadow-sm text-center space-y-3 max-w-sm w-full">
           <Loader2 size={28} className="animate-spin text-teal-700 mx-auto" aria-hidden="true" />
           <p className="text-sm font-bold text-slate-900">Memuat Formulir Pra-Pengawasan</p>
           <p className="text-xs text-slate-600">Menyiapkan data lokasi dan daftar periksa untuk token {cleanToken}...</p>
         </div>
-      </main>
+      </div>
     );
   }
 
   if (loadError || !currentLoc) {
     return (
-      <main className="min-h-dvh flex items-center justify-center px-4 py-12">
+      <div className="min-h-[calc(100dvh-7rem)] w-full flex items-center justify-center px-4 py-6">
         <div role="alert" className="max-w-md w-full bg-white border border-red-300 rounded-2xl p-6 text-center space-y-4 shadow-sm">
           <div className="w-12 h-12 rounded-xl bg-red-50 border border-red-200 text-red-700 flex items-center justify-center mx-auto">
             <AlertCircle size={24} aria-hidden="true" />
@@ -419,7 +419,7 @@ export default function PraPengawasanMandiriPage({
             <span>Coba Muat Ulang</span>
           </button>
         </div>
-      </main>
+      </div>
     );
   }
 
