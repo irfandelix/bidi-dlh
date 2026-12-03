@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
-import { getTemplate } from '@/app/pengawasan/ba/isi/[id]/templates';
 import { PUBLIC_KEPATUHAN_ITEMS } from '@/lib/kepatuhan-public';
 import {
   extractPraPengawasanMeta,
@@ -67,7 +66,6 @@ export async function GET(
     const locations = (data as AgendaLocationRow[]).map((row) => {
       const meta = extractPraPengawasanMeta(row);
       const sector = getSectorType(row.kategori);
-      const template = getTemplate(row.kategori || '');
       return {
         id: row.id,
         token: row.token,
@@ -81,7 +79,6 @@ export async function GET(
         pra_pengawasan: sanitizePraForPublic(meta.pra_pengawasan),
         identity_fields: getIdentityFieldsForSector(sector),
         operational_fields: getOperationalFieldsForSector(sector),
-        checklist_template: template,
         kepatuhan_catalog: PUBLIC_KEPATUHAN_ITEMS,
       };
     });
@@ -144,8 +141,7 @@ export async function POST(
 
     const typedAgenda = agendaRow as AgendaLocationRow;
     const sector = getSectorType(typedAgenda.kategori);
-    const template = getTemplate(typedAgenda.kategori || '');
-    const completenessCheck = validatePraCompleteness(validation.data, sector, template);
+    const completenessCheck = validatePraCompleteness(validation.data, sector);
     if (!completenessCheck.ok) {
       return NextResponse.json({ error: completenessCheck.error }, { status: 400 });
     }

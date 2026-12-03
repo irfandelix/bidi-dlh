@@ -505,8 +505,7 @@ export function validatePraPengawasanSubmission(
 
 export function validatePraCompleteness(
   data: PraPengawasanData,
-  sector: SectorType,
-  checklistTemplate: Array<{ bab: string; items: Array<{ key: string }> }>
+  sector: SectorType
 ): { ok: true } | { ok: false; error: string } {
   const missingIdentity = getIdentityFieldsForSector(sector).filter(
     (f) => !(data.identitas[f.key] || '').trim()
@@ -515,18 +514,6 @@ export function validatePraCompleteness(
   const missingOperational = getOperationalFieldsForSector(sector).filter(
     (f) => !(data.identitas[f.key] || '').trim()
   ).length;
-
-  const filledChecklistKeys = new Set<string>();
-  for (const bab of data.checklist) {
-    for (const item of bab.items) {
-      if (item.status_mandiri === 'Ada' || item.status_mandiri === 'Tidak Ada' || item.status_mandiri === 'N/A') {
-        filledChecklistKeys.add(item.key);
-      }
-    }
-  }
-  const missingChecklist = checklistTemplate
-    .flatMap((b) => b.items)
-    .filter((it) => !filledChecklistKeys.has(it.key)).length;
 
   const filledKepatuhanKeys = new Set<string>();
   for (const entry of data.kepatuhan_bukti || []) {
@@ -541,7 +528,6 @@ export function validatePraCompleteness(
   const parts: string[] = [];
   if (missingIdentity > 0) parts.push(`${missingIdentity} kolom Identitas & Lokasi`);
   if (missingOperational > 0) parts.push(`${missingOperational} kolom Operasional`);
-  if (missingChecklist > 0) parts.push(`${missingChecklist} butir Pemeriksaan Lapangan`);
   if (missingKepatuhan > 0) parts.push(`${missingKepatuhan} butir Checklist Kewajiban`);
 
   if (parts.length > 0) {

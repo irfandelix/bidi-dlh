@@ -155,18 +155,12 @@ test('validatePraPengawasanSubmission and sanitizePraForPublic strip internal di
   }
 });
 
-test('validatePraCompleteness blocks incomplete fields/checklist and passes when all filled', () => {
+test('validatePraCompleteness blocks incomplete fields/kepatuhan and passes when all filled', () => {
   const identityFields = getIdentityFieldsForSector('fasyankes');
   const operationalFields = getOperationalFieldsForSector('fasyankes');
   const fullIdentitas = Object.fromEntries(
     [...identityFields, ...operationalFields].map((f) => [f.key, '-'])
   );
-  const template = [
-    {
-      bab: '2. Pemeriksaan Pengelolaan Air Limbah',
-      items: [{ key: 'air_sumber', no: 'a', point: 'Sumber limbah' }],
-    },
-  ];
 
   const partial = validatePraPengawasanSubmission({
     pengawasan_id: 42,
@@ -181,10 +175,9 @@ test('validatePraCompleteness blocks incomplete fields/checklist and passes when
   assert.equal(partial.ok, true);
   if (!partial.ok) return;
 
-  const failRes = validatePraCompleteness(partial.data, 'fasyankes', template);
+  const failRes = validatePraCompleteness(partial.data, 'fasyankes');
   assert.equal(failRes.ok, false);
   if (!failRes.ok) {
-    assert.match(failRes.error, /Pemeriksaan Lapangan/);
     assert.match(failRes.error, /Checklist Kewajiban/);
   }
 
@@ -195,21 +188,7 @@ test('validatePraCompleteness blocks incomplete fields/checklist and passes when
     pengisi_telepon: '08123456789',
     identitas: fullIdentitas,
     dokumen_izin: [],
-    checklist: [
-      {
-        bab: '2. Pemeriksaan Pengelolaan Air Limbah',
-        items: [
-          {
-            key: 'air_sumber',
-            no: 'a',
-            point: 'Sumber limbah',
-            status_mandiri: 'Ada',
-            kondisi: '',
-            keterangan: 'Berfungsi',
-          },
-        ],
-      },
-    ],
+    checklist: [],
     kepatuhan_bukti: PUBLIC_KEPATUHAN_ITEMS.map((item) => ({
       key: item.key,
       status: 'N/A',
@@ -221,7 +200,7 @@ test('validatePraCompleteness blocks incomplete fields/checklist and passes when
   assert.equal(complete.ok, true);
   if (!complete.ok) return;
 
-  const okRes = validatePraCompleteness(complete.data, 'fasyankes', template);
+  const okRes = validatePraCompleteness(complete.data, 'fasyankes');
   assert.equal(okRes.ok, true);
 });
 

@@ -7,7 +7,6 @@ import {
   Building2,
   Check,
   CheckCircle2,
-  ClipboardCheck,
   ExternalLink,
   FileCheck2,
   Loader2,
@@ -31,31 +30,6 @@ interface FieldDef {
   placeholder: string;
   multiline?: boolean;
   currency?: boolean;
-}
-
-interface ChecklistTemplateItem {
-  no: string;
-  point: string;
-  key: string;
-}
-
-interface ChecklistTemplateBab {
-  bab: string;
-  items: ChecklistTemplateItem[];
-}
-
-interface ChecklistFormItem {
-  key: string;
-  no: string;
-  point: string;
-  status_mandiri: 'Ada' | 'Tidak Ada' | 'N/A' | '';
-  kondisi: string;
-  keterangan: string;
-}
-
-interface ChecklistFormBab {
-  bab: string;
-  items: ChecklistFormItem[];
 }
 
 interface KepatuhanCatalogItem {
@@ -83,7 +57,6 @@ interface PraPengawasanRecord {
   longitude?: number | null;
   identitas?: Record<string, string>;
   dokumen_izin?: string[];
-  checklist?: ChecklistFormBab[];
   kepatuhan_bukti?: KepatuhanValue[];
 }
 
@@ -100,7 +73,6 @@ interface LocationPayload {
   pra_pengawasan: PraPengawasanRecord | null;
   identity_fields: FieldDef[];
   operational_fields: FieldDef[];
-  checklist_template: ChecklistTemplateBab[];
   kepatuhan_catalog?: KepatuhanCatalogItem[];
 }
 
@@ -145,7 +117,6 @@ export default function PraPengawasanMandiriPage({
   const [customDokumen, setCustomDokumen] = useState('');
   const [customDokumenNomor, setCustomDokumenNomor] = useState('');
   const permitNomorRefs = useRef<Record<string, HTMLInputElement | null>>({});
-  const [checklistState, setChecklistState] = useState<ChecklistFormBab[]>([]);
   const [kepatuhanState, setKepatuhanState] = useState<Record<string, KepatuhanValue>>({});
   const [activeBidang, setActiveBidang] = useState<string>('dokumen');
   const [kepatuhanFilter, setKepatuhanFilter] = useState<'semua' | 'belum' | 'perlu_bukti'>('semua');
@@ -186,28 +157,6 @@ export default function PraPengawasanMandiriPage({
       });
       setDokumenList([]);
     }
-
-    const praChecklist = Array.isArray(pra?.checklist) ? pra.checklist : [];
-    const mappedChecklist: ChecklistFormBab[] = (loc.checklist_template || []).map((bab) => {
-      const savedBab = praChecklist.find((sb) => sb.bab === bab.bab);
-      return {
-        bab: bab.bab,
-        items: bab.items.map((item) => {
-          const savedItem = savedBab?.items?.find(
-            (si) => si.key === item.key || si.point === item.point
-          );
-          return {
-            key: item.key,
-            no: item.no,
-            point: item.point,
-            status_mandiri: savedItem?.status_mandiri || '',
-            kondisi: savedItem?.kondisi || '',
-            keterangan: savedItem?.keterangan || '',
-          };
-        }),
-      };
-    });
-    setChecklistState(mappedChecklist);
 
     const savedKepatuhan = Array.isArray(pra?.kepatuhan_bukti) ? pra.kepatuhan_bukti : [];
     const nextKepatuhan: Record<string, KepatuhanValue> = {};
@@ -257,23 +206,16 @@ export default function PraPengawasanMandiriPage({
   const currentLoc = locations.find((l) => l.id === selectedLocId) || null;
 
   const progressStats = useMemo(() => {
-    const totalChecklist = checklistState.reduce((acc, bab) => acc + bab.items.length, 0);
-    const filledChecklist = checklistState.reduce(
-      (acc, bab) => acc + bab.items.filter((it) => Boolean(it.status_mandiri)).length,
-      0
-    );
     const catalog = currentLoc?.kepatuhan_catalog || [];
     const totalKepatuhan = catalog.length;
     const filledKepatuhan = catalog.filter((it) => Boolean(kepatuhanState[it.key]?.status)).length;
     const uploadedFiles = catalog.filter((it) => Boolean(kepatuhanState[it.key]?.bukti_url)).length;
     return {
-      totalChecklist,
-      filledChecklist,
       totalKepatuhan,
       filledKepatuhan,
       uploadedFiles,
     };
-  }, [checklistState, currentLoc, kepatuhanState]);
+  }, [currentLoc, kepatuhanState]);
 
   const completeness = useMemo(() => {
     const telCleaned = pengisiTelepon.trim().replace(/[\s\-().]/g, '');
@@ -290,7 +232,6 @@ export default function PraPengawasanMandiriPage({
       (f) => !(identitasValues[f.key] || '').trim()
     ).length;
 
-    const missingChecklist = progressStats.totalChecklist - progressStats.filledChecklist;
     const missingKepatuhan = progressStats.totalKepatuhan - progressStats.filledKepatuhan;
 
     const firstIncompleteItem = (currentLoc?.kepatuhan_catalog || []).find(
@@ -301,14 +242,12 @@ export default function PraPengawasanMandiriPage({
       !missingPengisi &&
       missingIdentity === 0 &&
       missingOperational === 0 &&
-      missingChecklist === 0 &&
       missingKepatuhan === 0;
 
     return {
       missingPengisi,
       missingIdentity,
       missingOperational,
-      missingChecklist,
       missingKepatuhan,
       firstIncompleteBidang: firstIncompleteItem?.bidang || null,
       isAllFilled,
@@ -390,23 +329,6 @@ export default function PraPengawasanMandiriPage({
     setCustomDokumenNomor('');
   };
 
-  const updateChecklistItem = (
-    babIdx: number,
-    itemIdx: number,
-    patch: Partial<ChecklistFormItem>
-  ) => {
-    setChecklistState((prev) =>
-      prev.map((bab, bI) =>
-        bI !== babIdx
-          ? bab
-          : {
-              ...bab,
-              items: bab.items.map((it, iI) => (iI === itemIdx ? { ...it, ...patch } : it)),
-            }
-      )
-    );
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentLoc) return;
@@ -432,7 +354,7 @@ export default function PraPengawasanMandiriPage({
           longitude,
           identitas: identitasValues,
           dokumen_izin: dokumenList,
-          checklist: checklistState,
+          checklist: [],
           kepatuhan_bukti: Object.values(kepatuhanState).filter(
             (v) => v.status || v.bukti_url || v.catatan
           ),
@@ -506,9 +428,8 @@ export default function PraPengawasanMandiriPage({
     { href: '#bagian-lokasi', label: '2. Identitas & GPS' },
     { href: '#bagian-operasional', label: '3. Operasional' },
     { href: '#bagian-izin', label: '4. Izin' },
-    { href: '#bagian-pemeriksaan', label: '5. Pemeriksaan' },
     ...((currentLoc.kepatuhan_catalog || []).length > 0
-      ? [{ href: '#bagian-bukti', label: '6. Bukti Kewajiban' }]
+      ? [{ href: '#bagian-bukti', label: '5. Bukti Kewajiban' }]
       : []),
     { href: '#bagian-kirim', label: 'Kirim' },
   ];
@@ -623,16 +544,13 @@ export default function PraPengawasanMandiriPage({
 
           {/* Ringkasan Kemajuan Nyata & Lompat Bagian */}
           <div className="border-t border-slate-200 pt-3.5 space-y-3">
-            <div className="flex flex-wrap gap-3 text-xs font-bold text-slate-700 tabular-nums">
-              <span className="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200">
-                Pemeriksaan Lapangan: {progressStats.filledChecklist}/{progressStats.totalChecklist} terisi
-              </span>
-              {progressStats.totalKepatuhan > 0 && (
+            {progressStats.totalKepatuhan > 0 && (
+              <div className="flex flex-wrap gap-3 text-xs font-bold text-slate-700 tabular-nums">
                 <span className="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-900 border border-teal-200">
                   Kewajiban &amp; Bukti: {progressStats.filledKepatuhan}/{progressStats.totalKepatuhan} dijawab · {progressStats.uploadedFiles} file terunggah
                 </span>
-              )}
-            </div>
+              </div>
+            )}
 
             <nav aria-label="Navigasi bagian formulir" className="flex flex-wrap items-center gap-1.5">
               {sectionAnchors.map((sec) => (
@@ -1035,93 +953,7 @@ export default function PraPengawasanMandiriPage({
             )}
           </section>
 
-          {/* 5. CHECKLIST PENGELOLAAN LINGKUNGAN MANDIRI */}
-          <section id="bagian-pemeriksaan" className="space-y-4">
-            {checklistState.map((bab, babIdx) => {
-              const babFilled = bab.items.filter((it) => Boolean(it.status_mandiri)).length;
-              return (
-                <div
-                  key={bab.bab}
-                  className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm"
-                >
-                  <div className="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between gap-2 flex-wrap">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <ClipboardCheck size={17} className="shrink-0" aria-hidden="true" />
-                      <h2 className="text-sm font-bold tracking-tight break-words">
-                        {bab.bab.replace(/^\d+\.\s*/, '')}
-                      </h2>
-                    </div>
-                    <span className="text-xs font-semibold text-slate-200 tabular-nums shrink-0">
-                      {babFilled}/{bab.items.length} terisi
-                    </span>
-                  </div>
-
-                  <div className="divide-y divide-slate-200 px-5 py-2">
-                    {bab.items.map((item) => (
-                      <div key={item.key} className="py-4 space-y-3">
-                        <p className="text-sm font-bold text-slate-900 leading-snug">
-                          {item.no}. {item.point}
-                        </p>
-
-                        <div className="flex flex-wrap gap-2">
-                          {(['Ada', 'Tidak Ada', 'N/A'] as const).map((opt) => {
-                            const selected = item.status_mandiri === opt;
-                            const itemIdx = bab.items.findIndex((x) => x.key === item.key);
-                            return (
-                              <button
-                                key={opt}
-                                type="button"
-                                aria-pressed={selected}
-                                disabled={currentLoc.is_final_bap}
-                                onClick={() =>
-                                  updateChecklistItem(babIdx, itemIdx, { status_mandiri: opt })
-                                }
-                                className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition-colors ${
-                                  selected
-                                    ? opt === 'Ada'
-                                      ? 'bg-emerald-50 border-emerald-700 text-emerald-950'
-                                      : opt === 'Tidak Ada'
-                                        ? 'bg-red-50 border-red-700 text-red-950'
-                                        : 'bg-amber-50 border-amber-700 text-amber-950'
-                                    : 'bg-white border-slate-400 text-slate-800 hover:bg-slate-50'
-                                }`}
-                              >
-                                {selected && getOptionIcon(opt)}
-                                <span>{opt}</span>
-                              </button>
-                            );
-                          })}
-                        </div>
-
-                        <div>
-                          <label
-                            htmlFor={`ket-${item.key}`}
-                            className="block text-xs font-bold text-slate-700 mb-1"
-                          >
-                            Keterangan
-                          </label>
-                          <textarea
-                            id={`ket-${item.key}`}
-                            rows={2}
-                            disabled={currentLoc.is_final_bap}
-                            value={item.keterangan}
-                            onChange={(e) => {
-                              const itemIdx = bab.items.findIndex((x) => x.key === item.key);
-                              updateChecklistItem(babIdx, itemIdx, { keterangan: e.target.value });
-                            }}
-                            placeholder="Tambahkan keterangan pendukung (opsional)..."
-                            className="w-full px-3 py-2 text-xs font-medium text-slate-900 placeholder:text-slate-600 bg-white border border-slate-500 rounded-xl focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15 disabled:bg-slate-100"
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </section>
-
-          {/* 6. KELENGKAPAN DOKUMEN & KEWAJIBAN LINGKUNGAN + UNGGAH BUKTI */}
+          {/* 5. KELENGKAPAN DOKUMEN & KEWAJIBAN LINGKUNGAN + UNGGAH BUKTI */}
           {(currentLoc.kepatuhan_catalog || []).length > 0 && (() => {
             const catalog = currentLoc.kepatuhan_catalog || [];
             const bidangOrder: Array<{ id: string; label: string }> = [];
@@ -1194,7 +1026,7 @@ export default function PraPengawasanMandiriPage({
                     <ShieldCheck size={20} className="text-teal-700 shrink-0 mt-0.5" aria-hidden="true" />
                     <div>
                       <h2 className="text-base font-bold text-slate-900">
-                        6. Checklist Pemenuhan Kewajiban &amp; Unggah Bukti
+                        5. Checklist Pemenuhan Kewajiban &amp; Unggah Bukti
                       </h2>
                       <p className="text-xs text-slate-700 mt-0.5 leading-relaxed">
                         Pilih status ketersediaan setiap butir dan unggah file atau foto bukti pendukung (PDF, JPG, atau PNG, maksimal 10 MB).
@@ -1519,14 +1351,6 @@ export default function PraPengawasanMandiriPage({
                       3. Data Operasional ({completeness.missingOperational} kolom)
                     </a>
                   )}
-                  {completeness.missingChecklist > 0 && (
-                    <a
-                      href="#bagian-pemeriksaan"
-                      className="min-h-[44px] px-3 py-1.5 inline-flex items-center rounded-lg bg-white border border-amber-400 hover:bg-amber-100 text-amber-950 tabular-nums"
-                    >
-                      5. Pemeriksaan Lapangan ({completeness.missingChecklist} butir)
-                    </a>
-                  )}
                   {completeness.missingKepatuhan > 0 && (
                     <button
                       type="button"
@@ -1539,7 +1363,7 @@ export default function PraPengawasanMandiriPage({
                       }}
                       className="min-h-[44px] px-3 py-1.5 inline-flex items-center rounded-lg bg-white border border-amber-400 hover:bg-amber-100 text-amber-950 tabular-nums"
                     >
-                      6. Kewajiban &amp; Bukti ({completeness.missingKepatuhan} butir)
+                      5. Kewajiban &amp; Bukti ({completeness.missingKepatuhan} butir)
                     </button>
                   )}
                 </div>
