@@ -7,7 +7,7 @@ import {
   Database, Check, ChevronLeft, ChevronRight, Calendar, 
   Zap, Clock, AlertCircle, Trash2, ExternalLink, User, 
   Shield, CheckCircle2, X, Eye, Compass, Layers, FileText, Archive,
-  FileSpreadsheet
+  FileSpreadsheet, Calculator, Lock
 } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
 import PengawasanSubNav from '@/components/PengawasanSubNav';
@@ -655,18 +655,43 @@ export default function DaftarAgenda() {
             {/* Info Grid */}
             <div className="space-y-4 text-xs">
               
-              {/* Token & Jadwal Card */}
+              {/* Hero Hitung Pelanggaran (Passcode) */}
+              <div className="bg-amber-50 p-4 sm:p-5 rounded-2xl border border-amber-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-black text-amber-950 uppercase tracking-wide">
+                      <Lock size={14} className="text-amber-700 shrink-0" aria-hidden="true" />
+                      <span>Evaluasi Kepatuhan &amp; Pelanggaran</span>
+                    </span>
+                    {selectedAgenda.token && (
+                      <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-white/80 border border-amber-200 text-amber-900">
+                        {selectedAgenda.token}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-amber-900 leading-relaxed">
+                    Kalkulasi pelanggaran dari isian mandiri dan hasil verifikasi lapangan tim pengawas menggunakan passcode server.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setDendaTarget({
+                      id: selectedAgenda.id,
+                      title: selectedAgenda.nama_kegiatan || selectedAgenda.nama_pemrakarsa || '',
+                    })
+                  }
+                  className="px-5 min-h-[44px] bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-black transition-colors inline-flex items-center justify-center gap-2 shrink-0 shadow-sm"
+                >
+                  <Calculator size={15} aria-hidden="true" />
+                  <span>Hitung Pelanggaran</span>
+                </button>
+              </div>
+
+              {/* Jadwal & Copy Link Mandiri */}
               <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between flex-wrap gap-3">
                 <div>
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-widest block">
-                    Token Kunjungan
-                  </span>
-                  <span className="font-mono text-lg font-black text-slate-900">
-                    {selectedAgenda.token}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-widest block">
+                  <span className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
                     Tanggal Jadwal
                   </span>
                   <span className="font-bold text-slate-900 text-sm tabular-nums">
@@ -676,18 +701,10 @@ export default function DaftarAgenda() {
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
-                    onClick={() => copyLink(selectedAgenda.token)}
-                    className="px-3 py-2 min-h-[36px] bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-lg font-black uppercase text-xs flex items-center gap-1.5"
-                  >
-                    {copiedToken === selectedAgenda.token ? <Check size={12} /> : <Copy size={12} />}
-                    <span>{copiedToken === selectedAgenda.token ? 'Disalin' : 'Salin Token'}</span>
-                  </button>
-                  <button
-                    type="button"
                     onClick={() => copyMandiriLink(selectedAgenda.token)}
-                    className="px-3 py-2 min-h-[36px] bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg font-black uppercase text-xs flex items-center gap-1.5"
+                    className="px-3.5 py-2 min-h-[40px] bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg font-bold text-xs flex items-center gap-1.5"
                   >
-                    {copiedMandiri === selectedAgenda.token ? <Check size={12} /> : <Copy size={12} />}
+                    {copiedMandiri === selectedAgenda.token ? <Check size={13} /> : <Copy size={13} />}
                     <span>{copiedMandiri === selectedAgenda.token ? 'Link Mandiri Disalin!' : 'Copy Link Mandiri'}</span>
                   </button>
                 </div>
@@ -808,19 +825,6 @@ export default function DaftarAgenda() {
 
             {/* Modal Actions */}
             <div className="flex flex-wrap items-center justify-end gap-2 pt-4 border-t border-slate-100">
-              <button
-                type="button"
-                onClick={() =>
-                  setDendaTarget({
-                    id: selectedAgenda.id,
-                    title: selectedAgenda.nama_kegiatan || selectedAgenda.nama_pemrakarsa || '',
-                  })
-                }
-                className="w-full sm:w-auto px-4 py-2.5 min-h-[42px] bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors"
-              >
-                <span>Hitung Denda (Passcode)</span>
-              </button>
-
               <Link
                 href={`/pengawasan/token?token=${selectedAgenda.token}`}
                 target="_blank"

@@ -172,7 +172,9 @@ export default function DendaCalculatorModal({
             </div>
             <div className="min-w-0">
               <h3 className="text-base font-black truncate">
-                Kalkulasi Sanksi &amp; Denda Administratif (Permen LH/BPLH 6/2026)
+                {unlockedPasscode
+                  ? 'Kalkulasi Sanksi & Pelanggaran (Permen LH/BPLH 6/2026)'
+                  : 'Hitung Pelanggaran (Passcode Tim Pengawas)'}
               </h3>
               <p className="text-xs text-slate-300 truncate">
                 {title || data?.agenda?.nama_kegiatan || `Agenda #${pengawasanId}`} • Khusus Internal Tim Pengawas
@@ -181,7 +183,7 @@ export default function DendaCalculatorModal({
           </div>
           <button
             type="button"
-            aria-label="Tutup kalkulator denda"
+            aria-label="Tutup hitung pelanggaran"
             onClick={onClose}
             className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center shrink-0"
           >
@@ -212,7 +214,7 @@ export default function DendaCalculatorModal({
               <div className="space-y-1">
                 <h4 className="text-lg font-black text-slate-900">Akses Terkunci Passcode Pengawas</h4>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Rincian pelanggaran dan nominal denda hanya dapat dilihat oleh Tim Pengawas DLH menggunakan passcode server.
+                  Rincian evaluasi kepatuhan dan perhitungan pelanggaran hanya dapat dibuka oleh Tim Pengawas DLH menggunakan passcode server.
                 </p>
               </div>
               <input
@@ -229,7 +231,7 @@ export default function DendaCalculatorModal({
                 className="w-full min-h-12 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:bg-slate-400 text-white text-sm font-black flex items-center justify-center gap-2"
               >
                 {loading ? <Loader2 size={18} className="animate-spin" /> : <Lock size={16} />}
-                <span>{loading ? 'Memverifikasi Passcode...' : 'Buka Kalkulasi Denda'}</span>
+                <span>{loading ? 'Memverifikasi Passcode...' : 'Buka Hitung Pelanggaran'}</span>
               </button>
             </form>
           ) : data?.summary ? (

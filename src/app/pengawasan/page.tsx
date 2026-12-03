@@ -21,7 +21,9 @@ import {
   ExternalLink,
   Eye,
   Archive,
-  AlertCircle
+  AlertCircle,
+  Calculator,
+  Lock
 } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
 import PengawasanSubNav from '@/components/PengawasanSubNav';
@@ -805,27 +807,40 @@ export default function PengawasanHubPage() {
                 </div>
               </div>
 
-              {selectedDetail.token && (
-                <div className="space-y-3">
-                  <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
-                    <div>
-                      <span className="text-xs font-bold text-slate-700 block">
-                        Token Akses BIDIDLH.apk
-                      </span>
-                      <span className="font-mono text-base font-black text-slate-900 mt-0.5 block">
+              <div className="bg-amber-50 p-4 sm:p-5 rounded-2xl border border-amber-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-black text-amber-950 uppercase tracking-wide">
+                      <Lock size={14} className="text-amber-700 shrink-0" aria-hidden="true" />
+                      <span>Evaluasi Kepatuhan &amp; Pelanggaran</span>
+                    </span>
+                    {selectedDetail.token && (
+                      <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-white/80 border border-amber-200 text-amber-900">
                         {selectedDetail.token}
                       </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleCopyLink(selectedDetail.token)}
-                      className="px-3.5 min-h-[42px] bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold transition-colors inline-flex items-center gap-1.5 shrink-0"
-                    >
-                      {copiedToken === selectedDetail.token ? <Check size={14} /> : <Copy size={14} />}
-                      <span>{copiedToken === selectedDetail.token ? 'Token Disalin' : 'Salin Token'}</span>
-                    </button>
+                    )}
                   </div>
+                  <p className="text-xs text-amber-900 leading-relaxed">
+                    Kalkulasi pelanggaran dari isian mandiri dan hasil verifikasi lapangan tim pengawas menggunakan passcode server.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDendaTarget({
+                      id: selectedDetail.id,
+                      title: selectedDetail.nama_kegiatan || selectedDetail.nama_pemrakarsa || '',
+                    });
+                  }}
+                  className="px-5 min-h-[44px] bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-black transition-colors inline-flex items-center justify-center gap-2 shrink-0 shadow-sm"
+                >
+                  <Calculator size={15} aria-hidden="true" />
+                  <span>Hitung Pelanggaran</span>
+                </button>
+              </div>
 
+              {selectedDetail.token && (
+                <div className="space-y-3">
                   <div className="bg-emerald-50/80 p-4 rounded-xl border border-emerald-300 space-y-2.5">
                     <div>
                       <span className="text-xs font-black text-emerald-950 block">
@@ -865,19 +880,6 @@ export default function PengawasanHubPage() {
                 className="px-4 min-h-[42px] bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold rounded-xl text-xs transition-colors"
               >
                 Tutup
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setDendaTarget({
-                    id: selectedDetail.id,
-                    title: selectedDetail.nama_kegiatan || selectedDetail.nama_pemrakarsa || '',
-                  });
-                }}
-                className="px-4 min-h-[42px] bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-xs transition-colors inline-flex items-center gap-1.5"
-              >
-                <span>Hitung Denda (Passcode)</span>
               </button>
 
               {isBapDone(selectedDetail) ? (
