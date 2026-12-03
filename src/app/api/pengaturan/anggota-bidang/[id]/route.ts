@@ -22,7 +22,6 @@ export async function PUT(request: Request, props: { params: Promise<{ id: strin
         nip: nip || null,
         jabatan: jabatan || null,
         hierarki: hierarki || '99',
-        updated_at: new Date().toISOString()
       })
       .eq('id', id)
       .select()
