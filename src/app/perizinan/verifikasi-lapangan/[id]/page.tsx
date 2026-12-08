@@ -465,7 +465,9 @@ export default function VerlapPage({ params }: { params: Promise<{ id: string }>
                           }}
                           className="w-5 h-5 mt-0.5 shrink-0 rounded border border-outline-variant text-amber-500 focus:ring-amber-500 cursor-pointer"
                         />
-                        <span className="text-sm leading-snug text-slate-900 font-bold">{pegawai.nama}</span>
+                        <span className="text-sm leading-snug text-slate-900 font-bold">
+                          {String(pegawai.nama || '').replace(/\bSoesanto\b/gi, 'S.')}
+                        </span>
                       </label>
                       {isChecked && (
                         <div className="pl-8 space-y-1.5">
