@@ -436,7 +436,7 @@ export default function VerlapPage({ params }: { params: Promise<{ id: string }>
                   );
                 })()}
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 bg-white border border-outline-variant rounded-2xl p-6 shadow-inner">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 items-start bg-white border border-outline-variant rounded-2xl p-5 shadow-inner">
                 {daftarPegawai.map((pegawai) => {
                   const pid = pegawai.id.toString();
                   const isChecked = Object.prototype.hasOwnProperty.call(selectedOfficerRoles, pid);
@@ -444,11 +444,11 @@ export default function VerlapPage({ params }: { params: Promise<{ id: string }>
                   return (
                     <div
                       key={pegawai.id}
-                      className={`p-3 rounded-xl border-2 transition-all space-y-2.5 ${
-                        isChecked ? 'bg-amber-50/70 border-amber-400' : 'bg-surface border-transparent hover:border-outline-variant'
+                      className={`p-3.5 rounded-xl border-2 transition-all space-y-2.5 ${
+                        isChecked ? 'bg-amber-50/70 border-amber-400' : 'bg-surface border-slate-100 hover:border-outline-variant'
                       }`}
                     >
-                      <label className="flex items-center space-x-3 cursor-pointer">
+                      <label className="flex items-start gap-3 cursor-pointer">
                         <input
                           type="checkbox"
                           name="penandatangan[]"
@@ -463,9 +463,9 @@ export default function VerlapPage({ params }: { params: Promise<{ id: string }>
                               return next;
                             });
                           }}
-                          className="w-5 h-5 rounded border border-outline-variant text-amber-500 focus:ring-amber-500 cursor-pointer"
+                          className="w-5 h-5 mt-0.5 shrink-0 rounded border border-outline-variant text-amber-500 focus:ring-amber-500 cursor-pointer"
                         />
-                        <span className="text-sm text-slate-900 font-bold">{pegawai.nama}</span>
+                        <span className="text-sm leading-snug text-slate-900 font-bold">{pegawai.nama}</span>
                       </label>
                       {isChecked && (
                         <div className="pl-8 space-y-1.5">
