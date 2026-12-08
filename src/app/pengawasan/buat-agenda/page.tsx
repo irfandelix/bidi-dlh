@@ -14,6 +14,8 @@ import {
 import LottieLoader from '@/components/LottieLoader';
 import PengawasanSubNav from '@/components/PengawasanSubNav';
 
+type InspectionRoleWeb = 'dokumentasi' | 'dokumen_paraf' | 'lengkap';
+
 interface LocationItem {
   id: string;
   nama_kegiatan: string;
@@ -26,6 +28,7 @@ interface LocationItem {
   docSearchQuery: string;
   selectedDoc: any | null;
   isDropdownOpen?: boolean;
+  penugasan_role?: Record<string, InspectionRoleWeb>;
 }
 
 export default function BuatAgenda() {
@@ -205,6 +208,20 @@ export default function BuatAgenda() {
     setLocations(prev => prev.filter((_, i) => i !== index));
   };
 
+  const toggleLocationRole = (locIdx: number, nama: string, role: InspectionRoleWeb) => {
+    setLocations(prev => {
+      const copy = [...prev];
+      const current = { ...(copy[locIdx].penugasan_role || {}) };
+      if (current[nama] === role) {
+        delete current[nama];
+      } else {
+        current[nama] = role;
+      }
+      copy[locIdx] = { ...copy[locIdx], penugasan_role: current };
+      return copy;
+    });
+  };
+
   const handleSelectDoc = (index: number, doc: any) => {
     const autoKat = detectKategori(doc.nama_kegiatan, doc.nama_pemrakarsa, doc.jenis_kegiatan);
     updateLocation(index, {
@@ -318,7 +335,10 @@ export default function BuatAgenda() {
         kategori: loc.kategori || 'Lainnya',
         alamat_lokasi: loc.alamat_lokasi.trim(),
         latitude: loc.latitude ? loc.latitude.trim() : null,
-        longitude: loc.longitude ? loc.longitude.trim() : null
+        longitude: loc.longitude ? loc.longitude.trim() : null,
+        penugasan_role: Object.entries(loc.penugasan_role || {})
+          .filter(([nama, role]) => formData.tim_tugas.includes(nama) && Boolean(role))
+          .map(([nama, role]) => ({ nama, role }))
       }));
 
       const payload = {
@@ -935,6 +955,66 @@ export default function BuatAgenda() {
                             className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-mono text-xs font-bold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-sky-500 tabular-nums"
                           />
                         </div>
+                      </div>
+
+                      {/* PEMBAGIAN ROLE PETUGAS PER KEGIATAN / LOKASI */}
+                      <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <div>
+                            <p className="text-xs font-black text-slate-900 uppercase tracking-wider">
+                              Pembagian Tugas Petugas di Lokasi Ini
+                            </p>
+                            <p className="text-xs text-slate-500 font-semibold">
+                              Petugas cukup klik namanya di APK Android untuk langsung menjalankan tugas sesuai role.
+                            </p>
+                          </div>
+                        </div>
+
+                        {formData.tim_tugas.length === 0 ? (
+                          <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs font-bold text-amber-800">
+                            Pilih anggota Tim Pengawas di Bagian 3 terlebih dahulu untuk membagi role di lokasi ini.
+                          </div>
+                        ) : (
+                          <div className="space-y-2">
+                            {formData.tim_tugas.map(nama => {
+                              const activeRole = loc.penugasan_role?.[nama];
+                              const roleOptions: { key: InspectionRoleWeb; label: string }[] = [
+                                { key: 'dokumentasi', label: 'Dokumentasi' },
+                                { key: 'dokumen_paraf', label: 'Cek Dokumen & Paraf' },
+                                { key: 'lengkap', label: 'Lengkap' }
+                              ];
+                              return (
+                                <div
+                                  key={`role-${loc.id}-${nama}`}
+                                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 bg-white border border-slate-200 rounded-lg"
+                                >
+                                  <span className="text-xs font-black text-slate-900 truncate">
+                                    {nama}
+                                  </span>
+                                  <div className="flex items-center gap-1.5 flex-wrap">
+                                    {roleOptions.map(opt => {
+                                      const isActive = activeRole === opt.key;
+                                      return (
+                                        <button
+                                          key={opt.key}
+                                          type="button"
+                                          onClick={() => toggleLocationRole(idx, nama, opt.key)}
+                                          className={`px-2.5 py-1 rounded-md text-xs font-bold border transition-all ${
+                                            isActive
+                                              ? 'bg-teal-600 text-white border-teal-600'
+                                              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                                          }`}
+                                        >
+                                          {opt.label}
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
                       </div>
 
                     </div>

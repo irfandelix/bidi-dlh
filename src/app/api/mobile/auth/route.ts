@@ -48,6 +48,7 @@ export async function POST(request: Request) {
           pra_pengawasan_status: meta.pra_pengawasan_status,
           pra_pengawasan_submitted_at: meta.pra_pengawasan?.submitted_at || null,
           pra_pengawasan_pengisi: meta.pra_pengawasan?.pengisi_nama || null,
+          penugasan_role: Array.isArray(meta.matriks?.penugasan_role) ? meta.matriks.penugasan_role : [],
         };
       });
       data = items[0];

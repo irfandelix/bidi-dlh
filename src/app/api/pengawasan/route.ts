@@ -43,6 +43,7 @@ export async function GET(request: Request) {
             pra_pengawasan_status: meta.pra_pengawasan_status,
             pra_pengawasan_submitted_at: meta.pra_pengawasan?.submitted_at || null,
             pra_pengawasan_pengisi: meta.pra_pengawasan?.pengisi_nama || null,
+            penugasan_role: Array.isArray(meta.matriks?.penugasan_role) ? meta.matriks.penugasan_role : [],
             _isFinalBap: meta.is_final_bap,
           };
         })
@@ -104,6 +105,7 @@ export async function GET(request: Request) {
         pra_pengawasan_status: meta.pra_pengawasan_status,
         pra_pengawasan_submitted_at: meta.pra_pengawasan?.submitted_at || null,
         pra_pengawasan_pengisi: meta.pra_pengawasan?.pengisi_nama || null,
+        penugasan_role: Array.isArray(meta.matriks?.penugasan_role) ? meta.matriks.penugasan_role : [],
       };
     });
 
@@ -229,6 +231,38 @@ export async function POST(request: Request) {
       .select();
 
     if (error) throw error;
+
+    // Simpan pembagian role per petugas per lokasi ke bap_pengawasans.data_matriks_c
+    const roleBapRows = (data || [])
+      .map((row: any, idx: number) => {
+        const rawRoles = Array.isArray(items[idx]?.penugasan_role) ? items[idx].penugasan_role : [];
+        const cleanRoles = rawRoles
+          .filter(
+            (r: any) =>
+              r &&
+              typeof r.nama === 'string' &&
+              r.nama.trim() &&
+              ['dokumentasi', 'dokumen_paraf', 'lengkap'].includes(r.role)
+          )
+          .map((r: any) => ({ nama: r.nama.trim(), role: r.role }));
+        if (cleanRoles.length === 0) return null;
+        return {
+          pengawasan_id: row.id,
+          data_matriks_c: JSON.stringify({ penugasan_role: cleanRoles }),
+          saran_masukan: '',
+          ttd_tim: '[]',
+        };
+      })
+      .filter(Boolean);
+
+    if (roleBapRows.length > 0) {
+      const { error: bapRoleErr } = await supabaseAdmin
+        .from('bap_pengawasans')
+        .insert(roleBapRows as any[]);
+      if (bapRoleErr) {
+        console.error('Gagal menyimpan penugasan_role ke bap_pengawasans:', bapRoleErr);
+      }
+    }
 
     return NextResponse.json({ 
       success: true, 

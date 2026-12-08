@@ -61,6 +61,7 @@ export async function GET(request: Request) {
         formData: meta.matriks?.formData || null,
         dokumentasi_submitted_at: meta.matriks?.dokumentasi_submitted_at || null,
         dokumen_submitted_at: meta.matriks?.dokumen_submitted_at || null,
+        penugasan_role: Array.isArray(meta.matriks?.penugasan_role) ? meta.matriks.penugasan_role : [],
       },
       { status: 200 }
     );
