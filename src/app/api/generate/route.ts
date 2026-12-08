@@ -8,6 +8,8 @@ import Docxtemplater from 'docxtemplater';
 import ImageModule from 'docxtemplater-image-module-free';
 import QRCode from 'qrcode';
 import { uploadFileToDrive } from '@/lib/gdrive';
+import { getFileBufferFromDrive } from '@/lib/gdrive_pengawasan';
+import { buildVerlapFindingLines, pairVerlapPhotosForGrid } from '@/lib/verlap-perizinan';
 
 export async function POST(request: Request) {
   try {
@@ -629,6 +631,62 @@ export async function POST(request: Request) {
       }
     }
 
+    if (stage === 'verifikasi-lapangan' && type === 'template_ba_verlap') {
+      const verlapData = ekstra?.verlap_data || {};
+      finalTemplateData.verlap_temuan = buildVerlapFindingLines(verlapData);
+      finalTemplateData.verlap_foto_rows = pairVerlapPhotosForGrid(verlapData.fotos || []);
+
+      const transparentPixel = Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+        'base64'
+      );
+      modules.push(
+        new ImageModule({
+          centered: true,
+          getImage: async function (tagValue: string) {
+            if (!tagValue || typeof tagValue !== 'string') return transparentPixel;
+            if (tagValue.startsWith('data:image/')) {
+              try {
+                return Buffer.from(tagValue.split(',')[1] || tagValue, 'base64');
+              } catch {
+                return transparentPixel;
+              }
+            }
+            let driveFileId = '';
+            if (/^[a-zA-Z0-9_-]{25,55}$/.test(tagValue)) {
+              driveFileId = tagValue;
+            } else if (tagValue.includes('drive.google.com') || tagValue.includes('id=')) {
+              const match = tagValue.match(/\/d\/([a-zA-Z0-9_-]+)/) || tagValue.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+              if (match && match[1]) driveFileId = match[1];
+            }
+            if (driveFileId) {
+              try {
+                const buf = await getFileBufferFromDrive(driveFileId);
+                if (buf && buf.length > 0) return buf;
+              } catch {
+                try {
+                  const resThumb = await fetch(`https://drive.google.com/thumbnail?id=${driveFileId}&sz=w800`);
+                  if (resThumb.ok) return Buffer.from(await resThumb.arrayBuffer());
+                } catch {}
+              }
+              return transparentPixel;
+            }
+            if (tagValue.startsWith('http://') || tagValue.startsWith('https://')) {
+              try {
+                const res = await fetch(tagValue);
+                if (res.ok) return Buffer.from(await res.arrayBuffer());
+              } catch {}
+            }
+            return transparentPixel;
+          },
+          getSize: function (_img: any, tagValue: string) {
+            if (!tagValue) return [1, 1];
+            return [220, 160];
+          },
+        })
+      );
+    }
+
     const docxtemplater = new Docxtemplater(zip, {
       paragraphLoop: true,
       linebreaks: true,
@@ -640,14 +698,14 @@ export async function POST(request: Request) {
 
     // Replace empty strings with a dash so they render as "-" instead of blank space
     for (const key in finalTemplateData) {
-      if (key !== 'qr_code') {
+      if (key !== 'qr_code' && key !== 'verlap_temuan' && key !== 'verlap_foto_rows') {
         if (finalTemplateData[key] === "" || finalTemplateData[key] === null || finalTemplateData[key] === undefined) {
           finalTemplateData[key] = "-";
         }
       }
     }
 
-    docxtemplater.render(finalTemplateData);
+    await docxtemplater.renderAsync(finalTemplateData);
 
     const buf = docxtemplater.getZip().generate({
       type: 'nodebuffer',

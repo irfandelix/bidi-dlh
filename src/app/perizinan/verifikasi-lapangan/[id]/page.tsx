@@ -21,6 +21,7 @@ export default function VerlapPage({ params }: { params: Promise<{ id: string }>
   const [copiedNomor, setCopiedNomor] = useState(false);
   const [message, setMessage] = useState('');
   const [daftarPegawai, setDaftarPegawai] = useState<any[]>([]);
+  const [selectedOfficerRoles, setSelectedOfficerRoles] = useState<Record<string, 'dokumentasi' | 'verlap_paraf' | 'lengkap' | ''>>({});
 
   // State for Arsip Upload
   const [fileBaVerlap, setFileBaVerlap] = useState<File | null>(null);
@@ -36,6 +37,25 @@ export default function VerlapPage({ params }: { params: Promise<{ id: string }>
       // Urutkan berdasarkan urutan_hierarki
       const sortedPegawai = (pegawaiRes.data || []).sort((a: any, b: any) => (a.urutan_hierarki || 0) - (b.urutan_hierarki || 0));
       setDaftarPegawai(sortedPegawai);
+      const loadedHua = parseJsonObject(docRes.data?.penandatangan_hua);
+      const existingRoles: any[] = Array.isArray(loadedHua?.verlap_data?.penugasan_role) ? loadedHua.verlap_data.penugasan_role : [];
+      const roleMap: Record<string, 'dokumentasi' | 'verlap_paraf' | 'lengkap' | ''> = {};
+      try {
+        const parsedIds = docRes.data?.penandatangan_verlap ? JSON.parse(docRes.data.penandatangan_verlap) : [];
+        if (Array.isArray(parsedIds)) {
+          parsedIds.forEach((pid: any) => {
+            roleMap[String(pid)] = '';
+          });
+        }
+      } catch {}
+      existingRoles.forEach((r: any) => {
+        if (r?.id != null) roleMap[String(r.id)] = r.role || '';
+        else if (r?.nama) {
+          const match = sortedPegawai.find((p: any) => p.nama === r.nama);
+          if (match) roleMap[String(match.id)] = r.role || '';
+        }
+      });
+      setSelectedOfficerRoles(roleMap);
       setLoading(false);
     });
   }, [unwrappedParams.id]);
@@ -175,10 +195,25 @@ export default function VerlapPage({ params }: { params: Promise<{ id: string }>
     let ekstra: any = {};
     try { if (doc.penandatangan_hua) ekstra = typeof doc.penandatangan_hua === 'string' ? JSON.parse(doc.penandatangan_hua) : doc.penandatangan_hua; } catch(e) {}
 
+    const penugasanRole = Object.entries(selectedOfficerRoles)
+      .filter(([pid, role]) => penandatangan.includes(pid) && Boolean(role))
+      .map(([pid, role]) => {
+        const p = daftarPegawai.find((x: any) => String(x.id) === pid);
+        return p ? { id: p.id, nama: p.nama, role } : null;
+      })
+      .filter(Boolean);
+
+    const existingVerlapData =
+      ekstra.verlap_data && typeof ekstra.verlap_data === 'object' ? ekstra.verlap_data : {};
+
     const updatedEkstra = {
       ...ekstra,
       email_pemrakarsa: formData.get('email_pemrakarsa'),
       jabatan_pemrakarsa: formData.get('jabatan_pemrakarsa'),
+      verlap_data: {
+        ...existingVerlapData,
+        penugasan_role: penugasanRole,
+      },
     };
     
     const payload = {
@@ -385,26 +420,81 @@ export default function VerlapPage({ params }: { params: Promise<{ id: string }>
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-sm font-bold text-on-surface mb-4 uppercase bg-amber-200 inline-block px-4 py-2 rounded-lg border border-outline-variant shadow-sm hover:shadow-md transition-shadow">
-                Tim Verifikasi Lapangan (Pilih Petugas) <span className="text-error">*</span>
-              </label>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <label className="text-sm font-bold text-on-surface uppercase bg-amber-200 inline-block px-4 py-2 rounded-lg border border-outline-variant shadow-sm">
+                  Tim Verifikasi Lapangan &amp; Pembagian Role APK <span className="text-error">*</span>
+                </label>
+                {(() => {
+                  const vd = ekstraData?.verlap_data;
+                  const fotoCount = Array.isArray(vd?.fotos) ? vd.fotos.length : 0;
+                  const hasNotes = Boolean(vd?.luas_bangunan || vd?.batas_utara || (Array.isArray(vd?.poin_temuan) && vd.poin_temuan.length > 0));
+                  if (!vd) return null;
+                  return (
+                    <span className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300">
+                      Progres APK: {fotoCount} Foto {vd?.latitude ? '• GPS Ada' : ''} {hasNotes ? '• Catatan Ada' : ''} {vd?.is_final_verlap ? '• Final' : ''}
+                    </span>
+                  );
+                })()}
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 bg-white border border-outline-variant rounded-2xl p-6 shadow-inner">
                 {daftarPegawai.map((pegawai) => {
-                  let isChecked = false;
-                  try {
-                    if (doc.penandatangan_verlap) {
-                      const parsed = JSON.parse(doc.penandatangan_verlap);
-                      if (parsed.includes(pegawai.id.toString())) isChecked = true;
-                    }
-                  } catch(e) {}
+                  const pid = pegawai.id.toString();
+                  const isChecked = Object.prototype.hasOwnProperty.call(selectedOfficerRoles, pid);
+                  const activeRole = selectedOfficerRoles[pid] || '';
                   return (
-                    <label key={pegawai.id} className="flex items-center space-x-3 p-3 rounded-xl hover:bg-tertiary-container text-on-tertiary-container border-2 border-transparent hover:border-outline-variant hover:shadow-sm hover:shadow-md transition-shadow transition-all cursor-pointer group bg-surface">
-                      <input type="checkbox" name="penandatangan[]" value={pegawai.id} defaultChecked={isChecked}
-                             className="w-5 h-5 rounded border border-outline-variant text-amber-500 focus:ring-amber-500 cursor-pointer shadow-sm hover:shadow-md transition-shadow" />
-                      <div className="flex flex-col">
-                        <span className="text-sm text-on-surface group-hover:text-amber-700 font-bold">{pegawai.nama}</span>
-                      </div>
-                    </label>
+                    <div
+                      key={pegawai.id}
+                      className={`p-3 rounded-xl border-2 transition-all space-y-2.5 ${
+                        isChecked ? 'bg-amber-50/70 border-amber-400' : 'bg-surface border-transparent hover:border-outline-variant'
+                      }`}
+                    >
+                      <label className="flex items-center space-x-3 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          name="penandatangan[]"
+                          value={pegawai.id}
+                          checked={isChecked}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            setSelectedOfficerRoles((prev) => {
+                              const next = { ...prev };
+                              if (checked) next[pid] = prev[pid] || '';
+                              else delete next[pid];
+                              return next;
+                            });
+                          }}
+                          className="w-5 h-5 rounded border border-outline-variant text-amber-500 focus:ring-amber-500 cursor-pointer"
+                        />
+                        <span className="text-sm text-on-surface font-bold">{pegawai.nama}</span>
+                      </label>
+                      {isChecked && (
+                        <div className="flex flex-wrap gap-1.5 pl-8">
+                          {[
+                            { key: 'dokumentasi' as const, label: 'Dokumentasi' },
+                            { key: 'verlap_paraf' as const, label: 'Catatan & Paraf' },
+                            { key: 'lengkap' as const, label: 'Lengkap' },
+                          ].map((opt) => (
+                            <button
+                              key={opt.key}
+                              type="button"
+                              onClick={() =>
+                                setSelectedOfficerRoles((prev) => ({
+                                  ...prev,
+                                  [pid]: prev[pid] === opt.key ? '' : opt.key,
+                                }))
+                              }
+                              className={`px-2 py-1 rounded-md text-[11px] font-bold border transition-colors ${
+                                activeRole === opt.key
+                                  ? 'bg-amber-600 text-white border-amber-600'
+                                  : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   );
                 })}
               </div>
