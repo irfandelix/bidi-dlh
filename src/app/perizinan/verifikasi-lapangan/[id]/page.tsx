@@ -465,33 +465,36 @@ export default function VerlapPage({ params }: { params: Promise<{ id: string }>
                           }}
                           className="w-5 h-5 rounded border border-outline-variant text-amber-500 focus:ring-amber-500 cursor-pointer"
                         />
-                        <span className="text-sm text-on-surface font-bold">{pegawai.nama}</span>
+                        <span className="text-sm text-slate-900 font-bold">{pegawai.nama}</span>
                       </label>
                       {isChecked && (
-                        <div className="flex flex-wrap gap-1.5 pl-8">
-                          {[
-                            { key: 'dokumentasi' as const, label: 'Dokumentasi' },
-                            { key: 'verlap_paraf' as const, label: 'Catatan & Paraf' },
-                            { key: 'lengkap' as const, label: 'Lengkap' },
-                          ].map((opt) => (
-                            <button
-                              key={opt.key}
-                              type="button"
-                              onClick={() =>
-                                setSelectedOfficerRoles((prev) => ({
-                                  ...prev,
-                                  [pid]: prev[pid] === opt.key ? '' : opt.key,
-                                }))
-                              }
-                              className={`px-2 py-1 rounded-md text-[11px] font-bold border transition-colors ${
-                                activeRole === opt.key
-                                  ? 'bg-amber-600 text-white border-amber-600'
-                                  : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
-                              }`}
-                            >
-                              {opt.label}
-                            </button>
-                          ))}
+                        <div className="pl-8 space-y-1.5">
+                          <p className="text-[11px] font-bold text-slate-700">Pilih role di APK:</p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {[
+                              { key: 'dokumentasi' as const, label: 'Dokumentasi' },
+                              { key: 'verlap_paraf' as const, label: 'Catatan & Paraf' },
+                              { key: 'lengkap' as const, label: 'Lengkap' },
+                            ].map((opt) => (
+                              <button
+                                key={opt.key}
+                                type="button"
+                                onClick={() =>
+                                  setSelectedOfficerRoles((prev) => ({
+                                    ...prev,
+                                    [pid]: prev[pid] === opt.key ? '' : opt.key,
+                                  }))
+                                }
+                                className={`px-2.5 py-1.5 rounded-lg text-xs font-extrabold border transition-colors ${
+                                  activeRole === opt.key
+                                    ? 'bg-amber-700 text-white border-amber-800 shadow-xs'
+                                    : 'bg-white text-slate-900 border-slate-400 hover:bg-slate-100'
+                                }`}
+                              >
+                                {opt.label}
+                              </button>
+                            ))}
+                          </div>
                         </div>
                       )}
                     </div>
