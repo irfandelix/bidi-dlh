@@ -114,6 +114,89 @@ test('mergeValidasiIntoMatriks preserves pra_pengawasan snapshot and marks statu
   assert.equal(afterValidasi.validasi_dlh.status_ketaatan, 'Taat');
 });
 
+test('mergeValidasiIntoMatriks supports partial role saves (dokumentasi & dokumen_draft) before final paraf', () => {
+  const praCheck = validatePraPengawasanSubmission({
+    pengawasan_id: 42,
+    pengisi_nama: 'Sari',
+    pengisi_jabatan: 'HSE',
+    pengisi_telepon: '08123456789',
+    identitas: { nama_perusahaan: 'PT Maju' },
+    dokumen_izin: ['PKPLH'],
+    checklist: [],
+  });
+  assert.equal(praCheck.ok, true);
+  if (!praCheck.ok) return;
+
+  const afterPra = mergePraIntoMatriks(null, praCheck.data);
+
+  // Role 1: Dokumentasi Lapangan submits photos + GPS
+  const afterDok = mergeValidasiIntoMatriks(
+    afterPra,
+    {
+      sumber: 'android_partial',
+      is_partial: true,
+      formData: { latitude: -7.429, longitude: 111.012 },
+      file_dokumentasi: [{ path: 'https://drive.google.com/file/d/1/view', caption: 'Gerbang depan' }],
+    },
+    'dokumentasi'
+  );
+
+  const metaAfterDok = extractPraPengawasanMeta({
+    bap_pengawasans: [{ data_matriks_c: afterDok }],
+  });
+  assert.equal(metaAfterDok.is_final_bap, false);
+  assert.equal(afterDok.pra_pengawasan.status, 'menunggu_validasi');
+  assert.equal(afterDok.formData.latitude, -7.429);
+  assert.equal(afterDok.file_dokumentasi.length, 1);
+
+  // Role 2: Pengecekan Dokumen saves draft without wiping photos/GPS
+  const afterDraft = mergeValidasiIntoMatriks(
+    afterDok,
+    {
+      sumber: 'android_partial',
+      is_partial: true,
+      validasi_dlh: {
+        validated_at: '2026-12-02T09:00:00Z',
+        status_validasi: 'Sesuai Seluruhnya',
+        status_ketaatan: '',
+      },
+    },
+    'dokumen_draft'
+  );
+
+  const metaAfterDraft = extractPraPengawasanMeta({
+    bap_pengawasans: [{ data_matriks_c: afterDraft }],
+  });
+  assert.equal(metaAfterDraft.is_final_bap, false);
+  assert.equal(afterDraft.pra_pengawasan.status, 'menunggu_validasi');
+  assert.equal(afterDraft.formData.latitude, -7.429);
+  assert.equal(afterDraft.file_dokumentasi.length, 1);
+
+  // Final paraf unlocks and marks sudah_divalidasi
+  const afterFinal = mergeValidasiIntoMatriks(
+    afterDraft,
+    {
+      sumber: 'android',
+      is_partial: false,
+      validasi_dlh: {
+        validated_at: '2026-12-02T10:00:00Z',
+        status_validasi: 'Sesuai Seluruhnya',
+        status_ketaatan: 'Taat',
+      },
+    },
+    'final'
+  );
+
+  const metaAfterFinal = extractPraPengawasanMeta({
+    bap_pengawasans: [{ data_matriks_c: afterFinal }],
+  });
+  assert.equal(metaAfterFinal.is_final_bap, true);
+  assert.equal(afterFinal.pra_pengawasan.status, 'sudah_divalidasi');
+  assert.equal(afterFinal.validasi_dlh.status_ketaatan, 'Taat');
+  assert.equal(afterFinal.file_dokumentasi.length, 1);
+  assert.equal(afterFinal.formData.latitude, -7.429);
+});
+
 test('validatePraPengawasanSubmission and sanitizePraForPublic strip internal dinas keys', () => {
   const res = validatePraPengawasanSubmission({
     pengawasan_id: 99,

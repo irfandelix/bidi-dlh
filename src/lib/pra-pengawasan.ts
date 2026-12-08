@@ -263,15 +263,18 @@ export function extractPraPengawasanMeta(agendaRow: any): {
       ? matriks.validasi_dlh
       : null;
 
+  const isPartialDraft =
+    matriks?.sumber === 'android_partial' || matriks?.is_partial === true;
+
   const isFinal =
-    Boolean(validasi?.validated_at) ||
-    matriks?.sumber === 'android' ||
+    (!isPartialDraft &&
+      (Boolean(validasi?.validated_at) || matriks?.sumber === 'android')) ||
     hasNonEmptySignature(matriks?.ttd_tim) ||
     hasNonEmptySignature(bapRow?.ttd_tim) ||
     Boolean(agendaRow?.file_bap);
 
   let status: PraStatus = 'belum_diisi';
-  if (validasi?.validated_at || (pra && isFinal)) {
+  if ((!isPartialDraft && validasi?.validated_at) || (pra && isFinal)) {
     status = 'sudah_divalidasi';
   } else if (pra?.submitted_at) {
     status = 'menunggu_validasi';
@@ -582,20 +585,100 @@ export function mergePraIntoMatriks(
   };
 }
 
+export type MobileBapSubmitMode = 'dokumentasi' | 'dokumen_draft' | 'final';
+
+function dedupePhotosByPath(
+  existing: unknown,
+  incoming: unknown
+): Array<{ path: string; keterangan: string }> {
+  const result: Array<{ path: string; keterangan: string }> = [];
+  const seen = new Set<string>();
+  const pushList = (list: unknown) => {
+    if (!Array.isArray(list)) return;
+    for (const item of list) {
+      if (!item || typeof item !== 'object') continue;
+      const p = String((item as Record<string, unknown>).path || '').trim();
+      if (!p || seen.has(p)) continue;
+      seen.add(p);
+      result.push({
+        path: p,
+        keterangan: String((item as Record<string, unknown>).keterangan || '').trim(),
+      });
+    }
+  };
+  pushList(existing);
+  pushList(incoming);
+  return result;
+}
+
 export function mergeValidasiIntoMatriks(
   existingMatriks: Record<string, any> | null,
-  incomingMatriks: Record<string, any> | null
+  incomingMatriks: Record<string, any> | null,
+  submitMode: MobileBapSubmitMode = 'final'
 ): Record<string, any> {
   const prev = existingMatriks || {};
   const next = incomingMatriks || {};
   const prevPra = safeParseJson(prev.pra_pengawasan);
   const existingIdentitas = safeParseJson(prev.identitas) || {};
   const nextIdentitas = safeParseJson(next.identitas) || safeParseJson(next.formData) || {};
+  const prevFormData = safeParseJson(prev.formData) || {};
+  const nextFormData = safeParseJson(next.formData) || {};
+
+  const mergedPhotos = dedupePhotosByPath(prev.file_dokumentasi, next.file_dokumentasi);
+  const mergedFormData = {
+    ...prevFormData,
+    ...nextFormData,
+    latitude: nextFormData.latitude ?? prevFormData.latitude ?? null,
+    longitude: nextFormData.longitude ?? prevFormData.longitude ?? null,
+  };
+
+  if (submitMode === 'dokumentasi') {
+    const merged: Record<string, any> = {
+      ...prev,
+      formData: mergedFormData,
+      identitas: { ...existingIdentitas, ...nextIdentitas },
+      file_dokumentasi: mergedPhotos,
+      dokumentasi_submitted_at: new Date().toISOString(),
+      sumber: 'android_partial',
+      is_partial: true,
+    };
+    if (prevPra) {
+      merged.pra_pengawasan = prevPra;
+    }
+    return merged;
+  }
+
+  if (submitMode === 'dokumen_draft') {
+    const nextValidasi = safeParseJson(next.validasi_dlh) || next.validasi_dlh;
+    const merged: Record<string, any> = {
+      ...prev,
+      formData: mergedFormData,
+      identitas: { ...existingIdentitas, ...nextIdentitas },
+      file_dokumentasi: mergedPhotos,
+      validasi_dlh: nextValidasi
+        ? {
+            ...(safeParseJson(prev.validasi_dlh) || {}),
+            ...nextValidasi,
+            validated_at: '',
+          }
+        : prev.validasi_dlh,
+      dokumen_submitted_at: new Date().toISOString(),
+      sumber: 'android_partial',
+      is_partial: true,
+    };
+    if (prevPra) {
+      merged.pra_pengawasan = prevPra;
+    }
+    return merged;
+  }
 
   const merged: Record<string, any> = {
     ...prev,
     ...next,
+    formData: mergedFormData,
     identitas: { ...existingIdentitas, ...nextIdentitas },
+    file_dokumentasi: mergedPhotos,
+    is_partial: false,
   };
 
   if (prevPra) {
