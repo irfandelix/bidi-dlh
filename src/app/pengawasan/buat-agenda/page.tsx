@@ -337,7 +337,7 @@ export default function BuatAgenda() {
         latitude: loc.latitude ? loc.latitude.trim() : null,
         longitude: loc.longitude ? loc.longitude.trim() : null,
         penugasan_role: Object.entries(loc.penugasan_role || {})
-          .filter(([nama, role]) => formData.tim_tugas.includes(nama) && Boolean(role))
+          .filter(([nama, role]) => (formData.tim_tugas.includes(nama) || formData.saksi.includes(nama)) && Boolean(role))
           .map(([nama, role]) => ({ nama, role }))
       }));
 
@@ -970,51 +970,65 @@ export default function BuatAgenda() {
                           </div>
                         </div>
 
-                        {formData.tim_tugas.length === 0 ? (
-                          <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs font-bold text-amber-800">
-                            Pilih anggota Tim Pengawas di Bagian 3 terlebih dahulu untuk membagi role di lokasi ini.
-                          </div>
-                        ) : (
-                          <div className="space-y-2">
-                            {formData.tim_tugas.map(nama => {
-                              const activeRole = loc.penugasan_role?.[nama];
-                              const roleOptions: { key: InspectionRoleWeb; label: string }[] = [
-                                { key: 'dokumentasi', label: 'Dokumentasi' },
-                                { key: 'dokumen_paraf', label: 'Cek Dokumen & Paraf' },
-                                { key: 'lengkap', label: 'Lengkap' }
-                              ];
-                              return (
-                                <div
-                                  key={`role-${loc.id}-${nama}`}
-                                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 bg-white border border-slate-200 rounded-lg"
-                                >
-                                  <span className="text-xs font-black text-slate-900 truncate">
-                                    {nama}
-                                  </span>
-                                  <div className="flex items-center gap-1.5 flex-wrap">
-                                    {roleOptions.map(opt => {
-                                      const isActive = activeRole === opt.key;
-                                      return (
-                                        <button
-                                          key={opt.key}
-                                          type="button"
-                                          onClick={() => toggleLocationRole(idx, nama, opt.key)}
-                                          className={`px-2.5 py-1 rounded-md text-xs font-bold border transition-all ${
-                                            isActive
-                                              ? 'bg-teal-600 text-white border-teal-600'
-                                              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                                          }`}
-                                        >
-                                          {opt.label}
-                                        </button>
-                                      );
-                                    })}
+                        {(() => {
+                          const assignedPeople = Array.from(new Set([...formData.tim_tugas, ...formData.saksi]));
+                          if (assignedPeople.length === 0) {
+                            return (
+                              <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs font-bold text-amber-800">
+                                Pilih anggota Tim Pengawas atau Saksi di Bagian 3 terlebih dahulu untuk membagi role di lokasi ini.
+                              </div>
+                            );
+                          }
+                          return (
+                            <div className="space-y-2">
+                              {assignedPeople.map(nama => {
+                                const isSaksi = !formData.tim_tugas.includes(nama) && formData.saksi.includes(nama);
+                                const activeRole = loc.penugasan_role?.[nama];
+                                const roleOptions: { key: InspectionRoleWeb; label: string }[] = [
+                                  { key: 'dokumentasi', label: 'Dokumentasi' },
+                                  { key: 'dokumen_paraf', label: 'Cek Dokumen & Paraf' },
+                                  { key: 'lengkap', label: 'Lengkap' }
+                                ];
+                                return (
+                                  <div
+                                    key={`role-${loc.id}-${nama}`}
+                                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 bg-white border border-slate-200 rounded-lg"
+                                  >
+                                    <div className="flex items-center gap-2 min-w-0">
+                                      <span className="text-xs font-black text-slate-900 truncate">
+                                        {nama}
+                                      </span>
+                                      {isSaksi && (
+                                        <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 uppercase shrink-0">
+                                          Saksi
+                                        </span>
+                                      )}
+                                    </div>
+                                    <div className="flex items-center gap-1.5 flex-wrap">
+                                      {roleOptions.map(opt => {
+                                        const isActive = activeRole === opt.key;
+                                        return (
+                                          <button
+                                            key={opt.key}
+                                            type="button"
+                                            onClick={() => toggleLocationRole(idx, nama, opt.key)}
+                                            className={`px-2.5 py-1 rounded-md text-xs font-bold border transition-all ${
+                                              isActive
+                                                ? 'bg-teal-600 text-white border-teal-600'
+                                                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                                            }`}
+                                          >
+                                            {opt.label}
+                                          </button>
+                                        );
+                                      })}
+                                    </div>
                                   </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        )}
+                                );
+                              })}
+                            </div>
+                          );
+                        })()}
                       </div>
 
                     </div>
