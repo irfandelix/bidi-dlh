@@ -46,7 +46,8 @@ export async function GET(request: Request) {
     const { data, error } = await supabase
       .from('pengaduans')
       .select('*')
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: false })
+      .limit(120);
 
     if (error) {
       console.error('Supabase error:', error);

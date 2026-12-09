@@ -30,7 +30,8 @@ export async function GET(request: Request) {
       const { data: agendaData, error: agendaError } = await supabase
         .from('pengawasan_lapangans')
         .select('*, bap_pengawasans(id, data_matriks_c, ttd_tim)')
-        .order('tanggal_kunjungan', { ascending: false });
+        .order('tanggal_kunjungan', { ascending: false })
+        .limit(120);
 
       if (agendaError) throw agendaError;
 

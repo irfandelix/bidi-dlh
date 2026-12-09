@@ -24,9 +24,11 @@ export async function GET(request: Request) {
       ? 'id, no_urut, tahun, nama_kegiatan, nama_pemrakarsa, jenis_dokumen, status_tahapan, nomor_checklist, nomor_registrasi_amdalnet'
       : mode === 'map'
         ? 'id, nama_kegiatan, nama_pemrakarsa, lokasi_kegiatan, jenis_dokumen, tahun, latitude, longitude, status_tahapan'
-        : mode === 'summary'
-          ? 'id, no_urut, tahun, nama_kegiatan, nama_pemrakarsa, status_tahapan, jenis_dokumen, tanggal_pemeriksaan, nomor_ba_pemeriksaan, arsip_fisik, created_at'
-          : '*';
+        : mode === 'mobile'
+          ? 'id, no_urut, tahun, nama_kegiatan, nama_pemrakarsa, jenis_dokumen, status_tahapan, tanggal_masuk_dokumen, nomor_checklist, lokasi_kegiatan, status_perizinan, latitude, longitude'
+          : mode === 'summary'
+            ? 'id, no_urut, tahun, nama_kegiatan, nama_pemrakarsa, status_tahapan, jenis_dokumen, tanggal_pemeriksaan, nomor_ba_pemeriksaan, arsip_fisik, created_at'
+            : '*';
 
     let query = supabase
       .from('dokumens')
