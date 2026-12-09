@@ -25,7 +25,7 @@ export async function GET(request: Request) {
       : mode === 'map'
         ? 'id, nama_kegiatan, nama_pemrakarsa, lokasi_kegiatan, jenis_dokumen, tahun, latitude, longitude, status_tahapan'
         : mode === 'mobile'
-          ? 'id, no_urut, tahun, nama_kegiatan, nama_pemrakarsa, jenis_dokumen, status_tahapan, tanggal_masuk_dokumen, nomor_checklist, lokasi_kegiatan, status_perizinan, latitude, longitude'
+          ? 'id, no_urut, tahun, nama_kegiatan, nama_pemrakarsa, jenis_dokumen, status_tahapan, tanggal_masuk_dokumen, nomor_checklist, lokasi_kegiatan, latitude, longitude'
           : mode === 'summary'
             ? 'id, no_urut, tahun, nama_kegiatan, nama_pemrakarsa, status_tahapan, jenis_dokumen, tanggal_pemeriksaan, nomor_ba_pemeriksaan, arsip_fisik, created_at'
             : '*';
