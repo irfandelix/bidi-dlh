@@ -546,14 +546,13 @@ export default function RegistrasiPage() {
                         <label className="block mb-2 text-sm font-black text-slate-900 uppercase">Perihal</label>
                         <input type="text" name="perihal_surat_permohonan" placeholder="Permohonan Pemeriksaan Dokumen..." className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:bg-white focus:shadow-sm transition-all outline-none" />
                       </div>
+                    </div>
+
+                    <div className="space-y-4">
                       <div>
                         <label className="block mb-2 text-sm font-black text-slate-900 uppercase">Nama Kegiatan <span className="text-rose-500">*</span></label>
                         <input type="text" name="nama_kegiatan" required placeholder="Nama kegiatan atau proyek..." className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:bg-white focus:shadow-sm transition-all outline-none" />
                       </div>
-                      <LokasiKegiatanFields required={false} />
-                    </div>
-
-                    <div className="space-y-4">
                       <div>
                         <label className="block mb-2 text-sm font-black text-slate-900 uppercase">Jenis Kegiatan</label>
                         <select name="jenis_kegiatan" className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:bg-white focus:shadow-sm transition-all outline-none cursor-pointer">
@@ -568,6 +567,10 @@ export default function RegistrasiPage() {
                         <label className="block mb-2 text-sm font-black text-slate-900 uppercase">Tanggal Masuk Dokumen <span className="text-rose-500">*</span></label>
                         <input type="date" name="tanggal_masuk_dokumen" required defaultValue={new Date().toISOString().split('T')[0]} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:bg-white focus:shadow-sm transition-all outline-none cursor-pointer" />
                       </div>
+                    </div>
+
+                    <div className="md:col-span-2 pt-2 border-t border-slate-200">
+                      <LokasiKegiatanFields required={false} />
                     </div>
 
                     {/* JENIS DOKUMEN: Kartu Pilihan (Bisa langsung diklik 1) */}
