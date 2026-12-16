@@ -355,6 +355,26 @@ export default function DaftarPerizinanPage() {
     return stages.find(s => s.statuses.includes(status)) || stages[1]; // default to Uji Admin if not found
   };
 
+  const getEffectiveStage = (d: any) => {
+    const statusStage = getStageForStatus(d?.status_tahapan, d);
+    if (!d) return statusStage;
+    const fisik = parseJsonObject(d.arsip_fisik);
+    let highestNumberedId = 0;
+    for (const stage of stages) {
+      if (getStageDocNumber(d, stage.id)) {
+        highestNumberedId = Math.max(highestNumberedId, stage.id);
+      }
+    }
+    if (d.tanggal_penerimaan_jilidan || fisik?.dokumenCetak || fisik?.urlDokumenCetak) {
+      highestNumberedId = Math.max(highestNumberedId, 11);
+    }
+    if (fisik?.pkplhArsip || fisik?.urlPkplh) {
+      highestNumberedId = Math.max(highestNumberedId, 12);
+    }
+    const effectiveId = Math.max(statusStage.id, highestNumberedId);
+    return stages.find(s => s.id === effectiveId) || statusStage;
+  };
+
   // Filter docs based on active group
   const activeDocs = docs.filter(d => {
     const matchesGroup = activeGroup.filterFn(d);
@@ -879,18 +899,24 @@ export default function DaftarPerizinanPage() {
                         </div>
                       </td>
                     </tr>
-                    {expandedRows.includes(d.id) && (
+                    {expandedRows.includes(d.id) && (() => {
+                        const statusStage = getStageForStatus(d.status_tahapan, d);
+                        const effectiveStage = getEffectiveStage(d);
+                        const activeStageLabel = effectiveStage.id > statusStage.id
+                          ? effectiveStage.shortTitle.replace(' (MPP)', '').replace(' (DLH)', '')
+                          : (d.status_tahapan === 'Pengembalian BA' ? 'MENUNGGU PENYERAHAN BA OLEH MPP' : d.status_tahapan === 'Pengembalian Revisi' ? 'MENUNGGU PENYERAHAN BA REVISI OLEH MPP' : d.status_tahapan === 'DIKEMBALIKAN' ? 'MENUNGGU TERIMA PERBAIKAN BA OLEH MPP' : d.status_tahapan === 'Dikembalikan Revisi' ? 'MENUNGGU TERIMA PERBAIKAN REVISI OLEH MPP' : d.status_tahapan || 'Registrasi');
+                        return (
                         <tr className="bg-slate-50 border-b border-slate-200 cursor-default" onClick={e => e.stopPropagation()}>
                             <td colSpan={5} className="p-6 max-w-0">
                                 <div className="w-full mx-auto overflow-x-auto overflow-y-hidden pb-16">
-                                  <h4 className="text-xs font-bold text-slate-600 mb-8 text-center sticky left-0">Progress Dokumen (Tahapan Aktif: {d.status_tahapan === 'Pengembalian BA' ? 'MENUNGGU PENYERAHAN BA OLEH MPP' : d.status_tahapan === 'Pengembalian Revisi' ? 'MENUNGGU PENYERAHAN BA REVISI OLEH MPP' : d.status_tahapan === 'DIKEMBALIKAN' ? 'MENUNGGU TERIMA PERBAIKAN BA OLEH MPP' : d.status_tahapan === 'Dikembalikan Revisi' ? 'MENUNGGU TERIMA PERBAIKAN REVISI OLEH MPP' : d.status_tahapan || 'Registrasi'})</h4>
+                                  <h4 className="text-xs font-bold text-slate-600 mb-8 text-center sticky left-0">Progress Dokumen (Tahapan Aktif: {activeStageLabel})</h4>
                                   <div className="flex items-center justify-between relative mt-4 mb-4 min-w-[1150px]">
                                       <div className="absolute left-4 right-4 top-1/2 -translate-y-1/2 h-1.5 bg-slate-200 rounded-full z-0"></div>
-                                      <div className="absolute left-4 top-1/2 -translate-y-1/2 h-1.5 bg-emerald-500 rounded-full z-0 transition-all duration-300" style={{ width: `${Math.min(100, ((getStageForStatus(d.status_tahapan, d).id - 1) / 11) * 100)}%` }}></div>
+                                      <div className="absolute left-4 top-1/2 -translate-y-1/2 h-1.5 bg-emerald-500 rounded-full z-0 transition-all duration-300" style={{ width: `${Math.min(100, ((effectiveStage.id - 1) / 11) * 100)}%` }}></div>
                                       
                                       {stages.map(stageData => {
                                           const stepId = stageData.id;
-                                          const currentStageId = getStageForStatus(d.status_tahapan, d).id;
+                                          const currentStageId = effectiveStage.id;
                                           
                                           let hasData = false;
                                           if (stepId === 1) hasData = true;
@@ -938,7 +964,8 @@ export default function DaftarPerizinanPage() {
                                 </div>
                             </td>
                         </tr>
-                    )}
+                        );
+                    })()}
                     </React.Fragment>
                     );
                   })
@@ -1083,7 +1110,8 @@ export default function DaftarPerizinanPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {stages.map((stage) => {
                   const Icon = stage.icon;
-                  const isCurrent = stage.statuses.includes(selectedDoc.status_tahapan);
+                  const modalActiveStageId = getEffectiveStage(selectedDoc).id;
+                  const isCurrent = stage.id === modalActiveStageId;
                   const isDisabled = false;
                   const docNumber = getStageDocNumber(selectedDoc, stage.id);
                   const templateCfg = getStageTemplateConfig(selectedDoc, stage.id);
