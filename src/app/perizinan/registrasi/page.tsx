@@ -23,6 +23,64 @@ const OPSI_JENIS_DOKUMEN = [
   { value: "Permohonan Perubahan Dokumen Lingkungan", label: "Permohonan Perubahan Dokumen Lingkungan" },
 ];
 
+function LokasiKegiatanFields({ required = false }: { required?: boolean }) {
+  return (
+    <div className="space-y-3">
+      <div>
+        <label className="block mb-2 text-sm font-black text-slate-900 uppercase">
+          Alamat {required && <span className="text-rose-500">*</span>}
+        </label>
+        <input
+          type="text"
+          name="lokasi_alamat"
+          required={required}
+          placeholder="Jalan / Dukuh / RT RW..."
+          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:bg-white focus:shadow-sm transition-all outline-none"
+        />
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label className="block mb-1.5 text-xs font-black text-slate-700 uppercase">
+            Desa / Kelurahan {required && <span className="text-rose-500">*</span>}
+          </label>
+          <input
+            type="text"
+            name="lokasi_desa"
+            required={required}
+            placeholder="Contoh: Sragen Wetan"
+            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:bg-white focus:shadow-sm transition-all outline-none"
+          />
+        </div>
+        <div>
+          <label className="block mb-1.5 text-xs font-black text-slate-700 uppercase">
+            Kecamatan {required && <span className="text-rose-500">*</span>}
+          </label>
+          <input
+            type="text"
+            name="lokasi_kecamatan"
+            required={required}
+            placeholder="Contoh: Sragen"
+            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:bg-white focus:shadow-sm transition-all outline-none"
+          />
+        </div>
+        <div>
+          <label className="block mb-1.5 text-xs font-black text-slate-700 uppercase">
+            Kabupaten {required && <span className="text-rose-500">*</span>}
+          </label>
+          <input
+            type="text"
+            name="lokasi_kabupaten"
+            required={required}
+            defaultValue="Kabupaten Sragen"
+            placeholder="Kabupaten Sragen"
+            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:bg-white focus:shadow-sm transition-all outline-none"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function RegistrasiPage() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<'manual' | 'amdalnet'>('manual');
@@ -206,7 +264,19 @@ export default function RegistrasiPage() {
     data.nama_kegiatan = rawData.nama_kegiatan;
     data.jenis_dokumen = rawData.jenis_dokumen || selectedJenisDokumen;
     data.nama_pemrakarsa = rawData.nama_pemrakarsa;
-    data.lokasi_kegiatan = rawData.lokasi_kegiatan;
+    const alamatPart = String(rawData.lokasi_alamat || '').trim();
+    const desaPart = String(rawData.lokasi_desa || '').trim();
+    const kecPart = String(rawData.lokasi_kecamatan || '').trim();
+    const kabPart = String(rawData.lokasi_kabupaten || '').trim();
+    const composedLokasi = [
+      alamatPart,
+      desaPart ? `Desa/Kel. ${desaPart}` : '',
+      kecPart ? `Kec. ${kecPart}` : '',
+      kabPart,
+    ]
+      .filter(Boolean)
+      .join(', ');
+    data.lokasi_kegiatan = composedLokasi || rawData.lokasi_kegiatan || '';
     data.jenis_kegiatan = rawData.jenis_kegiatan;
     data.besaran_luasan = rawData.besaran_luasan;
     data.satuan_luasan = rawData.satuan_luasan;
@@ -480,10 +550,7 @@ export default function RegistrasiPage() {
                         <label className="block mb-2 text-sm font-black text-slate-900 uppercase">Nama Kegiatan <span className="text-rose-500">*</span></label>
                         <input type="text" name="nama_kegiatan" required placeholder="Nama kegiatan atau proyek..." className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:bg-white focus:shadow-sm transition-all outline-none" />
                       </div>
-                      <div>
-                        <label className="block mb-2 text-sm font-black text-slate-900 uppercase">Lokasi Kegiatan</label>
-                        <textarea name="lokasi_kegiatan" rows={2} placeholder="Alamat lengkap kegiatan..." className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:bg-white focus:shadow-sm transition-all outline-none"></textarea>
-                      </div>
+                      <LokasiKegiatanFields required={false} />
                     </div>
 
                     <div className="space-y-4">
@@ -761,8 +828,7 @@ export default function RegistrasiPage() {
                       </div>
                     </div>
                     <div className="md:col-span-2">
-                      <label className="block mb-2 text-sm font-black text-slate-900 uppercase">Lokasi Kegiatan (Alamat) <span className="text-rose-500">*</span></label>
-                      <textarea name="lokasi_kegiatan" required rows={2} placeholder="Alamat lengkap..." className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 focus:bg-white focus:shadow-sm outline-none transition-all"></textarea>
+                      <LokasiKegiatanFields required={true} />
                     </div>
                   </div>
                 </div>
