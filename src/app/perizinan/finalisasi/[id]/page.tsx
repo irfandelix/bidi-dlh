@@ -3,12 +3,14 @@
 import { use, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, Loader2, CheckCircle2, Award, BookCopy, FileText, ClipboardCheck, Zap, Copy, Check, RefreshCw, Upload, ExternalLink } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Award, ClipboardCheck, Upload, ExternalLink } from 'lucide-react';
 import LottieLoader from '@/components/LottieLoader';
 import { appAlert } from '@/components/AppDialogProvider';
 import PerizinanUploadModal from '@/components/PerizinanUploadModal';
 import PerizinanInfoCard from '@/components/PerizinanInfoCard';
 import { parseJsonObject } from '@/lib/json-utils';
+import FinalisasiRpdCard from './FinalisasiRpdCard';
+import FinalisasiSkCard from './FinalisasiSkCard';
 
 export default function FinalisasiPage({ params }: { params: Promise<{ id: string }> }) {
   const unwrappedParams = use(params);
@@ -278,82 +280,19 @@ export default function FinalisasiPage({ params }: { params: Promise<{ id: strin
         <form onSubmit={handleSubmit} className="space-y-8">
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {/* Bagian RPD */}
-            <div className="space-y-4 p-6 border border-outline-variant bg-error-container text-on-error-container rounded-2xl shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
-              <div className="absolute -top-4 -right-4 p-3 text-rose-200/50 transform rotate-12"><BookCopy size={100} /></div>
-              <h3 className="font-bold text-on-surface flex items-center gap-2 relative z-10 text-lg uppercase tracking-wide">
-                <span className="bg-primary text-on-primary text-on-primary w-8 h-8 rounded-lg flex items-center justify-center text-sm shadow-sm">1</span> Finalisasi Risalah
-              </h3>
-              
-              <div className="relative z-10">
-                <label className="block text-xs font-bold text-on-surface mb-2 uppercase tracking-wider">Tanggal Pembuatan Risalah</label>
-                <input type="date" name="tanggal_risalah" defaultValue={doc.tanggal_risalah || new Date().toISOString().split('T')[0]}
-                  className="w-full bg-surface border border-outline-variant text-on-surface text-sm font-bold rounded-xl p-3 focus:shadow-sm hover:shadow-md transition-shadow transition-all outline-none" />
-              </div>
-
-              <div className="relative z-10 space-y-2.5">
-                <label className="block text-xs font-bold text-on-surface uppercase tracking-wider">Nomor Risalah (RPD)</label>
-                <input type="hidden" id="nomor_risalah_input" name="nomor_risalah" value={nomorRisalah} />
-                {nomorRisalah ? (
-                  <div className="space-y-2.5">
-                    <div className="w-full bg-white border border-outline-variant text-on-surface text-sm font-bold font-mono rounded-xl p-3 shadow-sm break-all">
-                      {nomorRisalah}
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={handleCopyNomorRisalah}
-                        className="flex-1 sm:flex-none px-4 py-2.5 bg-white hover:bg-slate-100 text-on-surface font-bold rounded-xl border border-outline-variant shadow-sm transition-all uppercase text-xs flex items-center justify-center gap-1.5"
-                        title="Salin Nomor Risalah"
-                      >
-                        {copiedNomor ? <Check size={15} className="text-emerald-600" /> : <Copy size={15} />}
-                        <span>{copiedNomor ? 'Tersalin' : 'Salin'}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleSimpanTanggalDanGenerateNomorRisalah}
-                        disabled={isGeneratingNomor}
-                        className="flex-1 sm:flex-none px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl border border-emerald-700 shadow-sm transition-all uppercase text-xs flex items-center justify-center gap-1.5 disabled:opacity-50"
-                        title="Simpan perubahan tanggal & perbarui nomor RPD"
-                      >
-                        <RefreshCw size={15} className={isGeneratingNomor ? 'animate-spin' : ''} />
-                        <span>{isGeneratingNomor ? 'Proses...' : 'Update Tanggal'}</span>
-                      </button>
-                    </div>
-                    <p className="text-xs text-on-surface font-bold">
-                      ✅ {doc.tanggal_risalah ? `Tanggal (${doc.tanggal_risalah}) & Nomor RPD sudah tersimpan.` : 'Nomor RPD sudah tersimpan.'}
-                    </p>
-                  </div>
-                ) : (
-                  <button type="button" 
-                    onClick={handleSimpanTanggalDanGenerateNomorRisalah}
-                    disabled={isGeneratingNomor}
-                    className="w-full px-4 py-3 min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl border border-emerald-700 shadow-sm hover:shadow-md transition-all uppercase tracking-wider text-xs flex items-center justify-center gap-2 disabled:opacity-50">
-                    <Zap size={16} /> {isGeneratingNomor ? 'Menyimpan & Generate...' : 'Simpan Tanggal & Generate Nomor RPD'}
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* Bagian SK */}
-            <div className="space-y-4 p-6 border border-outline-variant bg-blue-100 rounded-2xl shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
-              <div className="absolute -top-4 -right-4 p-3 text-blue-200/50 transform -rotate-12"><Award size={100} /></div>
-              <h3 className="font-bold text-on-surface flex items-center gap-2 relative z-10 text-lg uppercase tracking-wide">
-                <span className="bg-primary text-on-primary text-on-primary w-8 h-8 rounded-lg flex items-center justify-center text-sm shadow-sm">2</span> Penyerahan SK
-              </h3>
-              
-              <div className="relative z-10">
-                <label className="block text-xs font-bold text-on-surface mb-2 uppercase tracking-wider">Nomor SK / Rekomendasi</label>
-                <input type="text" name="nomor_sk" defaultValue={doc.nomor_sk || ''} placeholder="Contoh: 660.1/123/DLH/2026"
-                  className="w-full bg-surface border border-outline-variant text-on-surface text-sm font-bold rounded-xl p-3 focus:shadow-sm hover:shadow-md transition-shadow transition-all outline-none" />
-              </div>
-
-              <div className="relative z-10">
-                <label className="block text-xs font-bold text-on-surface mb-2 uppercase tracking-wider">Tanggal Penyerahan SK</label>
-                <input type="date" name="tanggal_penyerahan_sk" defaultValue={doc.tanggal_penyerahan_sk || ''}
-                  className="w-full bg-surface border border-outline-variant text-on-surface text-sm font-bold rounded-xl p-3 focus:shadow-sm hover:shadow-md transition-shadow transition-all outline-none" />
-              </div>
-            </div>
+            <FinalisasiRpdCard
+              defaultTanggalRisalah={doc.tanggal_risalah || new Date().toISOString().split('T')[0]}
+              savedTanggalRisalah={doc.tanggal_risalah}
+              nomorRisalah={nomorRisalah}
+              copiedNomor={copiedNomor}
+              isGeneratingNomor={isGeneratingNomor}
+              onCopyNomor={handleCopyNomorRisalah}
+              onGenerateOrUpdate={handleSimpanTanggalDanGenerateNomorRisalah}
+            />
+            <FinalisasiSkCard
+              defaultNomorSk={doc.nomor_sk || ''}
+              defaultTanggalPenyerahanSk={doc.tanggal_penyerahan_sk || ''}
+            />
           </div>
 
           <div className="pt-8 border-t border-outline-variant mt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
