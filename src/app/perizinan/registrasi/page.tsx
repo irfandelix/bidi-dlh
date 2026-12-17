@@ -827,6 +827,7 @@ export default function RegistrasiPage() {
                         <select name="satuan_luasan" className="w-1/3 bg-slate-100 border border-slate-200 rounded-r-xl px-4 py-3 text-sm font-black text-slate-900 outline-none cursor-pointer">
                             <option value="m2">m²</option>
                             <option value="Ha">Ha</option>
+                            <option value="KM">KM</option>
                         </select>
                       </div>
                     </div>
