@@ -145,6 +145,7 @@ export default function Home() {
   const sidangsByDate = useMemo(() => {
     const map: Record<string, any[]> = {};
     allPerizinan.forEach(item => {
+      if (String(item.jenis_dokumen || '').trim().toUpperCase() === 'SPPL') return;
       const af = parseJsonObject(item.arsip_fisik);
       const rawDate = item.tanggal_undangan_sidang || af?.tanggalUndanganSidang || item.tanggal_pemeriksaan || item.tanggal_ba_pemeriksaan;
       if (!rawDate) return;
