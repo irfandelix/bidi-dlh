@@ -1,0 +1,256 @@
+'use client';
+
+import React, { useMemo, useState } from 'react';
+
+interface ActivityHeatmapProps {
+  perizinan: any[];
+  pengawasan: any[];
+  pengaduan: any[];
+}
+
+interface DayCounts {
+  date: string;
+  izin: number;
+  pengawasan: number;
+  pengaduan: number;
+  total: number;
+  inRange: boolean;
+}
+
+const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const DAY_LABELS = ['', 'Sen', '', 'Rab', '', 'Jum', ''];
+
+function toDateKey(raw: unknown): string | null {
+  if (!raw) return null;
+  const s = String(raw).trim();
+  const match = s.match(/^(\d{4}-\d{2}-\d{2})/);
+  return match ? match[1] : null;
+}
+
+function formatDateKeyLocal(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function getCellClass(total: number, inRange: boolean): string {
+  if (!inRange) return 'bg-transparent border-transparent';
+  if (total <= 0) return 'bg-slate-100 border-slate-200/70 hover:border-slate-400';
+  if (total === 1) return 'bg-emerald-200 border-emerald-300/80 hover:border-emerald-500';
+  if (total <= 3) return 'bg-emerald-400 border-emerald-500/80 hover:border-emerald-700';
+  if (total <= 5) return 'bg-emerald-500 border-emerald-600/80 hover:border-emerald-800';
+  return 'bg-emerald-700 border-emerald-800/80 hover:border-emerald-950';
+}
+
+/** GitHub-style 1-year daily activity heatmap for izin masuk, pengawasan, and pengaduan masuk. */
+export default function ActivityHeatmap({ perizinan, pengawasan, pengaduan }: ActivityHeatmapProps) {
+  const [selectedDay, setSelectedDay] = useState<DayCounts | null>(null);
+
+  const { weeks, monthHeaders, totals } = useMemo(() => {
+    const countsByDate: Record<string, { izin: number; pengawasan: number; pengaduan: number }> = {};
+    const ensure = (k: string) => {
+      if (!countsByDate[k]) countsByDate[k] = { izin: 0, pengawasan: 0, pengaduan: 0 };
+      return countsByDate[k];
+    };
+
+    perizinan.forEach((item) => {
+      const k = toDateKey(item.tanggal_masuk_dokumen || item.created_at);
+      if (k) ensure(k).izin += 1;
+    });
+    pengawasan.forEach((item) => {
+      const k = toDateKey(item.tanggal_kunjungan);
+      if (k) ensure(k).pengawasan += 1;
+    });
+    pengaduan.forEach((item) => {
+      const k = toDateKey(item.tanggal || item.created_at);
+      if (k) ensure(k).pengaduan += 1;
+    });
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const startRange = new Date(today);
+    startRange.setDate(today.getDate() - 364);
+
+    // Align grid start to Sunday of startRange's week
+    const gridStart = new Date(startRange);
+    gridStart.setDate(startRange.getDate() - startRange.getDay());
+
+    const builtWeeks: DayCounts[][] = [];
+    const headers: { col: number; label: string }[] = [];
+    let lastMonth = -1;
+    let totalAll = 0;
+    let totalIzin = 0;
+    let totalPengawasan = 0;
+    let totalPengaduan = 0;
+
+    const cursor = new Date(gridStart);
+    let colIdx = 0;
+
+    while (cursor <= today) {
+      const week: DayCounts[] = [];
+      for (let row = 0; row < 7; row++) {
+        const key = formatDateKeyLocal(cursor);
+        const inRange = cursor >= startRange && cursor <= today;
+        const c = countsByDate[key] || { izin: 0, pengawasan: 0, pengaduan: 0 };
+        const total = c.izin + c.pengawasan + c.pengaduan;
+
+        if (inRange) {
+          totalAll += total;
+          totalIzin += c.izin;
+          totalPengawasan += c.pengawasan;
+          totalPengaduan += c.pengaduan;
+        }
+
+        if (row === 0 && inRange) {
+          const m = cursor.getMonth();
+          if (m !== lastMonth) {
+            headers.push({ col: colIdx, label: MONTH_SHORT[m] });
+            lastMonth = m;
+          }
+        }
+
+        week.push({
+          date: key,
+          izin: c.izin,
+          pengawasan: c.pengawasan,
+          pengaduan: c.pengaduan,
+          total,
+          inRange,
+        });
+        cursor.setDate(cursor.getDate() + 1);
+      }
+      builtWeeks.push(week);
+      colIdx += 1;
+    }
+
+    return {
+      weeks: builtWeeks,
+      monthHeaders: headers,
+      totals: { totalAll, totalIzin, totalPengawasan, totalPengaduan },
+    };
+  }, [perizinan, pengawasan, pengaduan]);
+
+  const formatIndoDate = (dateStr: string) => {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString('id-ID', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+  };
+
+  return (
+    <div className="p-6 md:p-8 space-y-5">
+      {/* Ringkasan 1 Tahun */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-sm md:text-base font-black text-slate-900 tabular-nums">
+            {totals.totalAll} aktivitas dalam 1 tahun terakhir
+          </p>
+          <p className="text-xs font-medium text-slate-500">
+            Gabungan izin masuk, pengawasan lapangan yang dilaksanakan, dan pengaduan masuk.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 text-xs font-bold tabular-nums">
+          <span className="px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200">
+            Izin Masuk: {totals.totalIzin}
+          </span>
+          <span className="px-2.5 py-1 rounded-xl bg-sky-50 text-sky-800 border border-sky-200">
+            Pengawasan: {totals.totalPengawasan}
+          </span>
+          <span className="px-2.5 py-1 rounded-xl bg-rose-50 text-rose-800 border border-rose-200">
+            Pengaduan: {totals.totalPengaduan}
+          </span>
+        </div>
+      </div>
+
+      {/* Grid Heatmap */}
+      <div className="overflow-x-auto pb-2">
+        <div className="inline-block min-w-full">
+          {/* Header Bulan */}
+          <div className="flex items-center mb-1.5 pl-9">
+            <div className="relative h-4 w-full" style={{ minWidth: `${weeks.length * 16}px` }}>
+              {monthHeaders.map((mh, i) => (
+                <span
+                  key={`${mh.label}-${i}`}
+                  className="absolute text-[11px] font-bold text-slate-500"
+                  style={{ left: `${mh.col * 16}px` }}
+                >
+                  {mh.label}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-start gap-2">
+            {/* Label Hari */}
+            <div className="grid grid-rows-7 gap-1 w-7 shrink-0 text-[11px] font-bold text-slate-500">
+              {DAY_LABELS.map((lbl, idx) => (
+                <span key={idx} className="h-3 leading-3 flex items-center">
+                  {lbl}
+                </span>
+              ))}
+            </div>
+
+            {/* Kolom Minggu */}
+            <div className="flex gap-1">
+              {weeks.map((week, wIdx) => (
+                <div key={wIdx} className="grid grid-rows-7 gap-1">
+                  {week.map((day) => (
+                    <button
+                      key={day.date}
+                      type="button"
+                      disabled={!day.inRange}
+                      onMouseEnter={() => day.inRange && setSelectedDay(day)}
+                      onFocus={() => day.inRange && setSelectedDay(day)}
+                      onClick={() => day.inRange && setSelectedDay(day)}
+                      aria-label={
+                        day.inRange
+                          ? `${formatIndoDate(day.date)}: ${day.total} aktivitas (Izin ${day.izin}, Pengawasan ${day.pengawasan}, Pengaduan ${day.pengaduan})`
+                          : undefined
+                      }
+                      title={
+                        day.inRange
+                          ? `${formatIndoDate(day.date)} | Total: ${day.total} (Izin: ${day.izin}, Pengawasan: ${day.pengawasan}, Pengaduan: ${day.pengaduan})`
+                          : undefined
+                      }
+                      className={`w-3 h-3 rounded-[3px] border transition-colors ${getCellClass(day.total, day.inRange)} ${
+                        selectedDay?.date === day.date ? 'ring-2 ring-slate-900 ring-offset-1' : ''
+                      }`}
+                    />
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Footer: Detail Tanggal Terpilih & Skala Warna */}
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 text-xs">
+        <div className="text-slate-600 font-semibold">
+          {selectedDay ? (
+            <span className="tabular-nums">
+              <strong className="text-slate-900">{formatIndoDate(selectedDay.date)}</strong>: {selectedDay.total} aktivitas
+              {' '}(Izin Masuk {selectedDay.izin}, Pengawasan {selectedDay.pengawasan}, Pengaduan {selectedDay.pengaduan})
+            </span>
+          ) : (
+            <span className="text-slate-400">Arahkan kursor atau klik kotak tanggal untuk melihat rincian aktivitas.</span>
+          )}
+        </div>
+
+        <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
+          <span>Sedikit</span>
+          <span className="w-3 h-3 rounded-[3px] bg-slate-100 border border-slate-200/70" />
+          <span className="w-3 h-3 rounded-[3px] bg-emerald-200 border border-emerald-300/80" />
+          <span className="w-3 h-3 rounded-[3px] bg-emerald-400 border border-emerald-500/80" />
+          <span className="w-3 h-3 rounded-[3px] bg-emerald-500 border border-emerald-600/80" />
+          <span className="w-3 h-3 rounded-[3px] bg-emerald-700 border border-emerald-800/80" />
+          <span>Banyak</span>
+        </div>
+      </div>
+    </div>
+  );
+}

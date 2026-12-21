@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { createClient } from '@/lib/supabase/client';
 import LottieLoader from '@/components/LottieLoader';
+import ActivityHeatmap from '@/components/ActivityHeatmap';
 import { parseJsonObject } from '@/lib/json-utils';
 
 export default function Home() {
@@ -24,6 +25,7 @@ export default function Home() {
   const [allPerizinan, setAllPerizinan] = useState<any[]>([]);
   const [allPengawasan, setAllPengawasan] = useState<any[]>([]);
   const [allPengaduan, setAllPengaduan] = useState<any[]>([]);
+  const [calendarTab, setCalendarTab] = useState<'calendar' | 'heatmap'>('calendar');
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState<string | null>(null);
 
@@ -359,43 +361,80 @@ export default function Home() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            {/* Legend Pills */}
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-xl shadow-xs">
-                <span className="w-2 h-2 rounded-full bg-emerald-600"></span> Sidang Lingkungan
-              </span>
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-700 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-xl shadow-xs">
-                <span className="w-2 h-2 rounded-full bg-sky-600"></span> Pengawasan Lapangan
-              </span>
+            {/* Tab Switcher */}
+            <div className="inline-flex bg-white border border-slate-200 rounded-xl p-1 shadow-xs">
+              <button
+                type="button"
+                onClick={() => setCalendarTab('calendar')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-colors ${
+                  calendarTab === 'calendar'
+                    ? 'bg-slate-900 text-white'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Kalender
+              </button>
+              <button
+                type="button"
+                onClick={() => setCalendarTab('heatmap')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-colors ${
+                  calendarTab === 'heatmap'
+                    ? 'bg-emerald-600 text-white'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Heatmap Tahunan
+              </button>
             </div>
 
-            {/* Month Navigation */}
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={prevMonth}
-                aria-label="Bulan sebelumnya"
-                className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center bg-white border border-slate-200 hover:bg-slate-100 rounded-xl shadow-xs transition-colors"
-                title="Bulan Sebelumnya"
-              >
-                <ChevronLeft size={16} />
-              </button>
-              <span className="px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl font-black text-xs uppercase tracking-wider text-slate-800 shadow-xs min-w-[130px] text-center tabular-nums">
-                {currentMonthLabel}
-              </span>
-              <button
-                type="button"
-                onClick={nextMonth}
-                aria-label="Bulan berikutnya"
-                className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center bg-white border border-slate-200 hover:bg-slate-100 rounded-xl shadow-xs transition-colors"
-                title="Bulan Berikutnya"
-              >
-                <ChevronRight size={16} />
-              </button>
-            </div>
+            {calendarTab === 'calendar' && (
+              <>
+                {/* Legend Pills */}
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-xl shadow-xs">
+                    <span className="w-2 h-2 rounded-full bg-emerald-600"></span> Sidang Lingkungan
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-700 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-xl shadow-xs">
+                    <span className="w-2 h-2 rounded-full bg-sky-600"></span> Pengawasan Lapangan
+                  </span>
+                </div>
+
+                {/* Month Navigation */}
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={prevMonth}
+                    aria-label="Bulan sebelumnya"
+                    className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center bg-white border border-slate-200 hover:bg-slate-100 rounded-xl shadow-xs transition-colors"
+                    title="Bulan Sebelumnya"
+                  >
+                    <ChevronLeft size={16} />
+                  </button>
+                  <span className="px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl font-black text-xs uppercase tracking-wider text-slate-800 shadow-xs min-w-[130px] text-center tabular-nums">
+                    {currentMonthLabel}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={nextMonth}
+                    aria-label="Bulan berikutnya"
+                    className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center bg-white border border-slate-200 hover:bg-slate-100 rounded-xl shadow-xs transition-colors"
+                    title="Bulan Berikutnya"
+                  >
+                    <ChevronRight size={16} />
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
 
+        {calendarTab === 'heatmap' ? (
+          <ActivityHeatmap
+            perizinan={allPerizinan}
+            pengawasan={allPengawasan}
+            pengaduan={allPengaduan}
+          />
+        ) : (
         <div className="p-6 md:p-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
           
           {/* Kolom Kiri: Grid Kalender Bulan */}
@@ -588,6 +627,7 @@ export default function Home() {
           </div>
 
         </div>
+        )}
       </div>
 
       {/* STATISTIC CARDS: PERIZINAN */}
