@@ -40,13 +40,50 @@ function formatDateKeyLocal(d: Date): string {
   return `${y}-${m}-${day}`;
 }
 
-function getCellClass(total: number, inRange: boolean): string {
+type FilterKey = 'all' | 'izin' | 'pengawasan' | 'pengaduan';
+
+const PALETTES: Record<'emerald' | 'sky' | 'rose', [string, string, string, string]> = {
+  emerald: [
+    'bg-emerald-200 border-emerald-300/80 hover:border-emerald-500',
+    'bg-emerald-400 border-emerald-500/80 hover:border-emerald-700',
+    'bg-emerald-500 border-emerald-600/80 hover:border-emerald-800',
+    'bg-emerald-700 border-emerald-800/80 hover:border-emerald-950',
+  ],
+  sky: [
+    'bg-sky-200 border-sky-300/80 hover:border-sky-500',
+    'bg-sky-400 border-sky-500/80 hover:border-sky-700',
+    'bg-sky-500 border-sky-600/80 hover:border-sky-800',
+    'bg-sky-700 border-sky-800/80 hover:border-sky-950',
+  ],
+  rose: [
+    'bg-rose-200 border-rose-300/80 hover:border-rose-500',
+    'bg-rose-400 border-rose-500/80 hover:border-rose-700',
+    'bg-rose-500 border-rose-600/80 hover:border-rose-800',
+    'bg-rose-700 border-rose-800/80 hover:border-rose-950',
+  ],
+};
+
+function getPaletteForFilter(filter: FilterKey): 'emerald' | 'sky' | 'rose' {
+  if (filter === 'pengawasan') return 'sky';
+  if (filter === 'pengaduan') return 'rose';
+  return 'emerald';
+}
+
+function getDayCount(day: DayCounts, filter: FilterKey): number {
+  if (filter === 'izin') return day.izin;
+  if (filter === 'pengawasan') return day.pengawasan;
+  if (filter === 'pengaduan') return day.pengaduan;
+  return day.total;
+}
+
+function getCellClass(count: number, inRange: boolean, palette: 'emerald' | 'sky' | 'rose'): string {
   if (!inRange) return 'bg-transparent border-transparent';
-  if (total <= 0) return 'bg-slate-100 border-slate-200/70 hover:border-slate-400';
-  if (total === 1) return 'bg-emerald-200 border-emerald-300/80 hover:border-emerald-500';
-  if (total <= 3) return 'bg-emerald-400 border-emerald-500/80 hover:border-emerald-700';
-  if (total <= 5) return 'bg-emerald-500 border-emerald-600/80 hover:border-emerald-800';
-  return 'bg-emerald-700 border-emerald-800/80 hover:border-emerald-950';
+  if (count <= 0) return 'bg-slate-100 border-slate-200/70 hover:border-slate-400';
+  const [l1, l2, l3, l4] = PALETTES[palette];
+  if (count === 1) return l1;
+  if (count <= 3) return l2;
+  if (count <= 5) return l3;
+  return l4;
 }
 
 /** GitHub-style full-year (1 Jan - 31 Des) daily activity heatmap for izin masuk, pengawasan, and pengaduan masuk. */
@@ -54,6 +91,11 @@ export default function ActivityHeatmap({ perizinan, pengawasan, pengaduan }: Ac
   const currentYear = new Date().getFullYear();
   const [selectedYear, setSelectedYear] = useState<number>(currentYear);
   const [selectedDay, setSelectedDay] = useState<DayCounts | null>(null);
+  const [activeFilter, setActiveFilter] = useState<FilterKey>('all');
+  const activePalette = getPaletteForFilter(activeFilter);
+  const toggleFilter = (next: Exclude<FilterKey, 'all'>) => {
+    setActiveFilter((prev) => (prev === next ? 'all' : next));
+  };
 
   const { weeks, monthHeaders, totals } = useMemo(() => {
     const countsByDate: Record<string, { izin: number; pengawasan: number; pengaduan: number }> = {};
@@ -184,15 +226,50 @@ export default function ActivityHeatmap({ perizinan, pengawasan, pengaduan }: Ac
               <ChevronRight size={14} />
             </button>
           </div>
-          <span className="px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200">
+          <button
+            type="button"
+            onClick={() => setActiveFilter('all')}
+            className={`px-2.5 py-1 rounded-xl border transition-all cursor-pointer ${
+              activeFilter === 'all'
+                ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+            }`}
+          >
+            Semua: {totals.totalAll}
+          </button>
+          <button
+            type="button"
+            onClick={() => toggleFilter('izin')}
+            className={`px-2.5 py-1 rounded-xl border transition-all cursor-pointer ${
+              activeFilter === 'izin'
+                ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs ring-2 ring-emerald-200'
+                : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
+            }`}
+          >
             Izin Masuk: {totals.totalIzin}
-          </span>
-          <span className="px-2.5 py-1 rounded-xl bg-sky-50 text-sky-800 border border-sky-200">
+          </button>
+          <button
+            type="button"
+            onClick={() => toggleFilter('pengawasan')}
+            className={`px-2.5 py-1 rounded-xl border transition-all cursor-pointer ${
+              activeFilter === 'pengawasan'
+                ? 'bg-sky-600 text-white border-sky-700 shadow-xs ring-2 ring-sky-200'
+                : 'bg-sky-50 text-sky-800 border-sky-200 hover:bg-sky-100'
+            }`}
+          >
             Pengawasan: {totals.totalPengawasan}
-          </span>
-          <span className="px-2.5 py-1 rounded-xl bg-rose-50 text-rose-800 border border-rose-200">
+          </button>
+          <button
+            type="button"
+            onClick={() => toggleFilter('pengaduan')}
+            className={`px-2.5 py-1 rounded-xl border transition-all cursor-pointer ${
+              activeFilter === 'pengaduan'
+                ? 'bg-rose-600 text-white border-rose-700 shadow-xs ring-2 ring-rose-200'
+                : 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100'
+            }`}
+          >
             Pengaduan: {totals.totalPengaduan}
-          </span>
+          </button>
         </div>
       </div>
 
@@ -228,7 +305,9 @@ export default function ActivityHeatmap({ perizinan, pengawasan, pengaduan }: Ac
             <div className="flex gap-1.5">
               {weeks.map((week, wIdx) => (
                 <div key={wIdx} className="grid grid-rows-7 gap-1.5">
-                  {week.map((day) => (
+                  {week.map((day) => {
+                    const count = getDayCount(day, activeFilter);
+                    return (
                     <button
                       key={day.date}
                       type="button"
@@ -238,7 +317,7 @@ export default function ActivityHeatmap({ perizinan, pengawasan, pengaduan }: Ac
                       onClick={() => day.inRange && setSelectedDay(day)}
                       aria-label={
                         day.inRange
-                          ? `${formatIndoDate(day.date)}: ${day.total} aktivitas (Izin ${day.izin}, Pengawasan ${day.pengawasan}, Pengaduan ${day.pengaduan})`
+                          ? `${formatIndoDate(day.date)}: ${count} aktivitas (Izin ${day.izin}, Pengawasan ${day.pengawasan}, Pengaduan ${day.pengaduan})`
                           : undefined
                       }
                       title={
@@ -246,11 +325,12 @@ export default function ActivityHeatmap({ perizinan, pengawasan, pengaduan }: Ac
                           ? `${formatIndoDate(day.date)} | Total: ${day.total} (Izin: ${day.izin}, Pengawasan: ${day.pengawasan}, Pengaduan: ${day.pengaduan})`
                           : undefined
                       }
-                      className={`w-4 h-4 rounded-[4px] border transition-colors ${getCellClass(day.total, day.inRange)} ${
+                      className={`w-4 h-4 rounded-[4px] border transition-colors ${getCellClass(count, day.inRange, activePalette)} ${
                         selectedDay?.date === day.date ? 'ring-2 ring-slate-900 ring-offset-1' : ''
                       }`}
                     />
-                  ))}
+                    );
+                  })}
                 </div>
               ))}
             </div>
@@ -274,10 +354,9 @@ export default function ActivityHeatmap({ perizinan, pengawasan, pengaduan }: Ac
         <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
           <span>Sedikit</span>
           <span className="w-4 h-4 rounded-[4px] bg-slate-100 border border-slate-200/70" />
-          <span className="w-4 h-4 rounded-[4px] bg-emerald-200 border border-emerald-300/80" />
-          <span className="w-4 h-4 rounded-[4px] bg-emerald-400 border border-emerald-500/80" />
-          <span className="w-4 h-4 rounded-[4px] bg-emerald-500 border border-emerald-600/80" />
-          <span className="w-4 h-4 rounded-[4px] bg-emerald-700 border border-emerald-800/80" />
+          {PALETTES[activePalette].map((cls, i) => (
+            <span key={i} className={`w-4 h-4 rounded-[4px] border ${cls.split(' ').slice(0, 2).join(' ')}`} />
+          ))}
           <span>Banyak</span>
         </div>
       </div>
