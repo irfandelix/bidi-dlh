@@ -23,8 +23,13 @@ const DAY_LABELS = ['', 'Sen', '', 'Rab', '', 'Jum', ''];
 function toDateKey(raw: unknown): string | null {
   if (!raw) return null;
   const s = String(raw).trim();
-  const match = s.match(/^(\d{4}-\d{2}-\d{2})/);
-  return match ? match[1] : null;
+  const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
+  const dmy = s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+  if (dmy) {
+    return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+  }
+  return null;
 }
 
 function formatDateKeyLocal(d: Date): string {
@@ -124,9 +129,14 @@ export default function ActivityHeatmap({ perizinan, pengawasan, pengaduan }: Ac
       colIdx += 1;
     }
 
+    const visibleMonthHeaders = headers.filter((mh, idx) => {
+      const next = headers[idx + 1];
+      return !next || next.col - mh.col >= 3;
+    });
+
     return {
       weeks: builtWeeks,
-      monthHeaders: headers,
+      monthHeaders: visibleMonthHeaders,
       totals: { totalAll, totalIzin, totalPengawasan, totalPengaduan },
     };
   }, [perizinan, pengawasan, pengaduan]);
@@ -170,13 +180,13 @@ export default function ActivityHeatmap({ perizinan, pengawasan, pengaduan }: Ac
       <div className="overflow-x-auto pb-2">
         <div className="inline-block min-w-full">
           {/* Header Bulan */}
-          <div className="flex items-center mb-1.5 pl-9">
-            <div className="relative h-4 w-full" style={{ minWidth: `${weeks.length * 16}px` }}>
+          <div className="flex items-center mb-2 pl-10">
+            <div className="relative h-4" style={{ width: `${weeks.length * 22}px` }}>
               {monthHeaders.map((mh, i) => (
                 <span
                   key={`${mh.label}-${i}`}
-                  className="absolute text-[11px] font-bold text-slate-500"
-                  style={{ left: `${mh.col * 16}px` }}
+                  className="absolute text-xs font-bold text-slate-500"
+                  style={{ left: `${mh.col * 22}px` }}
                 >
                   {mh.label}
                 </span>
@@ -184,20 +194,20 @@ export default function ActivityHeatmap({ perizinan, pengawasan, pengaduan }: Ac
             </div>
           </div>
 
-          <div className="flex items-start gap-2">
+          <div className="flex items-start gap-2.5">
             {/* Label Hari */}
-            <div className="grid grid-rows-7 gap-1 w-7 shrink-0 text-[11px] font-bold text-slate-500">
+            <div className="grid grid-rows-7 gap-1.5 w-8 shrink-0 text-xs font-bold text-slate-500">
               {DAY_LABELS.map((lbl, idx) => (
-                <span key={idx} className="h-3 leading-3 flex items-center">
+                <span key={idx} className="h-4 leading-4 flex items-center">
                   {lbl}
                 </span>
               ))}
             </div>
 
             {/* Kolom Minggu */}
-            <div className="flex gap-1">
+            <div className="flex gap-1.5">
               {weeks.map((week, wIdx) => (
-                <div key={wIdx} className="grid grid-rows-7 gap-1">
+                <div key={wIdx} className="grid grid-rows-7 gap-1.5">
                   {week.map((day) => (
                     <button
                       key={day.date}
@@ -216,7 +226,7 @@ export default function ActivityHeatmap({ perizinan, pengawasan, pengaduan }: Ac
                           ? `${formatIndoDate(day.date)} | Total: ${day.total} (Izin: ${day.izin}, Pengawasan: ${day.pengawasan}, Pengaduan: ${day.pengaduan})`
                           : undefined
                       }
-                      className={`w-3 h-3 rounded-[3px] border transition-colors ${getCellClass(day.total, day.inRange)} ${
+                      className={`w-4 h-4 rounded-[4px] border transition-colors ${getCellClass(day.total, day.inRange)} ${
                         selectedDay?.date === day.date ? 'ring-2 ring-slate-900 ring-offset-1' : ''
                       }`}
                     />
@@ -243,11 +253,11 @@ export default function ActivityHeatmap({ perizinan, pengawasan, pengaduan }: Ac
 
         <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
           <span>Sedikit</span>
-          <span className="w-3 h-3 rounded-[3px] bg-slate-100 border border-slate-200/70" />
-          <span className="w-3 h-3 rounded-[3px] bg-emerald-200 border border-emerald-300/80" />
-          <span className="w-3 h-3 rounded-[3px] bg-emerald-400 border border-emerald-500/80" />
-          <span className="w-3 h-3 rounded-[3px] bg-emerald-500 border border-emerald-600/80" />
-          <span className="w-3 h-3 rounded-[3px] bg-emerald-700 border border-emerald-800/80" />
+          <span className="w-4 h-4 rounded-[4px] bg-slate-100 border border-slate-200/70" />
+          <span className="w-4 h-4 rounded-[4px] bg-emerald-200 border border-emerald-300/80" />
+          <span className="w-4 h-4 rounded-[4px] bg-emerald-400 border border-emerald-500/80" />
+          <span className="w-4 h-4 rounded-[4px] bg-emerald-500 border border-emerald-600/80" />
+          <span className="w-4 h-4 rounded-[4px] bg-emerald-700 border border-emerald-800/80" />
           <span>Banyak</span>
         </div>
       </div>

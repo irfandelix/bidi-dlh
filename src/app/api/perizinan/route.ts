@@ -27,7 +27,7 @@ export async function GET(request: Request) {
         : mode === 'mobile'
           ? 'id, no_urut, tahun, nama_kegiatan, nama_pemrakarsa, jenis_dokumen, status_tahapan, tanggal_masuk_dokumen, nomor_checklist, lokasi_kegiatan, latitude, longitude'
           : mode === 'summary'
-            ? 'id, no_urut, tahun, nama_kegiatan, nama_pemrakarsa, status_tahapan, jenis_dokumen, tanggal_pemeriksaan, nomor_ba_pemeriksaan, arsip_fisik, created_at'
+            ? 'id, no_urut, tahun, nama_kegiatan, nama_pemrakarsa, status_tahapan, jenis_dokumen, tanggal_masuk_dokumen, tanggal_pemeriksaan, nomor_ba_pemeriksaan, arsip_fisik, created_at'
             : '*';
 
     let query = supabase
