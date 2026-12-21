@@ -235,7 +235,7 @@ export default function ActivityHeatmap({ perizinan, pengawasan, pengaduan }: Ac
                 : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
             }`}
           >
-            Semua: {totals.totalAll}
+            Semua
           </button>
           <button
             type="button"
@@ -246,7 +246,7 @@ export default function ActivityHeatmap({ perizinan, pengawasan, pengaduan }: Ac
                 : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
             }`}
           >
-            Izin Masuk: {totals.totalIzin}
+            Izin Masuk
           </button>
           <button
             type="button"
@@ -257,7 +257,7 @@ export default function ActivityHeatmap({ perizinan, pengawasan, pengaduan }: Ac
                 : 'bg-sky-50 text-sky-800 border-sky-200 hover:bg-sky-100'
             }`}
           >
-            Pengawasan: {totals.totalPengawasan}
+            Pengawasan
           </button>
           <button
             type="button"
@@ -268,7 +268,7 @@ export default function ActivityHeatmap({ perizinan, pengawasan, pengaduan }: Ac
                 : 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100'
             }`}
           >
-            Pengaduan: {totals.totalPengaduan}
+            Pengaduan
           </button>
         </div>
       </div>
