@@ -344,25 +344,25 @@ export default function Home() {
       {/* KALENDER INTERAKTIF DENGAN PENANDA AGENDA SIDANG LINGKUNGAN & PENGAWASAN */}
       <div className="bg-white border border-slate-200 rounded-[2rem] shadow-lg overflow-hidden">
         
-        {/* Calendar Header with Month Navigation & Legend */}
-        <div className="p-6 border-b border-slate-200 bg-slate-50/70 flex flex-wrap justify-between items-center gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center shadow-xs">
-              <CalendarIcon size={20} />
+        {/* Calendar Header with Tab Switcher, Legend & Month Navigation */}
+        <div className="p-6 border-b border-slate-200 bg-slate-50/70 space-y-4">
+          <div className="flex flex-wrap justify-between items-center gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center shadow-xs">
+                <CalendarIcon size={20} />
+              </div>
+              <div>
+                <h2 className="font-black text-slate-900 uppercase tracking-wide text-sm md:text-base">
+                  Jadwal &amp; Kalender Kegiatan DLH
+                </h2>
+                <p className="text-xs font-medium text-slate-500">
+                  Memantau agenda sidang pembahasan dokumen lingkungan &amp; inspeksi pengawasan lapangan.
+                </p>
+              </div>
             </div>
-            <div>
-              <h2 className="font-black text-slate-900 uppercase tracking-wide text-sm md:text-base">
-                Jadwal &amp; Kalender Kegiatan DLH
-              </h2>
-              <p className="text-xs font-medium text-slate-500">
-                Memantau agenda sidang pembahasan dokumen lingkungan &amp; inspeksi pengawasan lapangan.
-              </p>
-            </div>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            {/* Tab Switcher */}
-            <div className="inline-flex bg-white border border-slate-200 rounded-xl p-1 shadow-xs">
+            {/* Tab Switcher di kanan atas */}
+            <div className="inline-flex bg-white border border-slate-200 rounded-xl p-1 shadow-xs shrink-0">
               <button
                 type="button"
                 onClick={() => setCalendarTab('calendar')}
@@ -386,46 +386,46 @@ export default function Home() {
                 Heatmap Tahunan
               </button>
             </div>
-
-            {calendarTab === 'calendar' && (
-              <>
-                {/* Legend Pills */}
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-xl shadow-xs">
-                    <span className="w-2 h-2 rounded-full bg-emerald-600"></span> Sidang Lingkungan
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-700 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-xl shadow-xs">
-                    <span className="w-2 h-2 rounded-full bg-sky-600"></span> Pengawasan Lapangan
-                  </span>
-                </div>
-
-                {/* Month Navigation */}
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={prevMonth}
-                    aria-label="Bulan sebelumnya"
-                    className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center bg-white border border-slate-200 hover:bg-slate-100 rounded-xl shadow-xs transition-colors"
-                    title="Bulan Sebelumnya"
-                  >
-                    <ChevronLeft size={16} />
-                  </button>
-                  <span className="px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl font-black text-xs uppercase tracking-wider text-slate-800 shadow-xs min-w-[130px] text-center tabular-nums">
-                    {currentMonthLabel}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={nextMonth}
-                    aria-label="Bulan berikutnya"
-                    className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center bg-white border border-slate-200 hover:bg-slate-100 rounded-xl shadow-xs transition-colors"
-                    title="Bulan Berikutnya"
-                  >
-                    <ChevronRight size={16} />
-                  </button>
-                </div>
-              </>
-            )}
           </div>
+
+          {calendarTab === 'calendar' && (
+            <div className="flex flex-wrap justify-between items-center gap-3 pt-3 border-t border-slate-200/70">
+              {/* Legend Pills */}
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-xl shadow-xs">
+                  <span className="w-2 h-2 rounded-full bg-emerald-600"></span> Sidang Lingkungan
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-700 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-xl shadow-xs">
+                  <span className="w-2 h-2 rounded-full bg-sky-600"></span> Pengawasan Lapangan
+                </span>
+              </div>
+
+              {/* Month Navigation */}
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={prevMonth}
+                  aria-label="Bulan sebelumnya"
+                  className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center bg-white border border-slate-200 hover:bg-slate-100 rounded-xl shadow-xs transition-colors"
+                  title="Bulan Sebelumnya"
+                >
+                  <ChevronLeft size={16} />
+                </button>
+                <span className="px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl font-black text-xs uppercase tracking-wider text-slate-800 shadow-xs min-w-[130px] text-center tabular-nums">
+                  {currentMonthLabel}
+                </span>
+                <button
+                  type="button"
+                  onClick={nextMonth}
+                  aria-label="Bulan berikutnya"
+                  className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center bg-white border border-slate-200 hover:bg-slate-100 rounded-xl shadow-xs transition-colors"
+                  title="Bulan Berikutnya"
+                >
+                  <ChevronRight size={16} />
+                </button>
+              </div>
+            </div>
+          )}
         </div>
 
         {calendarTab === 'heatmap' ? (
