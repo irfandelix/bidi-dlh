@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface ActivityHeatmapProps {
   perizinan: any[];
@@ -48,8 +49,10 @@ function getCellClass(total: number, inRange: boolean): string {
   return 'bg-emerald-700 border-emerald-800/80 hover:border-emerald-950';
 }
 
-/** GitHub-style 1-year daily activity heatmap for izin masuk, pengawasan, and pengaduan masuk. */
+/** GitHub-style full-year (1 Jan - 31 Des) daily activity heatmap for izin masuk, pengawasan, and pengaduan masuk. */
 export default function ActivityHeatmap({ perizinan, pengawasan, pengaduan }: ActivityHeatmapProps) {
+  const currentYear = new Date().getFullYear();
+  const [selectedYear, setSelectedYear] = useState<number>(currentYear);
   const [selectedDay, setSelectedDay] = useState<DayCounts | null>(null);
 
   const { weeks, monthHeaders, totals } = useMemo(() => {
@@ -72,12 +75,10 @@ export default function ActivityHeatmap({ perizinan, pengawasan, pengaduan }: Ac
       if (k) ensure(k).pengaduan += 1;
     });
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const startRange = new Date(today);
-    startRange.setDate(today.getDate() - 364);
+    const startRange = new Date(selectedYear, 0, 1);
+    const endRange = new Date(selectedYear, 11, 31);
 
-    // Align grid start to Sunday of startRange's week
+    // Align grid start to Sunday of Jan 1's week
     const gridStart = new Date(startRange);
     gridStart.setDate(startRange.getDate() - startRange.getDay());
 
@@ -92,11 +93,11 @@ export default function ActivityHeatmap({ perizinan, pengawasan, pengaduan }: Ac
     const cursor = new Date(gridStart);
     let colIdx = 0;
 
-    while (cursor <= today) {
+    while (cursor <= endRange) {
       const week: DayCounts[] = [];
       for (let row = 0; row < 7; row++) {
         const key = formatDateKeyLocal(cursor);
-        const inRange = cursor >= startRange && cursor <= today;
+        const inRange = cursor >= startRange && cursor <= endRange;
         const c = countsByDate[key] || { izin: 0, pengawasan: 0, pengaduan: 0 };
         const total = c.izin + c.pengawasan + c.pengaduan;
 
@@ -105,11 +106,9 @@ export default function ActivityHeatmap({ perizinan, pengawasan, pengaduan }: Ac
           totalIzin += c.izin;
           totalPengawasan += c.pengawasan;
           totalPengaduan += c.pengaduan;
-        }
 
-        if (row === 0 && inRange) {
           const m = cursor.getMonth();
-          if (m !== lastMonth) {
+          if (m !== lastMonth && (cursor.getDate() <= 7 || colIdx === 0)) {
             headers.push({ col: colIdx, label: MONTH_SHORT[m] });
             lastMonth = m;
           }
@@ -139,7 +138,7 @@ export default function ActivityHeatmap({ perizinan, pengawasan, pengaduan }: Ac
       monthHeaders: visibleMonthHeaders,
       totals: { totalAll, totalIzin, totalPengawasan, totalPengaduan },
     };
-  }, [perizinan, pengawasan, pengaduan]);
+  }, [perizinan, pengawasan, pengaduan, selectedYear]);
 
   const formatIndoDate = (dateStr: string) => {
     const [y, m, d] = dateStr.split('-').map(Number);
@@ -157,13 +156,34 @@ export default function ActivityHeatmap({ perizinan, pengawasan, pengaduan }: Ac
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-sm md:text-base font-black text-slate-900 tabular-nums">
-            {totals.totalAll} aktivitas dalam 1 tahun terakhir
+            {totals.totalAll} aktivitas sepanjang tahun {selectedYear}
           </p>
           <p className="text-xs font-medium text-slate-500">
-            Gabungan izin masuk, pengawasan lapangan yang dilaksanakan, dan pengaduan masuk.
+            Gabungan izin masuk, pengawasan lapangan yang dilaksanakan, dan pengaduan masuk (1 Jan – 31 Des {selectedYear}).
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs font-bold tabular-nums">
+          <div className="inline-flex items-center gap-1 mr-1">
+            <button
+              type="button"
+              onClick={() => { setSelectedYear((y) => y - 1); setSelectedDay(null); }}
+              aria-label="Tahun sebelumnya"
+              className="w-8 h-8 flex items-center justify-center bg-white border border-slate-200 hover:bg-slate-100 rounded-lg transition-colors"
+            >
+              <ChevronLeft size={14} />
+            </button>
+            <span className="px-2.5 py-1 bg-white border border-slate-200 rounded-lg font-black text-slate-800 min-w-[60px] text-center">
+              {selectedYear}
+            </span>
+            <button
+              type="button"
+              onClick={() => { setSelectedYear((y) => y + 1); setSelectedDay(null); }}
+              aria-label="Tahun berikutnya"
+              className="w-8 h-8 flex items-center justify-center bg-white border border-slate-200 hover:bg-slate-100 rounded-lg transition-colors"
+            >
+              <ChevronRight size={14} />
+            </button>
+          </div>
           <span className="px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200">
             Izin Masuk: {totals.totalIzin}
           </span>
