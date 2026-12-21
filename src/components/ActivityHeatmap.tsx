@@ -339,19 +339,31 @@ export default function ActivityHeatmap({ perizinan, pengawasan, pengaduan }: Ac
       </div>
 
       {/* Footer: Detail Tanggal Terpilih & Skala Warna */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 text-xs">
-        <div className="text-slate-600 font-semibold">
+      <div className="flex flex-wrap items-start justify-between gap-4 pt-4 border-t border-slate-100">
+        <div className="text-slate-700">
           {selectedDay ? (
-            <span className="tabular-nums">
-              <strong className="text-slate-900">{formatIndoDate(selectedDay.date)}</strong>: {selectedDay.total} aktivitas
-              {' '}(Izin Masuk {selectedDay.izin}, Pengawasan {selectedDay.pengawasan}, Pengaduan {selectedDay.pengaduan})
-            </span>
+            <div className="space-y-2 tabular-nums">
+              <p className="text-sm md:text-base font-black text-slate-900">
+                {formatIndoDate(selectedDay.date)} · {selectedDay.total} aktivitas
+              </p>
+              <div className="flex flex-wrap items-center gap-2 text-sm font-bold">
+                <span className="px-3 py-1 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200">
+                  Izin Masuk: <strong className="text-base font-black">{selectedDay.izin}</strong>
+                </span>
+                <span className="px-3 py-1 rounded-xl bg-sky-50 text-sky-800 border border-sky-200">
+                  Pengawasan: <strong className="text-base font-black">{selectedDay.pengawasan}</strong>
+                </span>
+                <span className="px-3 py-1 rounded-xl bg-rose-50 text-rose-800 border border-rose-200">
+                  Pengaduan: <strong className="text-base font-black">{selectedDay.pengaduan}</strong>
+                </span>
+              </div>
+            </div>
           ) : (
-            <span className="text-slate-400">Arahkan kursor atau klik kotak tanggal untuk melihat rincian aktivitas.</span>
+            <span className="text-sm font-medium text-slate-400">Arahkan kursor atau klik kotak tanggal untuk melihat rincian aktivitas.</span>
           )}
         </div>
 
-        <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
+        <div className="flex items-center gap-1.5 text-xs font-bold text-slate-500 pt-1">
           <span>Sedikit</span>
           <span className="w-4 h-4 rounded-[4px] bg-slate-100 border border-slate-200/70" />
           {PALETTES[activePalette].map((cls, i) => (
