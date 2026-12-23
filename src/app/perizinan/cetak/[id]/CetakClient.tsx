@@ -196,6 +196,50 @@ export default function CetakClient({ doc, timPenilai = [] }: { doc: any; timPen
                          doc.status_tahapan === 'Pemeriksaan Selesai' ||
                          doc.status_tahapan === 'Selesai';
 
+  const getPhpUploadedUrl = (rev: number): string | null => {
+    if (rev === 1) return fisik?.urlPhp || fisik?.urlPhp1 || fisik?.urlTandaTerimaRevisi || doc.file_php_url || null;
+    return fisik?.[`urlPhp${rev - 1}`] || fisik?.[`urlPhp${rev}`] || doc[`file_php${rev - 1}_url`] || null;
+  };
+
+  const getRevisiUploadedUrl = (rev: number): string | null => {
+    return fisik?.[`urlRevisi${rev}`] || (rev === 1 ? fisik?.urlRevisi : null) || null;
+  };
+
+  const renderDocAction = (
+    uploadedUrl: string | null | undefined,
+    templateKey: string,
+    stage: string,
+    btnClass: string,
+    downloadLabel: string = 'Cetak Dokumen',
+    targetRevisi?: number
+  ) => {
+    if (uploadedUrl) {
+      return (
+        <a
+          href={uploadedUrl}
+          target="_blank"
+          rel="noreferrer"
+          className={btnClass}
+        >
+          <Eye size={18} />
+          Buka Berkas Terunggah
+        </a>
+      );
+    }
+    const dlStateKey = targetRevisi ? `${templateKey}_${targetRevisi}` : templateKey;
+    return (
+      <button
+        type="button"
+        onClick={() => handleDownload(templateKey, stage, targetRevisi)}
+        disabled={downloading === dlStateKey}
+        className={btnClass}
+      >
+        {downloading === dlStateKey ? <LottieLoader size={24} /> : <Printer size={18} />}
+        {downloadLabel}
+      </button>
+    );
+  };
+
   const formatDate = (dateStr: string | null | undefined) => {
     if (!dateStr) return '-';
     return new Date(dateStr).toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -830,14 +874,12 @@ export default function CetakClient({ doc, timPenilai = [] }: { doc: any; timPen
                 <p className="text-xs font-bold text-on-surface-variant mb-4">Bukti registrasi via sistem Amdalnet.</p>
                 {renderNumberBadge(doc.nomor_checklist, 'reg-amdalnet')}
               </div>
-              <button 
-                onClick={() => handleDownload('Lembar_Registrasi_Amdalnet', 'registrasi')}
-                disabled={downloading === 'Lembar_Registrasi_Amdalnet'}
-                className="w-full px-4 py-3 bg-secondary text-on-secondary hover:bg-emerald-300 text-on-surface border border-outline-variant font-bold rounded-xl text-sm shadow-sm hover:shadow-md transition-shadow hover:-translate-y-1 transition-all flex items-center justify-center gap-2 uppercase disabled:opacity-70 disabled:hover:translate-y-0"
-              >
-                {downloading === 'Lembar_Registrasi_Amdalnet' ? <LottieLoader size={24} /> : <Printer size={18} />}
-                Cetak Dokumen
-              </button>
+              {renderDocAction(
+                fisik?.urlRegistrasi || doc.file_registrasi_url || doc.file_tanda_terima_url || doc.file_checklist_url,
+                'Lembar_Registrasi_Amdalnet',
+                'registrasi',
+                'w-full px-4 py-3 bg-secondary text-on-secondary hover:bg-emerald-300 text-on-surface border border-outline-variant font-bold rounded-xl text-sm shadow-sm hover:shadow-md transition-shadow hover:-translate-y-1 transition-all flex items-center justify-center gap-2 uppercase disabled:opacity-70 disabled:hover:translate-y-0'
+              )}
             </div>
           ) : (
             <>
@@ -853,14 +895,12 @@ export default function CetakClient({ doc, timPenilai = [] }: { doc: any; timPen
                   <p className="text-xs font-bold text-on-surface-variant mb-4">Bukti penerimaan awal dokumen masuk (MPP / DLH).</p>
                   {renderNumberBadge(doc.nomor_checklist, 'reg-tt')}
                 </div>
-                <button 
-                  onClick={() => handleDownload('template_tanda_terima_registrasi', 'registrasi')}
-                  disabled={downloading === 'template_tanda_terima_registrasi'}
-                  className="w-full px-4 py-3 bg-teal-400 hover:bg-teal-300 text-on-surface border border-outline-variant font-bold rounded-xl text-sm shadow-sm hover:shadow-md transition-shadow hover:-translate-y-1 transition-all flex items-center justify-center gap-2 uppercase disabled:opacity-70 disabled:hover:translate-y-0"
-                >
-                  {downloading === 'template_tanda_terima_registrasi' ? <LottieLoader size={24} /> : <Printer size={18} />}
-                  Cetak Dokumen
-                </button>
+                {renderDocAction(
+                  fisik?.urlTandaTerima || fisik?.urlRegistrasi || doc.file_tanda_terima_url || doc.file_registrasi_url,
+                  'template_tanda_terima_registrasi',
+                  'registrasi',
+                  'w-full px-4 py-3 bg-teal-400 hover:bg-teal-300 text-on-surface border border-outline-variant font-bold rounded-xl text-sm shadow-sm hover:shadow-md transition-shadow hover:-translate-y-1 transition-all flex items-center justify-center gap-2 uppercase disabled:opacity-70 disabled:hover:translate-y-0'
+                )}
               </div>
 
               {/* Checklist Registrasi */}
@@ -875,14 +915,12 @@ export default function CetakClient({ doc, timPenilai = [] }: { doc: any; timPen
                   <p className="text-xs font-bold text-on-surface-variant mb-4">Daftar periksa kelengkapan berkas administrasi.</p>
                   {renderNumberBadge(doc.nomor_checklist, 'reg-chk')}
                 </div>
-                <button 
-                  onClick={() => handleDownload('template_checklist', 'registrasi')}
-                  disabled={downloading === 'template_checklist'}
-                  className="w-full px-4 py-3 bg-blue-400 hover:bg-blue-300 text-on-surface border border-outline-variant font-bold rounded-xl text-sm shadow-sm hover:shadow-md transition-shadow hover:-translate-y-1 transition-all flex items-center justify-center gap-2 uppercase disabled:opacity-70 disabled:hover:translate-y-0"
-                >
-                  {downloading === 'template_checklist' ? <LottieLoader size={24} /> : <Printer size={18} />}
-                  Cetak Dokumen
-                </button>
+                {renderDocAction(
+                  fisik?.urlRegistrasi || doc.file_checklist_url || doc.file_registrasi_url,
+                  'template_checklist',
+                  'registrasi',
+                  'w-full px-4 py-3 bg-blue-400 hover:bg-blue-300 text-on-surface border border-outline-variant font-bold rounded-xl text-sm shadow-sm hover:shadow-md transition-shadow hover:-translate-y-1 transition-all flex items-center justify-center gap-2 uppercase disabled:opacity-70 disabled:hover:translate-y-0'
+                )}
               </div>
             </>
           )}
@@ -910,17 +948,7 @@ export default function CetakClient({ doc, timPenilai = [] }: { doc: any; timPen
                   renderNumberBadge(null, 'uji-admin')
                 )}
               </div>
-              {doc.nomor_uji_berkas ? (
-                <button 
-                  type="button"
-                  onClick={() => handleDownload('template_ba_uji_admin', 'uji-administrasi')}
-                  disabled={downloading === 'template_ba_uji_admin'}
-                  className="w-full px-4 py-3 min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-700 font-bold rounded-xl text-sm shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 uppercase disabled:opacity-70 disabled:hover:translate-y-0"
-                >
-                  {downloading === 'template_ba_uji_admin' ? <LottieLoader size={24} /> : <Printer size={18} />}
-                  Cetak Dokumen
-                </button>
-              ) : amdalnetFileUrl ? (
+              {amdalnetFileUrl ? (
                 <a 
                   href={amdalnetFileUrl}
                   target="_blank"
@@ -928,8 +956,15 @@ export default function CetakClient({ doc, timPenilai = [] }: { doc: any; timPen
                   className="w-full px-4 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm shadow-sm hover:shadow-md transition-shadow hover:-translate-y-1 transition-all flex items-center justify-center gap-2 uppercase"
                 >
                   <Eye size={18} />
-                  Lihat Dokumen AMDALNET
+                  Buka Berkas Terunggah
                 </a>
+              ) : doc.nomor_uji_berkas ? (
+                renderDocAction(
+                  null,
+                  'template_ba_uji_admin',
+                  'uji-administrasi',
+                  'w-full px-4 py-3 min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-700 font-bold rounded-xl text-sm shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 uppercase disabled:opacity-70 disabled:hover:translate-y-0'
+                )
               ) : null}
             </div>
           )}
@@ -947,14 +982,12 @@ export default function CetakClient({ doc, timPenilai = [] }: { doc: any; timPen
                 <p className="text-xs font-bold text-on-surface-variant mb-4">Berita Acara Hasil Verifikasi Lapangan (Verlap).</p>
                 {renderNumberBadge(doc.nomor_ba_verlap, 'ba-verlap')}
               </div>
-              <button 
-                onClick={() => handleDownload('template_ba_verlap', 'verifikasi-lapangan')}
-                disabled={downloading === 'template_ba_verlap'}
-                className="w-full px-4 py-3 bg-tertiary text-on-tertiary hover:bg-amber-300 text-on-surface border border-outline-variant font-bold rounded-xl text-sm shadow-sm hover:shadow-md transition-shadow hover:-translate-y-1 transition-all flex items-center justify-center gap-2 uppercase disabled:opacity-70 disabled:hover:translate-y-0"
-              >
-                {downloading === 'template_ba_verlap' ? <LottieLoader size={24} /> : <Printer size={18} />}
-                Cetak Dokumen
-              </button>
+              {renderDocAction(
+                fisik?.urlBaVerlap || doc.file_verlap_url,
+                'template_ba_verlap',
+                'verifikasi-lapangan',
+                'w-full px-4 py-3 bg-tertiary text-on-tertiary hover:bg-amber-300 text-on-surface border border-outline-variant font-bold rounded-xl text-sm shadow-sm hover:shadow-md transition-shadow hover:-translate-y-1 transition-all flex items-center justify-center gap-2 uppercase disabled:opacity-70 disabled:hover:translate-y-0'
+              )}
             </div>
           )}
 
@@ -971,14 +1004,12 @@ export default function CetakClient({ doc, timPenilai = [] }: { doc: any; timPen
                 <p className="text-xs font-bold text-on-surface-variant mb-4">Berita Acara Hasil Rapat Pemeriksaan Substansi.</p>
                 {renderNumberBadge(doc.nomor_ba_pemeriksaan, 'ba-sidang')}
               </div>
-              <button 
-                onClick={() => handleDownload('template_ba_substansi', 'pemeriksaan-substansi')}
-                disabled={downloading === 'template_ba_substansi'}
-                className="w-full px-4 py-3 bg-secondary text-on-secondary hover:bg-emerald-300 text-on-surface border border-outline-variant font-bold rounded-xl text-sm shadow-sm hover:shadow-md transition-shadow hover:-translate-y-1 transition-all flex items-center justify-center gap-2 uppercase disabled:opacity-70 disabled:hover:translate-y-0"
-              >
-                {downloading === 'template_ba_substansi' ? <LottieLoader size={24} /> : <Printer size={18} />}
-                Cetak Dokumen
-              </button>
+              {renderDocAction(
+                fisik?.urlBaSidang || doc.file_ba_substansi_url || doc.file_ba_word_url,
+                'template_ba_substansi',
+                'pemeriksaan-substansi',
+                'w-full px-4 py-3 bg-secondary text-on-secondary hover:bg-emerald-300 text-on-surface border border-outline-variant font-bold rounded-xl text-sm shadow-sm hover:shadow-md transition-shadow hover:-translate-y-1 transition-all flex items-center justify-center gap-2 uppercase disabled:opacity-70 disabled:hover:translate-y-0'
+              )}
             </div>
           )}
 
@@ -1007,30 +1038,44 @@ export default function CetakClient({ doc, timPenilai = [] }: { doc: any; timPen
                   const prevs = revs.slice(0, -1);
                   return (
                     <>
-                      <button 
-                        onClick={() => handleDownload('template_tanda_terima_perbaikan', 'penerimaan-perbaikan', latest)}
-                        disabled={downloading === `template_tanda_terima_perbaikan_${latest}`}
-                        className="w-full px-4 py-3 bg-fuchsia-400 hover:bg-fuchsia-300 text-on-surface border border-outline-variant font-bold rounded-xl text-sm shadow-sm hover:shadow-md transition-shadow hover:-translate-y-1 transition-all flex items-center justify-center gap-2 uppercase disabled:opacity-70 disabled:hover:translate-y-0"
-                      >
-                        {downloading === `template_tanda_terima_perbaikan_${latest}` ? <LottieLoader size={24} /> : <Printer size={18} />}
-                        Cetak PHP{latest}
-                      </button>
+                      {renderDocAction(
+                        getPhpUploadedUrl(latest),
+                        'template_tanda_terima_perbaikan',
+                        'penerimaan-perbaikan',
+                        'w-full px-4 py-3 bg-fuchsia-400 hover:bg-fuchsia-300 text-on-surface border border-outline-variant font-bold rounded-xl text-sm shadow-sm hover:shadow-md transition-shadow hover:-translate-y-1 transition-all flex items-center justify-center gap-2 uppercase disabled:opacity-70 disabled:hover:translate-y-0',
+                        `Cetak PHP${latest}`,
+                        latest
+                      )}
 
                       {prevs.length > 0 && (
                         <div className="mt-4 pt-4 border-t-2 border-outline-variant">
                           <p className="text-xs font-bold text-on-surface-variant mb-2 uppercase">Versi Sebelumnya:</p>
                           <div className="flex flex-wrap gap-2">
-                            {prevs.map(rev => (
-                              <button
-                                key={`ttp-prev-${rev}`}
-                                onClick={() => handleDownload('template_tanda_terima_perbaikan', 'penerimaan-perbaikan', rev)}
-                                disabled={downloading === `template_tanda_terima_perbaikan_${rev}`}
-                                className="px-3 py-1.5 bg-surface hover:bg-surface-container-low text-on-surface-variant border border-outline-variant font-bold rounded-lg text-xs shadow-sm hover:shadow-md transition-shadow hover:-translate-y-0.5 transition-all flex items-center gap-1 uppercase disabled:opacity-70"
-                              >
-                                {downloading === `template_tanda_terima_perbaikan_${rev}` ? <LottieLoader size={24} /> : <Printer size={14} />}
-                                PHP{rev}
-                              </button>
-                            ))}
+                            {prevs.map(rev => {
+                              const prevUrl = getPhpUploadedUrl(rev);
+                              return prevUrl ? (
+                                <a
+                                  key={`ttp-prev-${rev}`}
+                                  href={prevUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="px-3 py-1.5 bg-surface hover:bg-surface-container-low text-on-surface-variant border border-outline-variant font-bold rounded-lg text-xs shadow-sm hover:shadow-md transition-shadow hover:-translate-y-0.5 transition-all flex items-center gap-1 uppercase"
+                                >
+                                  <Eye size={14} />
+                                  PHP{rev}
+                                </a>
+                              ) : (
+                                <button
+                                  key={`ttp-prev-${rev}`}
+                                  onClick={() => handleDownload('template_tanda_terima_perbaikan', 'penerimaan-perbaikan', rev)}
+                                  disabled={downloading === `template_tanda_terima_perbaikan_${rev}`}
+                                  className="px-3 py-1.5 bg-surface hover:bg-surface-container-low text-on-surface-variant border border-outline-variant font-bold rounded-lg text-xs shadow-sm hover:shadow-md transition-shadow hover:-translate-y-0.5 transition-all flex items-center gap-1 uppercase disabled:opacity-70"
+                                >
+                                  {downloading === `template_tanda_terima_perbaikan_${rev}` ? <LottieLoader size={24} /> : <Printer size={14} />}
+                                  PHP{rev}
+                                </button>
+                              );
+                            })}
                           </div>
                         </div>
                       )}
@@ -1066,30 +1111,44 @@ export default function CetakClient({ doc, timPenilai = [] }: { doc: any; timPen
                   const prevs = revs.slice(0, -1);
                   return (
                     <>
-                      <button 
-                        onClick={() => handleDownload('template_ba_pemeriksaan_revisi', 'pemeriksaan-revisi', latest)}
-                        disabled={downloading === `template_ba_pemeriksaan_revisi_${latest}`}
-                        className="w-full px-4 py-3 bg-pink-400 hover:bg-pink-300 text-on-surface border border-outline-variant font-bold rounded-xl text-sm shadow-sm hover:shadow-md transition-shadow hover:-translate-y-1 transition-all flex items-center justify-center gap-2 uppercase disabled:opacity-70 disabled:hover:translate-y-0"
-                      >
-                        {downloading === `template_ba_pemeriksaan_revisi_${latest}` ? <LottieLoader size={24} /> : <Printer size={18} />}
-                        Cetak BA.P.P{latest}
-                      </button>
+                      {renderDocAction(
+                        getRevisiUploadedUrl(latest),
+                        'template_ba_pemeriksaan_revisi',
+                        'pemeriksaan-revisi',
+                        'w-full px-4 py-3 bg-pink-400 hover:bg-pink-300 text-on-surface border border-outline-variant font-bold rounded-xl text-sm shadow-sm hover:shadow-md transition-shadow hover:-translate-y-1 transition-all flex items-center justify-center gap-2 uppercase disabled:opacity-70 disabled:hover:translate-y-0',
+                        `Cetak BA.P.P${latest}`,
+                        latest
+                      )}
 
                       {prevs.length > 0 && (
                         <div className="mt-4 pt-4 border-t-2 border-outline-variant">
                           <p className="text-xs font-bold text-on-surface-variant mb-2 uppercase">Versi Sebelumnya:</p>
                           <div className="flex flex-wrap gap-2">
-                            {prevs.map(rev => (
-                              <button
-                                key={`php-prev-${rev}`}
-                                onClick={() => handleDownload('template_ba_pemeriksaan_revisi', 'pemeriksaan-revisi', rev)}
-                                disabled={downloading === `template_ba_pemeriksaan_revisi_${rev}`}
-                                className="px-3 py-1.5 bg-surface hover:bg-surface-container-low text-on-surface-variant border border-outline-variant font-bold rounded-lg text-xs shadow-sm hover:shadow-md transition-shadow hover:-translate-y-0.5 transition-all flex items-center gap-1 uppercase disabled:opacity-70"
-                              >
-                                {downloading === `template_ba_pemeriksaan_revisi_${rev}` ? <LottieLoader size={24} /> : <Printer size={14} />}
-                                BA.P.P{rev}
-                              </button>
-                            ))}
+                            {prevs.map(rev => {
+                              const prevUrl = getRevisiUploadedUrl(rev);
+                              return prevUrl ? (
+                                <a
+                                  key={`php-prev-${rev}`}
+                                  href={prevUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="px-3 py-1.5 bg-surface hover:bg-surface-container-low text-on-surface-variant border border-outline-variant font-bold rounded-lg text-xs shadow-sm hover:shadow-md transition-shadow hover:-translate-y-0.5 transition-all flex items-center gap-1 uppercase"
+                                >
+                                  <Eye size={14} />
+                                  BA.P.P{rev}
+                                </a>
+                              ) : (
+                                <button
+                                  key={`php-prev-${rev}`}
+                                  onClick={() => handleDownload('template_ba_pemeriksaan_revisi', 'pemeriksaan-revisi', rev)}
+                                  disabled={downloading === `template_ba_pemeriksaan_revisi_${rev}`}
+                                  className="px-3 py-1.5 bg-surface hover:bg-surface-container-low text-on-surface-variant border border-outline-variant font-bold rounded-lg text-xs shadow-sm hover:shadow-md transition-shadow hover:-translate-y-0.5 transition-all flex items-center gap-1 uppercase disabled:opacity-70"
+                                >
+                                  {downloading === `template_ba_pemeriksaan_revisi_${rev}` ? <LottieLoader size={24} /> : <Printer size={14} />}
+                                  BA.P.P{rev}
+                                </button>
+                              );
+                            })}
                           </div>
                         </div>
                       )}
@@ -1112,14 +1171,12 @@ export default function CetakClient({ doc, timPenilai = [] }: { doc: any; timPen
                 </div>
                 <p className="text-xs font-bold text-on-surface-variant mb-6">Bukti penerimaan dokumen fisik jilidan akhir.</p>
               </div>
-              <button 
-                onClick={() => handleDownload('template_tanda_terima_jilidan', 'jilidan')}
-                disabled={downloading === 'template_tanda_terima_jilidan'}
-                className="w-full px-4 py-3 bg-orange-400 hover:bg-orange-300 text-on-surface border border-outline-variant font-bold rounded-xl text-sm shadow-sm hover:shadow-md transition-shadow hover:-translate-y-1 transition-all flex items-center justify-center gap-2 uppercase disabled:opacity-70 disabled:hover:translate-y-0"
-              >
-                {downloading === 'template_tanda_terima_jilidan' ? <LottieLoader size={24} /> : <Printer size={18} />}
-                Cetak Dokumen
-              </button>
+              {renderDocAction(
+                fisik?.urlDokumenCetak || doc.file_penerimaan_url,
+                'template_tanda_terima_jilidan',
+                'jilidan',
+                'w-full px-4 py-3 bg-orange-400 hover:bg-orange-300 text-on-surface border border-outline-variant font-bold rounded-xl text-sm shadow-sm hover:shadow-md transition-shadow hover:-translate-y-1 transition-all flex items-center justify-center gap-2 uppercase disabled:opacity-70 disabled:hover:translate-y-0'
+              )}
             </div>
           )}
 
