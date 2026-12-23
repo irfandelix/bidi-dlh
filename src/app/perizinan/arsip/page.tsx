@@ -153,7 +153,7 @@ export default function DaftarArsipPerizinanPage() {
                           className="bg-tertiary text-on-tertiary hover:bg-amber-300 text-on-surface text-xs font-bold px-4 py-2 rounded-lg border border-outline-variant shadow-sm hover:shadow-md transition-shadow hover:-translate-y-0.5 hover:shadow-sm hover:shadow-md transition-shadow transition-all flex items-center gap-1 uppercase whitespace-nowrap"
                           title="Detail Lengkap & Pusat Cetak"
                         >
-                          <FileText size={14} /> Detail Lengkap
+                          <FileText size={14} /> Detail
                         </Link>
                       </div>
                     </td>
