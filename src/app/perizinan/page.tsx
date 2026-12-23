@@ -43,6 +43,42 @@ export default function DaftarPerizinanPage() {
     }, 2000);
   };
 
+  const getStageDocDate = (doc: any, stageId: number): string => {
+    if (!doc) return '';
+    let rawDate = '';
+    if (stageId === 1) rawDate = doc.tanggal_masuk_dokumen || '';
+    else if (stageId === 2) rawDate = doc.tanggal_uji_berkas || '';
+    else if (stageId === 3) rawDate = doc.tanggal_ba_verlap || doc.tanggal_verlap || '';
+    else if (stageId === 4) rawDate = doc.tanggal_pemeriksaan || '';
+    else if (stageId === 6) rawDate = doc.tanggal_php_1 || doc.tanggal_php || '';
+    else if (stageId === 7) {
+      for (let rev = 5; rev >= 1; rev--) {
+        if (doc[`nomor_revisi_${rev}`] || (rev === 1 && doc.nomor_revisi)) {
+          rawDate = doc[`tanggal_revisi_${rev}`] || (rev === 1 ? doc.tanggal_revisi : '') || '';
+          break;
+        }
+      }
+    } else if (stageId === 9) {
+      for (let rev = 4; rev >= 1; rev--) {
+        if (doc[`nomor_php${rev}`]) {
+          rawDate = doc[`tanggal_php_${rev + 1}`] || '';
+          break;
+        }
+      }
+    } else if (stageId === 10) {
+      rawDate = doc.nomor_risalah ? (doc.tanggal_risalah || doc.tanggal_penyerahan_sk || '') : (doc.tanggal_penyerahan_sk || '');
+    }
+    if (!rawDate) return '';
+    const match = String(rawDate).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!match) return String(rawDate).trim();
+    const [, y, m, d] = match;
+    return new Date(Number(y), Number(m) - 1, Number(d)).toLocaleDateString('id-ID', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+  };
+
   const getStageDocNumber = (doc: any, stageId: number): string => {
     if (!doc) return '';
     if (stageId === 1) return doc.nomor_checklist || '';
@@ -1178,19 +1214,25 @@ export default function DaftarPerizinanPage() {
                               <span className="truncate font-mono">{docNumber}</span>
                             </p>
                             <div className="flex items-center gap-1.5">
-                              <button
-                                type="button"
-                                onClick={(e) => handleCopyText(docNumber, `stage-${stage.id}`, e)}
-                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-black uppercase border transition-colors ${
-                                  isCopiedThis
-                                    ? 'bg-emerald-500 text-white border-emerald-600'
-                                    : 'bg-white hover:bg-emerald-50 text-emerald-700 border-emerald-200'
-                                }`}
-                                title="Salin Nomor"
-                              >
-                                {isCopiedThis ? <Check size={11} /> : <Copy size={11} />}
-                                <span>{isCopiedThis ? 'Disalin' : 'Salin'}</span>
-                              </button>
+                              {(() => {
+                                const stageDate = getStageDocDate(selectedDoc, stage.id);
+                                const copyPayload = stageDate ? `${docNumber} (${stageDate})` : docNumber;
+                                return (
+                                  <button
+                                    type="button"
+                                    onClick={(e) => handleCopyText(copyPayload, `stage-${stage.id}`, e)}
+                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-black uppercase border transition-colors ${
+                                      isCopiedThis
+                                        ? 'bg-emerald-500 text-white border-emerald-600'
+                                        : 'bg-white hover:bg-emerald-50 text-emerald-700 border-emerald-200'
+                                    }`}
+                                    title={stageDate ? `Salin: ${copyPayload}` : 'Salin Nomor'}
+                                  >
+                                    {isCopiedThis ? <Check size={11} /> : <Copy size={11} />}
+                                    <span>{isCopiedThis ? 'Disalin' : 'Salin'}</span>
+                                  </button>
+                                );
+                              })()}
                               {templateCfg && (
                                 <button
                                   type="button"
