@@ -800,7 +800,7 @@ export default function DaftarPerizinanPage() {
                                         className="bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-black px-3 py-2 rounded-lg border border-amber-500/30 flex items-center gap-1 uppercase whitespace-nowrap"
                                         title="Detail Lengkap & Pusat Cetak"
                                       >
-                                        <FileText size={13} /> Detail Lengkap
+                                        <FileText size={13} /> Detail
                                       </Link>
                                       <Link
                                         href={`/perizinan/arsip/${d.id}`}
@@ -892,7 +892,7 @@ export default function DaftarPerizinanPage() {
                             className="bg-orange-50 hover:bg-orange-100 text-orange-800 text-xs font-bold px-3.5 min-h-[42px] rounded-xl border border-orange-200 transition-colors flex items-center gap-1.5 uppercase whitespace-nowrap"
                             title="Detail Lengkap & Pusat Cetak"
                           >
-                            <FileText size={14} /> Detail Lengkap
+                            <FileText size={14} /> Detail
                           </Link>
                           <button type="button" aria-label="Lihat detail progress" className="w-[42px] h-[42px] shrink-0 rounded-xl bg-slate-100 flex items-center justify-center group-hover:bg-sky-50 group-hover:text-sky-700 transition-colors border border-slate-200">
                             {expandedRows.includes(d.id) ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
@@ -1036,7 +1036,7 @@ export default function DaftarPerizinanPage() {
                               className="bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-black px-4 py-2 rounded-lg border border-slate-200 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all flex items-center justify-center gap-1 uppercase whitespace-nowrap"
                               title="Detail Lengkap & Pusat Cetak"
                             >
-                              <FileText size={14} /> Detail Lengkap
+                              <FileText size={14} /> Detail
                             </Link>
                           </div>
                         </td>
