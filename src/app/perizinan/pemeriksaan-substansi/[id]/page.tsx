@@ -143,6 +143,17 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
     });
   }, [unwrappedParams.id]);
 
+  const readUploadError = async (res: Response, fallback: string) => {
+    if (res.status === 413) {
+      return `${fallback} Ukuran file melebihi batas server (~4,5 MB). Silakan kompres PDF terlebih dahulu.`;
+    }
+    const errBody = await res.json().catch(() => null);
+    if (errBody?.error) {
+      return `${fallback} (${errBody.error})`;
+    }
+    return `${fallback} (HTTP ${res.status})`;
+  };
+
   const handleSimpanUndangan = async () => {
     const existingFisik = parseJsonObject(doc?.arsip_fisik);
     const hasExistingFile = Boolean(existingFisik.urlUndanganSidang);
@@ -167,7 +178,7 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
         });
         
         if (!uploadRes.ok) {
-          throw new Error('Gagal mengunggah file undangan.');
+          throw new Error(await readUploadError(uploadRes, 'Gagal mengunggah file undangan.'));
         }
 
         const uploadResult = await uploadRes.json();
@@ -225,7 +236,7 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
       });
       
       if (!uploadRes.ok) {
-        throw new Error('Gagal mengunggah file BA Sidang.');
+        throw new Error(await readUploadError(uploadRes, 'Gagal mengunggah file BA Sidang.'));
       }
 
       const uploadResult = await uploadRes.json();
