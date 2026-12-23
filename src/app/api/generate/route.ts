@@ -245,7 +245,14 @@ export async function POST(request: Request) {
     defaultChecklistItems.forEach((item_nama, index) => {
         const note = chkNotes[index] || '';
         if (typeof note === 'string' && note.trim()) {
-            keterangan_otomatis.push({ no: keteranganCounter++, teks_keterangan: note.trim() });
+            const trimmed = note.trim();
+            const cleanItemName = item_nama.replace(/\*+$/, '').trim();
+            const teks = /^disusulkan\b/i.test(trimmed)
+              ? `${cleanItemName} ${trimmed.charAt(0).toLowerCase()}${trimmed.slice(1)}`
+              : /disusulkan/i.test(trimmed) && !trimmed.toLowerCase().includes(cleanItemName.toLowerCase())
+                ? `${cleanItemName}: ${trimmed}`
+                : trimmed;
+            keterangan_otomatis.push({ no: keteranganCounter++, teks_keterangan: teks });
         }
     });
 
