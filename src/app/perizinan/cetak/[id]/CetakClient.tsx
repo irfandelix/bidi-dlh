@@ -28,6 +28,31 @@ import {
 import LottieLoader from '@/components/LottieLoader';
 import { appAlert } from '@/components/AppDialogProvider';
 
+const CHECKLIST_ITEM_LABELS = [
+  'Surat Permohonan Pemeriksaan Dokumen',
+  'Pernyataan Pengelolaan dan Pemantauan Lingkungan (Bermaterai)',
+  'Dokumen Lingkungan',
+  'Peta Tapak Proyek',
+  'Peta Pemantauan dan Pengelolaan',
+  'Peta Siteplan di A3',
+  'PKKPR',
+  'NIB (Untuk Swasta atau Perorangan)',
+  'Fotocopy Status Lahan (Sertifikat)',
+  'Fotocopy KTP Penanggungjawab Kegiatan',
+  'Foto Eksisting Lokasi Rencana Kegiatan Disertai dengan Titik Koordinat',
+  'Lembar Penapisan dari AMDALNET / Arahan dari Instansi Lingkungan Hidup',
+  'Surat Kuasa Pekerjaan dari Pemrakarsa ke Konsultan (Bermaterai)',
+  'Perizinan yang Sudah Dimiliki atau Izin yang Lama (Jika Ada)',
+  'Perjanjian Pengangkutan Sampah (MOU)',
+  'Perjanjian Pengangkutan Limbah B3 (MOU)',
+  'Pemenuhan Standar Teknis Pemenuhan Baku Mutu Air Limbah',
+  'Pemenuhan Rincian Teknis Limbah B3 Sementara',
+  'Pemenuhan Standar Teknis Pemenuhan Baku Mutu Emisi',
+  'Pemenuhan Persetujuan Teknis Andalalin',
+  'Hasil Penapisan Kewajiban Pemenuhan Persetujuan Teknis',
+  'Bukti Upload Permohonan pada AMDALNET dan/atau SIDARLING',
+];
+
 export default function CetakClient({ doc, timPenilai = [] }: { doc: any; timPenilai?: any[] }) {
   const router = useRouter();
   const [downloading, setDownloading] = useState<string | null>(null);
@@ -410,6 +435,7 @@ export default function CetakClient({ doc, timPenilai = [] }: { doc: any; timPen
                       <p><span className="text-on-surface-variant font-medium">Jabatan:</span> {extra.jabatan_pemrakarsa}</p>
                     )}
                     <p><span className="text-on-surface-variant font-medium">No. Telepon / WA:</span> {doc.telepon_pemrakarsa || doc.no_telp_pemrakarsa || '-'}</p>
+                    <p><span className="text-on-surface-variant font-medium">Alamat Pemrakarsa:</span> {doc.alamat_pemrakarsa || '-'}</p>
                     {extra.email_pemrakarsa && (
                       <p><span className="text-on-surface-variant font-medium">Email:</span> {extra.email_pemrakarsa}</p>
                     )}
@@ -451,12 +477,13 @@ export default function CetakClient({ doc, timPenilai = [] }: { doc: any; timPen
                 <td className="py-3 px-6 font-bold text-on-surface text-sm">
                   <div className="space-y-1">
                     <p className="text-base text-primary font-black uppercase">{doc.nama_kegiatan || '-'}</p>
-                    {doc.jenis_kegiatan && (
-                      <p><span className="text-on-surface-variant font-medium">Bidang / Jenis:</span> {doc.jenis_kegiatan}</p>
-                    )}
-                    {(doc.besaran_luasan || doc.satuan_luasan) && (
-                      <p><span className="text-on-surface-variant font-medium">Skala / Besaran:</span> {doc.besaran_luasan || ''} {doc.satuan_luasan || ''}</p>
-                    )}
+                    <p><span className="text-on-surface-variant font-medium">Bidang / Jenis:</span> {doc.jenis_kegiatan || '-'}</p>
+                    <p>
+                      <span className="text-on-surface-variant font-medium">Skala / Besaran:</span>{' '}
+                      {doc.besaran_luasan
+                        ? `${doc.besaran_luasan} ${doc.satuan_luasan === 'm2' ? 'm²' : (doc.satuan_luasan || '')}`.trim()
+                        : '-'}
+                    </p>
                   </div>
                 </td>
               </tr>
@@ -464,6 +491,11 @@ export default function CetakClient({ doc, timPenilai = [] }: { doc: any; timPen
                 <th className="py-3 px-6 font-bold text-on-surface-variant w-1/3 uppercase text-xs align-top">Lokasi Kegiatan</th>
                 <td className="py-3 px-6 font-bold text-on-surface text-sm">
                   <p>{doc.lokasi_kegiatan || '-'}</p>
+                  {(doc.latitude || doc.longitude) && (
+                    <p className="text-xs font-semibold text-on-surface-variant mt-1 tabular-nums">
+                      Koordinat: <strong className="text-on-surface">{doc.latitude || '-'}, {doc.longitude || '-'}</strong>
+                    </p>
+                  )}
                   {(extra.kbli || extra.kewenangan) && (
                     <div className="mt-1 pt-1 border-t border-slate-100 flex flex-wrap gap-4 text-xs font-semibold text-on-surface-variant">
                       {extra.kbli && <span>KBLI: <strong className="text-on-surface">{extra.kbli}</strong></span>}
@@ -513,7 +545,7 @@ export default function CetakClient({ doc, timPenilai = [] }: { doc: any; timPen
                   </div>
                 </td>
               </tr>
-              {doc.nomor_surat_permohonan && (
+              {(doc.nomor_surat_permohonan || doc.tanggal_surat_permohonan || doc.perihal_surat_permohonan || showAllStages) && (
                 <tr className="hover:bg-white">
                   <th className="py-3 px-6 font-bold text-on-surface-variant w-1/3 uppercase text-xs align-top">Surat Permohonan</th>
                   <td className="py-3 px-6 font-bold text-on-surface text-sm">
@@ -543,7 +575,29 @@ export default function CetakClient({ doc, timPenilai = [] }: { doc: any; timPen
                     {petugasPenerimaNama && (
                       <p><span className="text-on-surface-variant font-medium">Petugas Penerima Loket:</span> {petugasPenerimaNama}</p>
                     )}
-                    {renderFileLink(doc.file_checklist_url || doc.file_tanda_terima_url || doc.file_registrasi_url, 'Unduh Checklist / Tanda Terima')}
+                    {(() => {
+                      let notes: any[] = [];
+                      try {
+                        notes = typeof doc.checklist_notes === 'string' ? JSON.parse(doc.checklist_notes) : (doc.checklist_notes || []);
+                      } catch {}
+                      const filledNotes = Array.isArray(notes)
+                        ? notes
+                            .map((note, idx) => ({ label: CHECKLIST_ITEM_LABELS[idx] || `Item ${idx + 1}`, note: String(note || '').trim() }))
+                            .filter((x) => x.note)
+                        : [];
+                      if (filledNotes.length === 0) return null;
+                      return (
+                        <div className="mt-2 p-2.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1 text-xs">
+                          <p className="font-black text-on-surface uppercase tracking-wider">Catatan Checklist:</p>
+                          {filledNotes.map((item, idx) => (
+                            <p key={idx} className="font-medium text-on-surface-variant">
+                              {idx + 1}. <strong className="text-on-surface">{item.label}:</strong> {item.note}
+                            </p>
+                          ))}
+                        </div>
+                      );
+                    })()}
+                    {renderFileLink(fisik?.urlTandaTerima || fisik?.urlRegistrasi || doc.file_checklist_url || doc.file_tanda_terima_url || doc.file_registrasi_url, 'Unduh Checklist / Tanda Terima')}
                   </div>
                 </td>
               </tr>
