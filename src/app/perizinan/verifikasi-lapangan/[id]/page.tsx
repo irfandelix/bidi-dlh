@@ -326,7 +326,7 @@ export default function VerlapPage({ params }: { params: Promise<{ id: string }>
         >
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase mb-2">Berita Acara Verlap Ter-Tanda Tangan (PDF)</label>
-            <input type="file" accept=".pdf" onChange={(e) => setFileBaVerlap(e.target.files?.[0] || null)} className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-amber-300 file:bg-amber-50 file:text-amber-900 file:font-bold hover:file:bg-amber-100 cursor-pointer" />
+            <input type="file" accept=".pdf,.doc,.docx" onChange={(e) => setFileBaVerlap(e.target.files?.[0] || null)} className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-amber-300 file:bg-amber-50 file:text-amber-900 file:font-bold hover:file:bg-amber-100 cursor-pointer" />
           </div>
         </PerizinanUploadModal>
 

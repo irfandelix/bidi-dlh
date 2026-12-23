@@ -513,11 +513,11 @@ export default function PenerimaanPerbaikanPage({ params }: { params: Promise<{ 
         >
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">Surat Permohonan Perbaikan (PDF)</label>
-            <input type="file" accept=".pdf" onChange={(e) => setFileSuratPerbaikan(e.target.files?.[0] || null)} className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-emerald-300 file:bg-emerald-50 file:text-emerald-900 file:font-bold hover:file:bg-emerald-100 cursor-pointer" />
+            <input type="file" accept=".pdf,.doc,.docx" onChange={(e) => setFileSuratPerbaikan(e.target.files?.[0] || null)} className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-emerald-300 file:bg-emerald-50 file:text-emerald-900 file:font-bold hover:file:bg-emerald-100 cursor-pointer" />
           </div>
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">Tanda Terima Perbaikan (Revisi) Ter-Tanda Tangan (PDF)</label>
-            <input type="file" accept=".pdf" onChange={(e) => setFileTandaTerimaRevisi(e.target.files?.[0] || null)} className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-emerald-300 file:bg-emerald-50 file:text-emerald-900 file:font-bold hover:file:bg-emerald-100 cursor-pointer" />
+            <input type="file" accept=".pdf,.doc,.docx" onChange={(e) => setFileTandaTerimaRevisi(e.target.files?.[0] || null)} className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-emerald-300 file:bg-emerald-50 file:text-emerald-900 file:font-bold hover:file:bg-emerald-100 cursor-pointer" />
           </div>
           <div className="pt-2 border-t border-slate-200">
             <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">

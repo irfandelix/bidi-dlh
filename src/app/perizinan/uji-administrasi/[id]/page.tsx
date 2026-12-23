@@ -454,7 +454,7 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
         >
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase mb-2">Formulir Uji Admin (PDF)</label>
-            <input type="file" accept=".pdf" onChange={(e) => setFileFormulirUji(e.target.files?.[0] || null)} className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-teal-300 file:bg-teal-50 file:text-teal-900 file:font-bold hover:file:bg-teal-100 cursor-pointer" />
+            <input type="file" accept=".pdf,.doc,.docx" onChange={(e) => setFileFormulirUji(e.target.files?.[0] || null)} className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-teal-300 file:bg-teal-50 file:text-teal-900 file:font-bold hover:file:bg-teal-100 cursor-pointer" />
           </div>
         </PerizinanUploadModal>
 
@@ -587,7 +587,7 @@ export default function UjiAdministrasiPage({ params }: { params: Promise<{ id: 
                          <input 
                            type="file" 
                            name="file_amdalnet" 
-                           accept=".pdf" 
+                           accept=".pdf,.doc,.docx" 
                            onChange={handleNewFileChange}
                            className="w-full text-xs text-slate-800 font-bold file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-black file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 file:shadow-sm cursor-pointer bg-white border border-emerald-300 rounded-xl p-2 shadow-sm" 
                          />

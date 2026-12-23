@@ -237,7 +237,7 @@ export default function JilidanPage({ params }: { params: Promise<{ id: string }
         >
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase mb-2">Dokumen Cetak (Jilidan Final) / Dokumen Lingkungan (PDF)</label>
-            <input type="file" accept=".pdf" onChange={(e) => setFileDokumenCetak(e.target.files?.[0] || null)} className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-orange-300 file:bg-orange-50 file:text-orange-900 file:font-bold hover:file:bg-orange-100 cursor-pointer" />
+            <input type="file" accept=".pdf,.doc,.docx" onChange={(e) => setFileDokumenCetak(e.target.files?.[0] || null)} className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-orange-300 file:bg-orange-50 file:text-orange-900 file:font-bold hover:file:bg-orange-100 cursor-pointer" />
           </div>
         </PerizinanUploadModal>
 

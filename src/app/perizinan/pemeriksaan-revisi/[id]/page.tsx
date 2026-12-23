@@ -712,7 +712,7 @@ export default function PemeriksaanRevisiPage({ params }: { params: Promise<{ id
                 <label className="block text-xs font-bold text-slate-700 uppercase mb-2">Pilih File BA Revisi (PDF)</label>
                 <input
                   type="file"
-                  accept=".pdf"
+                  accept=".pdf,.doc,.docx"
                   onChange={(e) => setUploadFile(e.target.files?.[0] || null)}
                   className="w-full text-xs text-slate-700 font-bold file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-amber-300 file:text-xs file:font-bold file:bg-amber-100 file:text-amber-900 hover:file:bg-amber-200 cursor-pointer"
                 />

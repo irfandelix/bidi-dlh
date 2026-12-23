@@ -269,11 +269,11 @@ export default function FinalisasiPage({ params }: { params: Promise<{ id: strin
         >
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">Lembar Risalah (RPD) Ter-Tanda Tangan (PDF)</label>
-            <input type="file" accept=".pdf" onChange={(e) => setFileRpd(e.target.files?.[0] || null)} className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-blue-300 file:bg-blue-50 file:text-blue-900 file:font-bold hover:file:bg-blue-100 cursor-pointer" />
+            <input type="file" accept=".pdf,.doc,.docx" onChange={(e) => setFileRpd(e.target.files?.[0] || null)} className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-blue-300 file:bg-blue-50 file:text-blue-900 file:font-bold hover:file:bg-blue-100 cursor-pointer" />
           </div>
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">Surat Keputusan / Rekomendasi Ter-Tanda Tangan (PDF)</label>
-            <input type="file" accept=".pdf" onChange={(e) => setFileSk(e.target.files?.[0] || null)} className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-blue-300 file:bg-blue-50 file:text-blue-900 file:font-bold hover:file:bg-blue-100 cursor-pointer" />
+            <input type="file" accept=".pdf,.doc,.docx" onChange={(e) => setFileSk(e.target.files?.[0] || null)} className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-blue-300 file:bg-blue-50 file:text-blue-900 file:font-bold hover:file:bg-blue-100 cursor-pointer" />
           </div>
         </PerizinanUploadModal>
 

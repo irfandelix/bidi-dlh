@@ -422,7 +422,7 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
                   <label className="block text-xs font-bold text-on-surface-variant uppercase mb-2">UPLOAD SCAN UNDANGAN (PDF)</label>
                   <input 
                     type="file" 
-                    accept="application/pdf"
+                    accept=".pdf,.doc,.docx"
                     onChange={(e) => setUndanganFile(e.target.files?.[0] || null)}
                     className="block w-full text-sm text-on-surface file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border file:border-outline-variant file:text-sm file:font-bold file:bg-[#ffd149] file:text-black hover:file:bg-[#e5bc41] cursor-pointer"
                   />
@@ -482,7 +482,7 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
         >
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase mb-2">Berita Acara Sidang / Pemeriksaan Ter-Tanda Tangan (PDF)</label>
-            <input type="file" accept=".pdf" onChange={(e) => setFileBaSidang(e.target.files?.[0] || null)} className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-emerald-300 file:bg-emerald-50 file:text-emerald-900 file:font-bold hover:file:bg-emerald-100 cursor-pointer" />
+            <input type="file" accept=".pdf,.doc,.docx" onChange={(e) => setFileBaSidang(e.target.files?.[0] || null)} className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-emerald-300 file:bg-emerald-50 file:text-emerald-900 file:font-bold hover:file:bg-emerald-100 cursor-pointer" />
           </div>
         </PerizinanUploadModal>
 

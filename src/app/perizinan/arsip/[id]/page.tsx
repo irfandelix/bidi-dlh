@@ -287,7 +287,7 @@ export default function ArsipPage({ params }: { params: Promise<{ id: string }> 
                         <a href={fisik.urlDokumenCetak} target="_blank" rel="noreferrer" className="text-xs font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-3 py-1.5 rounded-lg border border-emerald-200 shadow-sm hover:-translate-y-0.5 transition-all uppercase">Lihat Dokumen</a>
                       )}
                     </div>
-                    <input type="file" name="file_dokumen_cetak" accept=".pdf,.zip,.rar" className="w-full text-xs text-on-surface font-bold file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-2 file:border-outline-variant file:text-xs file:font-bold file:bg-amber-300 file:text-on-surface hover:file:bg-tertiary text-on-tertiary file:shadow-sm hover:shadow-md transition-shadow file:transition-all cursor-pointer" />
+                    <input type="file" name="file_dokumen_cetak" accept=".pdf,.doc,.docx,.zip,.rar" className="w-full text-xs text-on-surface font-bold file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-2 file:border-outline-variant file:text-xs file:font-bold file:bg-amber-300 file:text-on-surface hover:file:bg-tertiary text-on-tertiary file:shadow-sm hover:shadow-md transition-shadow file:transition-all cursor-pointer" />
                   </div>
                 </div>
               </div>
@@ -307,7 +307,7 @@ export default function ArsipPage({ params }: { params: Promise<{ id: string }> 
                         <a href={fisik.urlPkplh} target="_blank" rel="noreferrer" className="text-xs font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-3 py-1.5 rounded-lg border border-emerald-200 shadow-sm hover:-translate-y-0.5 transition-all uppercase">Lihat Dokumen</a>
                       )}
                     </div>
-                    <input type="file" name="file_pkplh" accept=".pdf" className="w-full text-xs text-on-surface font-bold file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-2 file:border-outline-variant file:text-xs file:font-bold file:bg-amber-300 file:text-on-surface hover:file:bg-tertiary text-on-tertiary file:shadow-sm hover:shadow-md transition-shadow file:transition-all cursor-pointer" />
+                    <input type="file" name="file_pkplh" accept=".pdf,.doc,.docx" className="w-full text-xs text-on-surface font-bold file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-2 file:border-outline-variant file:text-xs file:font-bold file:bg-amber-300 file:text-on-surface hover:file:bg-tertiary text-on-tertiary file:shadow-sm hover:shadow-md transition-shadow file:transition-all cursor-pointer" />
                   </div>
                 </div>
               </div>
@@ -339,7 +339,7 @@ export default function ArsipPage({ params }: { params: Promise<{ id: string }> 
                         <a href={(fisik.urlUjiAdmin || (isAmdalnet ? amdalnetUrl : null))} target="_blank" rel="noreferrer" className="text-xs font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-3 py-1.5 rounded-lg border border-emerald-200 shadow-sm hover:-translate-y-0.5 transition-all uppercase">Lihat Dokumen</a>
                       )}
                     </div>
-                    <input type="file" name="file_uji_admin" accept=".pdf" className="w-full text-xs text-on-surface font-bold file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-2 file:border-outline-variant file:text-xs file:font-bold file:bg-amber-300 file:text-on-surface hover:file:bg-tertiary text-on-tertiary file:shadow-sm hover:shadow-md transition-shadow file:transition-all cursor-pointer" />
+                    <input type="file" name="file_uji_admin" accept=".pdf,.doc,.docx" className="w-full text-xs text-on-surface font-bold file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-2 file:border-outline-variant file:text-xs file:font-bold file:bg-amber-300 file:text-on-surface hover:file:bg-tertiary text-on-tertiary file:shadow-sm hover:shadow-md transition-shadow file:transition-all cursor-pointer" />
                   </div>
                 </div>
               </div>
@@ -359,7 +359,7 @@ export default function ArsipPage({ params }: { params: Promise<{ id: string }> 
                         <a href={fisik.urlBaVerlap} target="_blank" rel="noreferrer" className="text-xs font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-3 py-1.5 rounded-lg border border-emerald-200 shadow-sm hover:-translate-y-0.5 transition-all uppercase">Lihat Dokumen</a>
                       )}
                     </div>
-                    <input type="file" name="file_ba_verlap" accept=".pdf" className="w-full text-xs text-on-surface font-bold file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-2 file:border-outline-variant file:text-xs file:font-bold file:bg-amber-300 file:text-on-surface hover:file:bg-tertiary text-on-tertiary file:shadow-sm hover:shadow-md transition-shadow file:transition-all cursor-pointer" />
+                    <input type="file" name="file_ba_verlap" accept=".pdf,.doc,.docx" className="w-full text-xs text-on-surface font-bold file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-2 file:border-outline-variant file:text-xs file:font-bold file:bg-amber-300 file:text-on-surface hover:file:bg-tertiary text-on-tertiary file:shadow-sm hover:shadow-md transition-shadow file:transition-all cursor-pointer" />
                   </div>
                 </div>
               </div>
@@ -379,7 +379,7 @@ export default function ArsipPage({ params }: { params: Promise<{ id: string }> 
                         <a href={fisik.urlBaSidang} target="_blank" rel="noreferrer" className="text-xs font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-3 py-1.5 rounded-lg border border-emerald-200 shadow-sm hover:-translate-y-0.5 transition-all uppercase">Lihat Dokumen</a>
                       )}
                     </div>
-                    <input type="file" name="file_ba_sidang" accept=".pdf" className="w-full text-xs text-on-surface font-bold file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-2 file:border-outline-variant file:text-xs file:font-bold file:bg-amber-300 file:text-on-surface hover:file:bg-tertiary text-on-tertiary file:shadow-sm hover:shadow-md transition-shadow file:transition-all cursor-pointer" />
+                    <input type="file" name="file_ba_sidang" accept=".pdf,.doc,.docx" className="w-full text-xs text-on-surface font-bold file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-2 file:border-outline-variant file:text-xs file:font-bold file:bg-amber-300 file:text-on-surface hover:file:bg-tertiary text-on-tertiary file:shadow-sm hover:shadow-md transition-shadow file:transition-all cursor-pointer" />
                   </div>
                 </div>
               </div>
@@ -400,7 +400,7 @@ export default function ArsipPage({ params }: { params: Promise<{ id: string }> 
                           <a href={fisik['urlRevisi' + rev.key]} target="_blank" rel="noreferrer" className="text-xs font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-3 py-1.5 rounded-lg border border-emerald-200 shadow-sm hover:-translate-y-0.5 transition-all uppercase">Lihat Dokumen</a>
                         )}
                       </div>
-                      <input type="file" name={`file_revisi${rev.key}`} accept=".pdf" className="w-full text-xs text-on-surface font-bold file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-2 file:border-outline-variant file:text-xs file:font-bold file:bg-amber-300 file:text-on-surface hover:file:bg-tertiary text-on-tertiary file:shadow-sm hover:shadow-md transition-shadow file:transition-all cursor-pointer" />
+                      <input type="file" name={`file_revisi${rev.key}`} accept=".pdf,.doc,.docx" className="w-full text-xs text-on-surface font-bold file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-2 file:border-outline-variant file:text-xs file:font-bold file:bg-amber-300 file:text-on-surface hover:file:bg-tertiary text-on-tertiary file:shadow-sm hover:shadow-md transition-shadow file:transition-all cursor-pointer" />
                     </div>
                   </div>
                 </div>
@@ -431,7 +431,7 @@ export default function ArsipPage({ params }: { params: Promise<{ id: string }> 
                         <a href={fisik.urlSuratPermohonan} target="_blank" rel="noreferrer" className="text-xs font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-3 py-1.5 rounded-lg border border-emerald-200 shadow-sm hover:-translate-y-0.5 transition-all uppercase">Lihat Dokumen</a>
                       )}
                     </div>
-                    <input type="file" name="file_surat_permohonan" accept=".pdf" className="w-full text-xs text-on-surface font-bold file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-2 file:border-outline-variant file:text-xs file:font-bold file:bg-amber-300 file:text-on-surface hover:file:bg-tertiary text-on-tertiary file:shadow-sm hover:shadow-md transition-shadow file:transition-all cursor-pointer" />
+                    <input type="file" name="file_surat_permohonan" accept=".pdf,.doc,.docx" className="w-full text-xs text-on-surface font-bold file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-2 file:border-outline-variant file:text-xs file:font-bold file:bg-amber-300 file:text-on-surface hover:file:bg-tertiary text-on-tertiary file:shadow-sm hover:shadow-md transition-shadow file:transition-all cursor-pointer" />
                   </div>
                 </div>
               </div>
@@ -451,7 +451,7 @@ export default function ArsipPage({ params }: { params: Promise<{ id: string }> 
                         <a href={fisik.urlRegistrasi} target="_blank" rel="noreferrer" className="text-xs font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-3 py-1.5 rounded-lg border border-emerald-200 shadow-sm hover:-translate-y-0.5 transition-all uppercase">Lihat Dokumen</a>
                       )}
                     </div>
-                    <input type="file" name="file_registrasi" accept=".pdf" className="w-full text-xs text-on-surface font-bold file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-2 file:border-outline-variant file:text-xs file:font-bold file:bg-amber-300 file:text-on-surface hover:file:bg-tertiary text-on-tertiary file:shadow-sm hover:shadow-md transition-shadow file:transition-all cursor-pointer" />
+                    <input type="file" name="file_registrasi" accept=".pdf,.doc,.docx" className="w-full text-xs text-on-surface font-bold file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-2 file:border-outline-variant file:text-xs file:font-bold file:bg-amber-300 file:text-on-surface hover:file:bg-tertiary text-on-tertiary file:shadow-sm hover:shadow-md transition-shadow file:transition-all cursor-pointer" />
                   </div>
                 </div>
               </div>
@@ -471,7 +471,7 @@ export default function ArsipPage({ params }: { params: Promise<{ id: string }> 
                         <a href={fisik.urlPengembalian} target="_blank" rel="noreferrer" className="text-xs font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-3 py-1.5 rounded-lg border border-emerald-200 shadow-sm hover:-translate-y-0.5 transition-all uppercase">Lihat Dokumen</a>
                       )}
                     </div>
-                    <input type="file" name="file_pengembalian" accept=".pdf" className="w-full text-xs text-on-surface font-bold file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-2 file:border-outline-variant file:text-xs file:font-bold file:bg-amber-300 file:text-on-surface hover:file:bg-tertiary text-on-tertiary file:shadow-sm hover:shadow-md transition-shadow file:transition-all cursor-pointer" />
+                    <input type="file" name="file_pengembalian" accept=".pdf,.doc,.docx" className="w-full text-xs text-on-surface font-bold file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-2 file:border-outline-variant file:text-xs file:font-bold file:bg-amber-300 file:text-on-surface hover:file:bg-tertiary text-on-tertiary file:shadow-sm hover:shadow-md transition-shadow file:transition-all cursor-pointer" />
                   </div>
                 </div>
               </div>
@@ -492,7 +492,7 @@ export default function ArsipPage({ params }: { params: Promise<{ id: string }> 
                           <a href={fisik['urlPhp' + php.key]} target="_blank" rel="noreferrer" className="text-xs font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-3 py-1.5 rounded-lg border border-emerald-200 shadow-sm hover:-translate-y-0.5 transition-all uppercase">Lihat Dokumen</a>
                         )}
                       </div>
-                      <input type="file" name={`file_php${php.key}`} accept=".pdf" className="w-full text-xs text-on-surface font-bold file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-2 file:border-outline-variant file:text-xs file:font-bold file:bg-amber-300 file:text-on-surface hover:file:bg-tertiary text-on-tertiary file:shadow-sm hover:shadow-md transition-shadow file:transition-all cursor-pointer" />
+                      <input type="file" name={`file_php${php.key}`} accept=".pdf,.doc,.docx" className="w-full text-xs text-on-surface font-bold file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-2 file:border-outline-variant file:text-xs file:font-bold file:bg-amber-300 file:text-on-surface hover:file:bg-tertiary text-on-tertiary file:shadow-sm hover:shadow-md transition-shadow file:transition-all cursor-pointer" />
                     </div>
                   </div>
                 </div>
@@ -523,7 +523,7 @@ export default function ArsipPage({ params }: { params: Promise<{ id: string }> 
                         <a href={fisik.urlUndanganSidang} target="_blank" rel="noreferrer" className="text-xs font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-3 py-1.5 rounded-lg border border-emerald-200 shadow-sm hover:-translate-y-0.5 transition-all uppercase">Lihat Dokumen</a>
                       )}
                     </div>
-                    <input type="file" name="file_undangan_sidang" accept=".pdf" className="w-full text-xs text-on-surface font-bold file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-2 file:border-outline-variant file:text-xs file:font-bold file:bg-amber-300 file:text-on-surface hover:file:bg-tertiary text-on-tertiary file:shadow-sm hover:shadow-md transition-shadow file:transition-all cursor-pointer" />
+                    <input type="file" name="file_undangan_sidang" accept=".pdf,.doc,.docx" className="w-full text-xs text-on-surface font-bold file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-2 file:border-outline-variant file:text-xs file:font-bold file:bg-amber-300 file:text-on-surface hover:file:bg-tertiary text-on-tertiary file:shadow-sm hover:shadow-md transition-shadow file:transition-all cursor-pointer" />
                   </div>
                 </div>
               </div>
@@ -553,7 +553,7 @@ export default function ArsipPage({ params }: { params: Promise<{ id: string }> 
                         <a href={fisik.urlRpd} target="_blank" rel="noreferrer" className="text-xs font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-3 py-1.5 rounded-lg border border-emerald-200 shadow-sm hover:-translate-y-0.5 transition-all uppercase">Lihat Dokumen</a>
                       )}
                     </div>
-                    <input type="file" name="file_rpd" accept=".pdf" className="w-full text-xs text-on-surface font-bold file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-2 file:border-outline-variant file:text-xs file:font-bold file:bg-amber-300 file:text-on-surface hover:file:bg-tertiary text-on-tertiary file:shadow-sm hover:shadow-md transition-shadow file:transition-all cursor-pointer" />
+                    <input type="file" name="file_rpd" accept=".pdf,.doc,.docx" className="w-full text-xs text-on-surface font-bold file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-2 file:border-outline-variant file:text-xs file:font-bold file:bg-amber-300 file:text-on-surface hover:file:bg-tertiary text-on-tertiary file:shadow-sm hover:shadow-md transition-shadow file:transition-all cursor-pointer" />
                   </div>
                 </div>
               </div>

@@ -485,11 +485,11 @@ export default function DetailRegistrasiPage({ params }: { params: Promise<{ id:
         >
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">Surat Permohonan (Scan PDF)</label>
-            <input type="file" accept=".pdf" onChange={(e) => setFileSuratPermohonan(e.target.files?.[0] || null)} className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-slate-300 file:bg-slate-100 file:text-slate-900 file:font-bold hover:file:bg-slate-200 cursor-pointer" />
+            <input type="file" accept=".pdf,.doc,.docx" onChange={(e) => setFileSuratPermohonan(e.target.files?.[0] || null)} className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-slate-300 file:bg-slate-100 file:text-slate-900 file:font-bold hover:file:bg-slate-200 cursor-pointer" />
           </div>
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">Lembar Tanda Terima / Registrasi (Scan PDF)</label>
-            <input type="file" accept=".pdf" onChange={(e) => setFileRegister(e.target.files?.[0] || null)} className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-slate-300 file:bg-slate-100 file:text-slate-900 file:font-bold hover:file:bg-slate-200 cursor-pointer" />
+            <input type="file" accept=".pdf,.doc,.docx" onChange={(e) => setFileRegister(e.target.files?.[0] || null)} className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-slate-300 file:bg-slate-100 file:text-slate-900 file:font-bold hover:file:bg-slate-200 cursor-pointer" />
           </div>
         </PerizinanUploadModal>
 
