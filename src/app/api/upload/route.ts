@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server';
+import { isApiAuthorized, unauthorizedResponse } from '@/lib/api-auth';
 import { createClient } from '@/lib/supabase/server';
 import { uploadFileToDrive } from '@/lib/gdrive';
 
 export async function POST(request: Request) {
+  if (!(await isApiAuthorized(request))) return unauthorizedResponse();
   try {
     const supabase: any = await createClient();
     const formData = await request.formData();

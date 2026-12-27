@@ -3,18 +3,8 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { createClient as createSupabaseAdmin } from '@supabase/supabase-js';
-import crypto from 'crypto';
-
-/**
- * Constant-time string comparison using SHA-256 hashing.
- * Prevents timing attacks regardless of string length.
- */
-function secureCompare(input: string, target: string): boolean {
-  if (typeof input !== 'string' || typeof target !== 'string') return false;
-  const hashInput = crypto.createHash('sha256').update(input, 'utf8').digest();
-  const hashTarget = crypto.createHash('sha256').update(target, 'utf8').digest();
-  return crypto.timingSafeEqual(hashInput, hashTarget);
-}
+import { hashPassword, isPasswordHashed, verifyPassword } from '@/lib/password';
+import { createSignedSession } from '@/lib/session';
 
 /**
  * Validates and sanitizes username/login identifiers.
@@ -105,9 +95,9 @@ export async function handleLogin(formData: FormData) {
 
     // 4. Uniform Error for Non-existent User or Invalid Password (prevents user enumeration)
     const dummyPassword = 'DummyPassword123!@#';
-    const isPasswordValid = userRecord 
-      ? secureCompare(rawPassword, userRecord.password)
-      : secureCompare(rawPassword, dummyPassword) && false;
+    const isPasswordValid = userRecord
+      ? verifyPassword(rawPassword, userRecord.password)
+      : verifyPassword(rawPassword, dummyPassword) && false;
 
     if (!userRecord || !isPasswordValid) {
       // Artificial delay (minimum 400ms) to defeat timing analysis
@@ -118,9 +108,18 @@ export async function handleLogin(formData: FormData) {
       return { error: 'Nama pengguna atau kata sandi tidak sesuai.' };
     }
 
-    // 5. Establish Secure HTTP-Only Cookie Session
+    // Opportunistically upgrade legacy plaintext password to scrypt hash on login
+    if (!isPasswordHashed(userRecord.password)) {
+      await supabase
+        .from('users')
+        .update({ password: hashPassword(rawPassword) })
+        .eq('id', userRecord.id);
+    }
+
+    // 5. Establish Signed HTTP-Only Cookie Session
+    const signedSession = await createSignedSession(userRecord.username || userRecord.name);
     const cookieStore = await cookies();
-    cookieStore.set('bidi_session', userRecord.username || userRecord.name, {
+    cookieStore.set('bidi_session', signedSession, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',

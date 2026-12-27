@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import fs from 'fs';
 import path from 'path';
+import { isApiAuthorized, unauthorizedResponse } from '@/lib/api-auth';
+import { resolveSafeTemplatePath } from '@/lib/template-path';
 import PizZip from 'pizzip';
 import Docxtemplater from 'docxtemplater';
 // @ts-ignore
@@ -13,6 +15,7 @@ import { buildVerlapFindingLines, pairVerlapPhotosForGrid } from '@/lib/verlap-p
 
 export async function POST(request: Request) {
   try {
+    if (!(await isApiAuthorized(request))) return unauthorizedResponse();
     const body = await request.json();
     const { id, type, stage, target_revisi } = body;
 
@@ -469,11 +472,14 @@ export async function POST(request: Request) {
       has_amdalnet: !!doc.nomor_registrasi_amdalnet
     };
 
-    // 2. Read template file
-    const templatePath = path.join(process.cwd(), 'src', 'templates', stage, `${type}.docx`);
-    
+    // 2. Read template file safely (prevent path traversal)
+    const templatePath = resolveSafeTemplatePath(stage, type);
+    if (!templatePath) {
+      return NextResponse.json({ error: 'Parameter template tidak valid.' }, { status: 400 });
+    }
+
     if (!fs.existsSync(templatePath)) {
-      return NextResponse.json({ error: `Template tidak ditemukan di path: ${templatePath}` }, { status: 404 });
+      return NextResponse.json({ error: 'Template dokumen tidak ditemukan.' }, { status: 404 });
     }
 
     const content = fs.readFileSync(templatePath, 'binary');

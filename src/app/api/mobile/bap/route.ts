@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { isMobileApiKeyValid } from '@/lib/api-auth';
 import {
   extractPraPengawasanMeta,
   mergeValidasiIntoMatriks,
@@ -16,8 +17,7 @@ const getSupabaseAdmin = () => {
 
 export async function GET(request: Request) {
   try {
-    const apiKey = request.headers.get('x-api-key');
-    if (apiKey !== process.env.MOBILE_API_KEY) {
+    if (!isMobileApiKeyValid(request)) {
       return NextResponse.json({ error: 'Unauthorized Mobile App' }, { status: 401 });
     }
 
@@ -72,8 +72,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const apiKey = request.headers.get('x-api-key');
-    if (apiKey !== process.env.MOBILE_API_KEY) {
+    if (!isMobileApiKeyValid(request)) {
       return NextResponse.json({ error: 'Unauthorized Mobile App' }, { status: 401 });
     }
 

@@ -58,17 +58,35 @@ export async function POST(request: Request) {
       nomor_checklist: body.nomor_checklist || `600.4.5/${noUrutPadded}.${bulan}/17/REG.${jenisAcronym}/${tahun}`,
     };
 
-    // Insert data to supabase (table: dokumens)
-    const { data, error } = await supabase
-      .from('dokumens')
-      // @ts-ignore
-      .insert([dataToInsert])
-      .select()
-      .single();
+    // Insert data to supabase (table: dokumens) with retry on concurrent no_urut collision (23505)
+    let data: any = null;
+    let lastError: any = null;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const attemptUrut = nextUrut + attempt;
+      const attemptPadded = String(attemptUrut).padStart(3, '0');
+      const payload = {
+        ...dataToInsert,
+        no_urut: attemptUrut,
+        nomor_checklist: body.nomor_checklist || `600.4.5/${attemptPadded}.${bulan}/17/REG.${jenisAcronym}/${tahun}`,
+      };
+      const res = await supabase
+        .from('dokumens')
+        // @ts-ignore
+        .insert([payload])
+        .select()
+        .single();
+      if (!res.error) {
+        data = res.data;
+        lastError = null;
+        break;
+      }
+      lastError = res.error;
+      if (res.error.code !== '23505') break;
+    }
 
-    if (error) {
-      console.error('Supabase error:', error);
-      return NextResponse.json({ error: error.message }, { status: 400 });
+    if (lastError) {
+      console.error('Supabase error:', lastError);
+      return NextResponse.json({ error: lastError.message }, { status: 400 });
     }
 
     return NextResponse.json({ message: 'Registrasi berhasil dibuat', data }, { status: 201 });

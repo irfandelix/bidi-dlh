@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { isMobileApiKeyValid } from '@/lib/api-auth';
 import {
   mergeVerlapIntoPenandatanganHua,
   safeParseHuaObject,
@@ -15,8 +16,7 @@ const getSupabaseAdmin = () =>
   );
 
 function isMobileAuthorized(request: Request): boolean {
-  const apiKey = request.headers.get('x-api-key');
-  return Boolean(apiKey && process.env.MOBILE_API_KEY && apiKey === process.env.MOBILE_API_KEY);
+  return isMobileApiKeyValid(request);
 }
 
 const JENIS_ACRONYM_MAP: Record<string, string> = {

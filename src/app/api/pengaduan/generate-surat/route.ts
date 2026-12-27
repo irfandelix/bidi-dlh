@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { isApiAuthorized, unauthorizedResponse } from '@/lib/api-auth';
 import { createClient } from '@/lib/supabase/server';
 import { getFileBufferFromDrive } from '@/lib/gdrive_pengawasan';
 import fs from 'fs';
@@ -9,6 +10,7 @@ import Docxtemplater from 'docxtemplater';
 import ImageModule from 'docxtemplater-image-module-free';
 
 export async function POST(request: Request) {
+  if (!(await isApiAuthorized(request))) return unauthorizedResponse();
   try {
     const supabase: any = await createClient();
     const body = await request.json();

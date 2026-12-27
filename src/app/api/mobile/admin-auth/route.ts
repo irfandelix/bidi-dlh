@@ -1,13 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient as createSupabaseAdmin } from '@supabase/supabase-js';
-import crypto from 'crypto';
-
-function secureCompare(input: string, target: string): boolean {
-  if (typeof input !== 'string' || typeof target !== 'string') return false;
-  const hashInput = crypto.createHash('sha256').update(input, 'utf8').digest();
-  const hashTarget = crypto.createHash('sha256').update(target, 'utf8').digest();
-  return crypto.timingSafeEqual(hashInput, hashTarget);
-}
+import { isMobileApiKeyValid } from '@/lib/api-auth';
+import { hashPassword, isPasswordHashed, verifyPassword } from '@/lib/password';
 
 function sanitizeIdentifier(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;
@@ -20,8 +14,7 @@ function sanitizeIdentifier(raw: unknown): string | null {
 export async function POST(request: Request) {
   const startTime = Date.now();
   try {
-    const apiKey = request.headers.get('x-api-key');
-    if (apiKey !== process.env.MOBILE_API_KEY) {
+    if (!isMobileApiKeyValid(request)) {
       return NextResponse.json({ error: 'Unauthorized Mobile App' }, { status: 401 });
     }
 
@@ -74,8 +67,8 @@ export async function POST(request: Request) {
 
     const dummyPassword = 'DummyPassword123!@#';
     const isPasswordValid = userRecord
-      ? secureCompare(rawPassword, userRecord.password)
-      : secureCompare(rawPassword, dummyPassword) && false;
+      ? verifyPassword(rawPassword, userRecord.password)
+      : verifyPassword(rawPassword, dummyPassword) && false;
 
     if (!userRecord || !isPasswordValid) {
       const elapsed = Date.now() - startTime;
@@ -83,6 +76,13 @@ export async function POST(request: Request) {
         await new Promise((r) => setTimeout(r, 400 - elapsed));
       }
       return NextResponse.json({ error: 'Nama pengguna atau kata sandi tidak sesuai.' }, { status: 401 });
+    }
+
+    if (!isPasswordHashed(userRecord.password)) {
+      await supabase
+        .from('users')
+        .update({ password: hashPassword(rawPassword) })
+        .eq('id', userRecord.id);
     }
 
     return NextResponse.json({

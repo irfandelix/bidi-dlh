@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { isApiAuthorized, unauthorizedResponse } from '@/lib/api-auth';
 import { createClient } from '@/lib/supabase/server';
 import { getTemplate } from '@/app/pengawasan/ba/isi/[id]/templates';
 import fs from 'fs';
@@ -588,6 +589,7 @@ export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  if (!(await isApiAuthorized(request))) return unauthorizedResponse();
   try {
     const { id } = await params;
     const { buf, safeName } = await buildBapDocx(id);
@@ -609,6 +611,7 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  if (!(await isApiAuthorized(request))) return unauthorizedResponse();
   try {
     const { id } = await params;
     const body = await request.json().catch(() => ({}));

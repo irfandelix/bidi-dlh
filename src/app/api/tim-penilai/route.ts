@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server';
+import { isApiAuthorized, unauthorizedResponse } from '@/lib/api-auth';
 import { createClient } from '@/lib/supabase/server';
 
 export async function GET(request: Request) {
+  if (!(await isApiAuthorized(request))) return unauthorizedResponse();
   try {
     const { searchParams } = new URL(request.url);
     const hierarki = searchParams.get('hierarki');

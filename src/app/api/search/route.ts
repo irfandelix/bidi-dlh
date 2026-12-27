@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { isApiAuthorized, unauthorizedResponse } from '@/lib/api-auth';
 import { createClient } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
@@ -13,6 +14,7 @@ type SearchResultItem = {
 };
 
 export async function GET(request: Request) {
+  if (!(await isApiAuthorized(request))) return unauthorizedResponse();
   try {
     const { searchParams } = new URL(request.url);
     const q = (searchParams.get('q') || '').trim();

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { isApiAuthorized, unauthorizedResponse } from '@/lib/api-auth';
 import { createClient } from '@/lib/supabase/server';
 import { safeParseJson } from '@/lib/pra-pengawasan';
 
@@ -6,6 +7,7 @@ export async function PUT(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  if (!(await isApiAuthorized(request))) return unauthorizedResponse();
   try {
     const { id } = await context.params;
     if (!id) {

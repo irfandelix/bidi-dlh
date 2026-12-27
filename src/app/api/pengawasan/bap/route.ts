@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { isApiAuthorized, unauthorizedResponse } from '@/lib/api-auth';
 import { createClient } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
@@ -61,6 +62,7 @@ async function uploadToDrive(file: File, folderId: string, description: string =
 }
 
 export async function POST(request: Request) {
+  if (!(await isApiAuthorized(request))) return unauthorizedResponse();
   try {
     const supabase = await createClient();
     const formData = await request.formData();

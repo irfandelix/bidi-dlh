@@ -1,13 +1,23 @@
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
+import { verifySignedSession } from '@/lib/session';
+import { secureCompare } from '@/lib/password';
+
+export function isMobileApiKeyValid(request: Request): boolean {
+  const apiKey = request.headers.get('x-api-key');
+  const expected = process.env.MOBILE_API_KEY;
+  if (!apiKey || !expected) return false;
+  return secureCompare(apiKey, expected);
+}
 
 export async function isApiAuthorized(request: Request): Promise<boolean> {
-  const apiKey = request.headers.get('x-api-key');
-  if (apiKey && process.env.MOBILE_API_KEY && apiKey === process.env.MOBILE_API_KEY) {
+  if (isMobileApiKeyValid(request)) {
     return true;
   }
   const cookieStore = await cookies();
-  return Boolean(cookieStore.get('bidi_session')?.value);
+  const sessionToken = cookieStore.get('bidi_session')?.value;
+  const subject = await verifySignedSession(sessionToken);
+  return Boolean(subject);
 }
 
 export function unauthorizedResponse() {

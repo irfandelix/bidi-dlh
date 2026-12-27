@@ -1,10 +1,12 @@
 import { NextResponse } from 'next/server';
+import { isApiAuthorized, unauthorizedResponse } from '@/lib/api-auth';
 import { createClient } from '@/lib/supabase/server';
 import ExcelJS from 'exceljs';
 import path from 'path';
 import fs from 'fs';
 
 export async function GET(request: Request) {
+  if (!(await isApiAuthorized(request))) return unauthorizedResponse();
   try {
     const supabase = await createClient();
 
