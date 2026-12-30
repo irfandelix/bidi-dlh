@@ -9,6 +9,7 @@ import { appAlert } from '@/components/AppDialogProvider';
 import PerizinanUploadModal from '@/components/PerizinanUploadModal';
 import PerizinanInfoCard from '@/components/PerizinanInfoCard';
 import { parseJsonObject } from '@/lib/json-utils';
+import { uploadPerizinanFile } from '@/lib/upload-client';
 
 export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{ id: string }> }) {
   const unwrappedParams = use(params);
@@ -143,17 +144,6 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
     });
   }, [unwrappedParams.id]);
 
-  const readUploadError = async (res: Response, fallback: string) => {
-    if (res.status === 413) {
-      return `${fallback} Ukuran file melebihi batas server (~4,5 MB). Silakan kompres PDF terlebih dahulu.`;
-    }
-    const errBody = await res.json().catch(() => null);
-    if (errBody?.error) {
-      return `${fallback} (${errBody.error})`;
-    }
-    return `${fallback} (HTTP ${res.status})`;
-  };
-
   const handleSimpanUndangan = async () => {
     const existingFisik = parseJsonObject(doc?.arsip_fisik);
     const hasExistingFile = Boolean(existingFisik.urlUndanganSidang);
@@ -168,20 +158,11 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
     try {
       let fileUrl = existingFisik.urlUndanganSidang;
       if (undanganFile) {
-        const uploadData = new FormData();
-        uploadData.append('file', undanganFile);
-        uploadData.append('folderName', doc.nama_kegiatan || doc.nama_pemrakarsa || 'Arsip Tanpa Nama');
-
-        const uploadRes = await fetch('/api/perizinan/upload', {
-          method: 'POST',
-          body: uploadData
-        });
-        
-        if (!uploadRes.ok) {
-          throw new Error(await readUploadError(uploadRes, 'Gagal mengunggah file undangan.'));
-        }
-
-        const uploadResult = await uploadRes.json();
+        const uploadResult = await uploadPerizinanFile(
+          undanganFile,
+          doc.nama_kegiatan || doc.nama_pemrakarsa || 'Arsip Tanpa Nama',
+          { errorLabel: 'Gagal mengunggah file undangan.' }
+        );
         fileUrl = uploadResult.url || uploadResult.id;
       }
       
@@ -226,20 +207,11 @@ export default function PemeriksaanSubstansiPage({ params }: { params: Promise<{
     setMessage('Mengunggah file BA Sidang...');
     
     try {
-      const uploadData = new FormData();
-      uploadData.append('file', fileBaSidang);
-      uploadData.append('folderName', doc.nama_kegiatan || doc.nama_pemrakarsa || 'Arsip Tanpa Nama');
-
-      const uploadRes = await fetch('/api/perizinan/upload', {
-        method: 'POST',
-        body: uploadData
-      });
-      
-      if (!uploadRes.ok) {
-        throw new Error(await readUploadError(uploadRes, 'Gagal mengunggah file BA Sidang.'));
-      }
-
-      const uploadResult = await uploadRes.json();
+      const uploadResult = await uploadPerizinanFile(
+        fileBaSidang,
+        doc.nama_kegiatan || doc.nama_pemrakarsa || 'Arsip Tanpa Nama',
+        { errorLabel: 'Gagal mengunggah file BA Sidang.' }
+      );
       
       const updatedArsipFisik = {
         ...parseJsonObject(doc.arsip_fisik),
