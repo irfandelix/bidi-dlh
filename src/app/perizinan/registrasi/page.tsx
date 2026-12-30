@@ -218,7 +218,10 @@ export default function RegistrasiPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: createdDocId, type, stage: 'registrasi' })
       });
-      if (!res.ok) throw new Error('Gagal generate dokumen');
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => null);
+        throw new Error(errBody?.error ? `Gagal generate dokumen (${errBody.error})` : `Gagal generate dokumen (HTTP ${res.status})`);
+      }
       
       const blob = await res.blob();
       const disposition = res.headers.get('Content-Disposition');
