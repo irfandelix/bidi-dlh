@@ -3,6 +3,31 @@ import { cookies } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
 import { parseJsonObject } from '@/lib/json-utils';
 import { isApiAuthorized, unauthorizedResponse } from '@/lib/api-auth';
+import { computeNextSeqForYear, extractSeqForYear } from '@/lib/stage-numbering';
+
+async function getNextIndependentSeq(
+  supabase: any,
+  columns: string[],
+  targetYear: string,
+  existingNomor?: string | null
+): Promise<number> {
+  const reused = extractSeqForYear(existingNomor, targetYear);
+  if (reused !== null) return reused;
+
+  const orFilter = columns.map((col) => `${col}.like.%/${targetYear}`).join(',');
+  const { data: rows } = await supabase
+    .from('dokumens')
+    .select(columns.join(', '))
+    .or(orFilter);
+
+  const values: Array<string | null | undefined> = [];
+  for (const row of rows || []) {
+    for (const col of columns) {
+      values.push(row?.[col]);
+    }
+  }
+  return computeNextSeqForYear(values, targetYear);
+}
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -83,7 +108,11 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
       const tglObj = tgl ? new Date(tgl) : new Date();
       const bulan = tglObj.getMonth() + 1;
       const tahun = tglObj.getFullYear().toString();
-      const seqPadded = String(doc.no_urut || doc.id).padStart(3, '0');
+      const currentSeq =
+        parseInt(tahun, 10) >= 2027
+          ? await getNextIndependentSeq(supabase, ['nomor_uji_berkas'], tahun, doc.nomor_uji_berkas)
+          : (doc.no_urut || doc.id);
+      const seqPadded = String(currentSeq).padStart(3, '0');
       body.nomor_uji_berkas = `600.4.5/${seqPadded}.${bulan}/17/BA.HUA.${jenisAcronym}/${tahun}`;
     }
 
@@ -96,9 +125,9 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
       const docTahun = String(doc.tahun || tahun);
       
       let currentSeq = doc.seq_verlap;
-      if (parseInt(docTahun, 10) >= 2027) {
-        // Mulai dokumen registrasi 2027 semua tahapan mengikuti no_urut dokumen (001, 002, ...) tanpa offset 48.
-        currentSeq = doc.no_urut || doc.id;
+      if (parseInt(tahun, 10) >= 2027) {
+        // Mulai 2027 semua tahapan punya antrean independen per tahun (reset 001).
+        currentSeq = await getNextIndependentSeq(supabase, ['nomor_ba_verlap'], tahun, doc.nomor_ba_verlap);
       } else if (!currentSeq) {
         // Find max seq_verlap for this doc's registration year
         const { data: maxDocs } = await supabase
@@ -127,9 +156,9 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
       const docTahun = String(doc.tahun || tahun);
       
       let currentSeq = doc.seq_pemeriksaan;
-      if (parseInt(docTahun, 10) >= 2027) {
-        // Mulai dokumen registrasi 2027 semua tahapan mengikuti no_urut dokumen (001, 002, ...) tanpa offset 48.
-        currentSeq = doc.no_urut || doc.id;
+      if (parseInt(tahun, 10) >= 2027) {
+        // Mulai 2027 semua tahapan punya antrean independen per tahun (reset 001).
+        currentSeq = await getNextIndependentSeq(supabase, ['nomor_ba_pemeriksaan'], tahun, doc.nomor_ba_pemeriksaan);
       } else if (!currentSeq) {
         // Find max seq_pemeriksaan for this doc's registration year
         const { data: maxDocs } = await supabase
@@ -157,8 +186,14 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
       const tglObj = tgl ? new Date(tgl) : new Date();
       const bulan = tglObj.getMonth() + 1;
       const tahun = tglObj.getFullYear().toString();
+      const targetCol = nomorRevisi === 1 ? 'nomor_php' : `nomor_php${nomorRevisi - 1}`;
+      const phpCols = ['nomor_php', 'nomor_php1', 'nomor_php2', 'nomor_php3', 'nomor_php4'];
+      const currentSeq =
+        parseInt(tahun, 10) >= 2027
+          ? await getNextIndependentSeq(supabase, phpCols, tahun, doc[targetCol])
+          : (doc.no_urut || doc.id);
       
-      const seqPadded = String(doc.no_urut || doc.id).padStart(3, '0');
+      const seqPadded = String(currentSeq).padStart(3, '0');
       const generatedNomorStr = `600.4.5/${seqPadded}.${bulan}/17/${kodeTahapan}.${jenisAcronym}/${tahun}`;
 
       if (nomorRevisi === 1) {
@@ -197,16 +232,17 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
         const tglObj = tgl ? new Date(tgl) : new Date();
         const bulan = tglObj.getMonth() + 1;
         const tahun = tglObj.getFullYear().toString();
-        const docTahun = String(doc.tahun || tahun);
+        const revCols = ['nomor_revisi_1', 'nomor_revisi_2', 'nomor_revisi_3', 'nomor_revisi_4', 'nomor_revisi_5'];
+        const targetCol = `nomor_revisi_${nomorRevisi}`;
         
         const seqUntukRevisi =
-          parseInt(docTahun, 10) >= 2027
-            ? (doc.no_urut || doc.id)
+          parseInt(tahun, 10) >= 2027
+            ? await getNextIndependentSeq(supabase, revCols, tahun, doc[targetCol])
             : (doc.seq_pemeriksaan ?? ((doc.no_urut || doc.id) + 48));
         const seqPadded = String(seqUntukRevisi).padStart(3, '0');
         const generatedNomorStr = `600.4.5/${seqPadded}.${bulan}/17/${kodeTahapan}.${jenisAcronym}/${tahun}`;
 
-        body[`nomor_revisi_${nomorRevisi}`] = generatedNomorStr;
+        body[targetCol] = generatedNomorStr;
         body.is_final_revisi = isFinal;
         delete body.is_final;
       }
@@ -218,7 +254,11 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
       const tglObj = tgl ? new Date(tgl) : new Date();
       const bulan = tglObj.getMonth() + 1;
       const tahun = tglObj.getFullYear().toString();
-      const seqPadded = String(doc.no_urut || doc.id).padStart(3, '0');
+      const currentSeq =
+        parseInt(tahun, 10) >= 2027
+          ? await getNextIndependentSeq(supabase, ['nomor_risalah'], tahun, doc.nomor_risalah)
+          : (doc.no_urut || doc.id);
+      const seqPadded = String(currentSeq).padStart(3, '0');
       body.nomor_risalah = `600.4.5/${seqPadded}.${bulan}/17/RPD.${jenisAcronym}/${tahun}`;
     }
 
