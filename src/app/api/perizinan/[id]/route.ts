@@ -82,7 +82,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
       const tgl = body.tanggal_uji_berkas || doc.tanggal_uji_berkas;
       const tglObj = tgl ? new Date(tgl) : new Date();
       const bulan = tglObj.getMonth() + 1;
-      const tahun = doc.tahun || tglObj.getFullYear().toString();
+      const tahun = tglObj.getFullYear().toString();
       const seqPadded = String(doc.no_urut || doc.id).padStart(3, '0');
       body.nomor_uji_berkas = `600.4.5/${seqPadded}.${bulan}/17/BA.HUA.${jenisAcronym}/${tahun}`;
     }
@@ -92,18 +92,19 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
       const tgl = body.tanggal_verlap || doc.tanggal_verlap;
       const tglObj = tgl ? new Date(tgl) : new Date();
       const bulan = tglObj.getMonth() + 1;
-      const tahun = doc.tahun || tglObj.getFullYear().toString();
+      const tahun = tglObj.getFullYear().toString();
+      const docTahun = String(doc.tahun || tahun);
       
       let currentSeq = doc.seq_verlap;
-      if (parseInt(String(tahun), 10) >= 2027) {
-        // Mulai 2027 semua tahapan mengikuti no_urut dokumen (001, 002, ...) tanpa offset 48.
+      if (parseInt(docTahun, 10) >= 2027) {
+        // Mulai dokumen registrasi 2027 semua tahapan mengikuti no_urut dokumen (001, 002, ...) tanpa offset 48.
         currentSeq = doc.no_urut || doc.id;
       } else if (!currentSeq) {
-        // Find max seq_verlap for this year
+        // Find max seq_verlap for this doc's registration year
         const { data: maxDocs } = await supabase
           .from('dokumens')
           .select('seq_verlap')
-          .eq('tahun', tahun)
+          .eq('tahun', docTahun)
           .not('seq_verlap', 'is', null)
           .order('seq_verlap', { ascending: false, nullsFirst: false })
           .limit(1);
@@ -122,18 +123,19 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
       const tgl = body.tanggal_pemeriksaan || doc.tanggal_pemeriksaan;
       const tglObj = tgl ? new Date(tgl) : new Date();
       const bulan = tglObj.getMonth() + 1;
-      const tahun = doc.tahun || tglObj.getFullYear().toString();
+      const tahun = tglObj.getFullYear().toString();
+      const docTahun = String(doc.tahun || tahun);
       
       let currentSeq = doc.seq_pemeriksaan;
-      if (parseInt(String(tahun), 10) >= 2027) {
-        // Mulai 2027 semua tahapan mengikuti no_urut dokumen (001, 002, ...) tanpa offset 48.
+      if (parseInt(docTahun, 10) >= 2027) {
+        // Mulai dokumen registrasi 2027 semua tahapan mengikuti no_urut dokumen (001, 002, ...) tanpa offset 48.
         currentSeq = doc.no_urut || doc.id;
       } else if (!currentSeq) {
-        // Find max seq_pemeriksaan for this year
+        // Find max seq_pemeriksaan for this doc's registration year
         const { data: maxDocs } = await supabase
           .from('dokumens')
           .select('seq_pemeriksaan')
-          .eq('tahun', tahun)
+          .eq('tahun', docTahun)
           .not('seq_pemeriksaan', 'is', null)
           .order('seq_pemeriksaan', { ascending: false, nullsFirst: false })
           .limit(1);
@@ -154,7 +156,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
       const tgl = body[`tanggal_php_${nomorRevisi}`] || doc[`tanggal_php_${nomorRevisi}`];
       const tglObj = tgl ? new Date(tgl) : new Date();
       const bulan = tglObj.getMonth() + 1;
-      const tahun = doc.tahun || tglObj.getFullYear().toString();
+      const tahun = tglObj.getFullYear().toString();
       
       const seqPadded = String(doc.no_urut || doc.id).padStart(3, '0');
       const generatedNomorStr = `600.4.5/${seqPadded}.${bulan}/17/${kodeTahapan}.${jenisAcronym}/${tahun}`;
@@ -194,10 +196,11 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
         const tgl = body[`tanggal_revisi_${nomorRevisi}`] || doc[`tanggal_revisi_${nomorRevisi}`];
         const tglObj = tgl ? new Date(tgl) : new Date();
         const bulan = tglObj.getMonth() + 1;
-        const tahun = doc.tahun || tglObj.getFullYear().toString();
+        const tahun = tglObj.getFullYear().toString();
+        const docTahun = String(doc.tahun || tahun);
         
         const seqUntukRevisi =
-          parseInt(String(tahun), 10) >= 2027
+          parseInt(docTahun, 10) >= 2027
             ? (doc.no_urut || doc.id)
             : (doc.seq_pemeriksaan ?? ((doc.no_urut || doc.id) + 48));
         const seqPadded = String(seqUntukRevisi).padStart(3, '0');
@@ -214,7 +217,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
       const tgl = body.tanggal_risalah || doc.tanggal_risalah;
       const tglObj = tgl ? new Date(tgl) : new Date();
       const bulan = tglObj.getMonth() + 1;
-      const tahun = doc.tahun || tglObj.getFullYear().toString();
+      const tahun = tglObj.getFullYear().toString();
       const seqPadded = String(doc.no_urut || doc.id).padStart(3, '0');
       body.nomor_risalah = `600.4.5/${seqPadded}.${bulan}/17/RPD.${jenisAcronym}/${tahun}`;
     }
