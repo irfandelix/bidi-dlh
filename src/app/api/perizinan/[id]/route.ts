@@ -3,16 +3,17 @@ import { cookies } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
 import { parseJsonObject } from '@/lib/json-utils';
 import { isApiAuthorized, unauthorizedResponse } from '@/lib/api-auth';
-import { computeNextSeqForYear, extractSeqForYear } from '@/lib/stage-numbering';
+import { resolveRegisterSeqToken, extractSeqTokenForYear } from '@/lib/stage-numbering';
 
-async function getNextIndependentSeq(
+async function getRegisterSeqToken(
   supabase: any,
   columns: string[],
+  baseSeq: number,
   targetYear: string,
-  existingNomor?: string | null
-): Promise<number> {
-  const reused = extractSeqForYear(existingNomor, targetYear);
-  if (reused !== null) return reused;
+  ownExistingNomor?: string | null
+): Promise<string> {
+  const own = extractSeqTokenForYear(ownExistingNomor, targetYear);
+  if (own) return own.token;
 
   const orFilter = columns.map((col) => `${col}.like.%/${targetYear}`).join(',');
   const { data: rows } = await supabase
@@ -26,7 +27,7 @@ async function getNextIndependentSeq(
       values.push(row?.[col]);
     }
   }
-  return computeNextSeqForYear(values, targetYear);
+  return resolveRegisterSeqToken(baseSeq, values, targetYear, ownExistingNomor);
 }
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -108,11 +109,11 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
       const tglObj = tgl ? new Date(tgl) : new Date();
       const bulan = tglObj.getMonth() + 1;
       const tahun = tglObj.getFullYear().toString();
-      const currentSeq =
+      const baseSeq = Number(doc.no_urut || doc.id);
+      const seqPadded =
         parseInt(tahun, 10) >= 2027
-          ? await getNextIndependentSeq(supabase, ['nomor_uji_berkas'], tahun, doc.nomor_uji_berkas)
-          : (doc.no_urut || doc.id);
-      const seqPadded = String(currentSeq).padStart(3, '0');
+          ? await getRegisterSeqToken(supabase, ['nomor_uji_berkas'], baseSeq, tahun, doc.nomor_uji_berkas)
+          : String(baseSeq).padStart(3, '0');
       body.nomor_uji_berkas = `600.4.5/${seqPadded}.${bulan}/17/BA.HUA.${jenisAcronym}/${tahun}`;
     }
 
@@ -123,26 +124,31 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
       const bulan = tglObj.getMonth() + 1;
       const tahun = tglObj.getFullYear().toString();
       const docTahun = String(doc.tahun || tahun);
+      const baseSeq = Number(doc.no_urut || doc.id);
       
       let currentSeq = doc.seq_verlap;
+      let seqPadded: string;
       if (parseInt(tahun, 10) >= 2027) {
-        // Mulai 2027 semua tahapan punya antrean independen per tahun (reset 001).
-        currentSeq = await getNextIndependentSeq(supabase, ['nomor_ba_verlap'], tahun, doc.nomor_ba_verlap);
-      } else if (!currentSeq) {
-        // Find max seq_verlap for this doc's registration year
-        const { data: maxDocs } = await supabase
-          .from('dokumens')
-          .select('seq_verlap')
-          .eq('tahun', docTahun)
-          .not('seq_verlap', 'is', null)
-          .order('seq_verlap', { ascending: false, nullsFirst: false })
-          .limit(1);
-        
-        const maxSeq = maxDocs && maxDocs.length > 0 && maxDocs[0].seq_verlap ? maxDocs[0].seq_verlap : 48;
-        currentSeq = maxSeq + 1;
+        // Mulai 2027 mengikuti no_urut register (001, 002, ...); jika sudah dipakai dokumen lain di tahun sama, tambahkan .1, .2, dst.
+        currentSeq = baseSeq;
+        seqPadded = await getRegisterSeqToken(supabase, ['nomor_ba_verlap'], baseSeq, tahun, doc.nomor_ba_verlap);
+      } else {
+        if (!currentSeq) {
+          // Find max seq_verlap for this doc's registration year
+          const { data: maxDocs } = await supabase
+            .from('dokumens')
+            .select('seq_verlap')
+            .eq('tahun', docTahun)
+            .not('seq_verlap', 'is', null)
+            .order('seq_verlap', { ascending: false, nullsFirst: false })
+            .limit(1);
+          
+          const maxSeq = maxDocs && maxDocs.length > 0 && maxDocs[0].seq_verlap ? maxDocs[0].seq_verlap : 48;
+          currentSeq = maxSeq + 1;
+        }
+        seqPadded = String(currentSeq).padStart(3, '0');
       }
       
-      const seqPadded = String(currentSeq).padStart(3, '0');
       body.nomor_ba_verlap = `600.4.5/${seqPadded}.${bulan}/17/BA.V.${jenisAcronym}/${tahun}`;
       body.seq_verlap = currentSeq;
     }
@@ -154,26 +160,31 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
       const bulan = tglObj.getMonth() + 1;
       const tahun = tglObj.getFullYear().toString();
       const docTahun = String(doc.tahun || tahun);
+      const baseSeq = Number(doc.no_urut || doc.id);
       
       let currentSeq = doc.seq_pemeriksaan;
+      let seqPadded: string;
       if (parseInt(tahun, 10) >= 2027) {
-        // Mulai 2027 semua tahapan punya antrean independen per tahun (reset 001).
-        currentSeq = await getNextIndependentSeq(supabase, ['nomor_ba_pemeriksaan'], tahun, doc.nomor_ba_pemeriksaan);
-      } else if (!currentSeq) {
-        // Find max seq_pemeriksaan for this doc's registration year
-        const { data: maxDocs } = await supabase
-          .from('dokumens')
-          .select('seq_pemeriksaan')
-          .eq('tahun', docTahun)
-          .not('seq_pemeriksaan', 'is', null)
-          .order('seq_pemeriksaan', { ascending: false, nullsFirst: false })
-          .limit(1);
-        
-        const maxSeq = maxDocs && maxDocs.length > 0 && maxDocs[0].seq_pemeriksaan ? maxDocs[0].seq_pemeriksaan : 48;
-        currentSeq = maxSeq + 1;
+        // Mulai 2027 mengikuti no_urut register (001, 002, ...); jika sudah dipakai dokumen lain di tahun sama, tambahkan .1, .2, dst.
+        currentSeq = baseSeq;
+        seqPadded = await getRegisterSeqToken(supabase, ['nomor_ba_pemeriksaan'], baseSeq, tahun, doc.nomor_ba_pemeriksaan);
+      } else {
+        if (!currentSeq) {
+          // Find max seq_pemeriksaan for this doc's registration year
+          const { data: maxDocs } = await supabase
+            .from('dokumens')
+            .select('seq_pemeriksaan')
+            .eq('tahun', docTahun)
+            .not('seq_pemeriksaan', 'is', null)
+            .order('seq_pemeriksaan', { ascending: false, nullsFirst: false })
+            .limit(1);
+          
+          const maxSeq = maxDocs && maxDocs.length > 0 && maxDocs[0].seq_pemeriksaan ? maxDocs[0].seq_pemeriksaan : 48;
+          currentSeq = maxSeq + 1;
+        }
+        seqPadded = String(currentSeq).padStart(3, '0');
       }
       
-      const seqPadded = String(currentSeq).padStart(3, '0');
       body.nomor_ba_pemeriksaan = `600.4.5/${seqPadded}.${bulan}/17/BA.P.${jenisAcronym}/${tahun}`;
       body.seq_pemeriksaan = currentSeq;
     }
@@ -188,12 +199,11 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
       const tahun = tglObj.getFullYear().toString();
       const targetCol = nomorRevisi === 1 ? 'nomor_php' : `nomor_php${nomorRevisi - 1}`;
       const phpCols = ['nomor_php', 'nomor_php1', 'nomor_php2', 'nomor_php3', 'nomor_php4'];
-      const currentSeq =
+      const baseSeq = Number(doc.no_urut || doc.id);
+      const seqPadded =
         parseInt(tahun, 10) >= 2027
-          ? await getNextIndependentSeq(supabase, phpCols, tahun, doc[targetCol])
-          : (doc.no_urut || doc.id);
-      
-      const seqPadded = String(currentSeq).padStart(3, '0');
+          ? await getRegisterSeqToken(supabase, phpCols, baseSeq, tahun, doc[targetCol])
+          : String(baseSeq).padStart(3, '0');
       const generatedNomorStr = `600.4.5/${seqPadded}.${bulan}/17/${kodeTahapan}.${jenisAcronym}/${tahun}`;
 
       if (nomorRevisi === 1) {
@@ -234,12 +244,12 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
         const tahun = tglObj.getFullYear().toString();
         const revCols = ['nomor_revisi_1', 'nomor_revisi_2', 'nomor_revisi_3', 'nomor_revisi_4', 'nomor_revisi_5'];
         const targetCol = `nomor_revisi_${nomorRevisi}`;
+        const baseSeq = Number(doc.no_urut || doc.id);
         
-        const seqUntukRevisi =
+        const seqPadded =
           parseInt(tahun, 10) >= 2027
-            ? await getNextIndependentSeq(supabase, revCols, tahun, doc[targetCol])
-            : (doc.seq_pemeriksaan ?? ((doc.no_urut || doc.id) + 48));
-        const seqPadded = String(seqUntukRevisi).padStart(3, '0');
+            ? await getRegisterSeqToken(supabase, revCols, baseSeq, tahun, doc[targetCol])
+            : String(doc.seq_pemeriksaan ?? (baseSeq + 48)).padStart(3, '0');
         const generatedNomorStr = `600.4.5/${seqPadded}.${bulan}/17/${kodeTahapan}.${jenisAcronym}/${tahun}`;
 
         body[targetCol] = generatedNomorStr;
@@ -254,11 +264,11 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
       const tglObj = tgl ? new Date(tgl) : new Date();
       const bulan = tglObj.getMonth() + 1;
       const tahun = tglObj.getFullYear().toString();
-      const currentSeq =
+      const baseSeq = Number(doc.no_urut || doc.id);
+      const seqPadded =
         parseInt(tahun, 10) >= 2027
-          ? await getNextIndependentSeq(supabase, ['nomor_risalah'], tahun, doc.nomor_risalah)
-          : (doc.no_urut || doc.id);
-      const seqPadded = String(currentSeq).padStart(3, '0');
+          ? await getRegisterSeqToken(supabase, ['nomor_risalah'], baseSeq, tahun, doc.nomor_risalah)
+          : String(baseSeq).padStart(3, '0');
       body.nomor_risalah = `600.4.5/${seqPadded}.${bulan}/17/RPD.${jenisAcronym}/${tahun}`;
     }
 
